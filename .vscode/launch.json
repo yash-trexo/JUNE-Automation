@@ -1,0 +1,55 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+  
+    {
+      "type": "java",
+      "name": "Attach to Remote JVM (Port 5005)",
+      "request": "attach",
+      "hostName": "localhost",
+      "port": 5005
+    },
+    {
+      "type": "java",
+      "name": "Debug LoginTest",
+      "request": "launch",
+      "mainClass": "org.testng.TestNG",
+      "projectName": "trexo-selenium",
+      "args": "-Dtest=LoginTest",
+      "vmArgs": "-Dbrowser=chrome -Denv=qa -Dheadless=false",
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "java",
+      "name": "Debug GlobalPatentAllScenariosTest",
+      "request": "launch",
+      "mainClass": "org.testng.TestNG",
+      "projectName": "trexo-selenium",
+      "args": "-Dtest=GlobalPatentAllScenariosTest",
+      "vmArgs": "-Dbrowser=chrome -Denv=qa -Dheadless=false",
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "java",
+      "name": "Debug IntentTemplateTest",
+      "request": "launch",
+      "mainClass": "org.testng.TestNG",
+      "projectName": "trexo-selenium",
+      "args": "-Dtest=IntentTemplateTest", 
+      "vmArgs": "-Dbrowser=chrome -Denv=qa -Dheadless=false",
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "java",
+      "name": "Debug testNGQA.xml",
+      "request": "launch",
+      "mainClass": "org.testng.TestNG",
+      "projectName": "trexo-selenium",
+      "args": [
+        "${workspaceFolder}/testNGQA.xml"
+      ],
+      "vmArgs": "-Dbrowser=chrome -Denv=qa -Dheadless=false",
+      "console": "integratedTerminal"
+    }
+  ]
+}

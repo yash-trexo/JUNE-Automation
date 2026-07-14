@@ -1,0 +1,6 @@
+/.metadata/
+/target/
+output/generated/
+output/incoming/
+
+/src/test/resources/config-local.properties

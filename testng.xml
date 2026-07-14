@@ -1,0 +1,21 @@
+<suite name="JUNESuite" parallel="none">
+	<listeners>
+		<listener class-name="listeners.ExtentTestListener" />
+	</listeners>
+	<parameter name="browser" value="chrome" />
+	<test name="Yash" preserve-order="true">
+		<classes>
+			
+			<class name="test.LoginTest" />
+			<class name="test.USPatentAllScenariosTest" />
+			<class name="test.USTrademarkAllScenariosTest" />
+			<class name="test.USTMImageDownloadTest" />
+			<class name="test.AUPatentAllScenariosTest" />
+			<class name="test.AUTrademarkAllScenariosTest" />
+			<class name="test.EPPatentAllScenariosTest" />
+			<class name="test.GlobalPatentAllScenariosTest" />
+			<class name="test.LogoutTest" />
+			
+		</classes>
+	</test>
+</suite>
