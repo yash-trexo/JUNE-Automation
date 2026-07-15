@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     parameters {
-        choice(name: 'BROWSER', choices: ['chrome', 'firefox', 'edge', 'safari'], defaultValue: 'chrome', description: 'Browser for automation execution')
-        choice(name: 'TEST_ENV', choices: ['qa', 'uat', 'prod'], defaultValue: 'prod', description: 'Environment to run tests against')
+        choice(name: 'BROWSER', choices: ['chrome', 'firefox', 'edge', 'safari'], description: 'Browser for automation execution')
+        choice(name: 'TEST_ENV', choices: ['prod', 'qa', 'uat'], description: 'Environment to run tests against')
         booleanParam(name: 'HEADLESS', defaultValue: true, description: 'Run tests in headless mode')
         string(name: 'SUITE_XML_FILE', defaultValue: 'testng.xml', description: 'TestNG Suite XML file to execute')
     }
