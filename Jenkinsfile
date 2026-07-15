@@ -10,7 +10,7 @@ pipeline {
 
     triggers {
         // Runs every weekday (Monday through Friday) at 1:00 AM (Server Time)
-        cron('0 1 * * 1-5')
+        cron('0 11 * * 1-5')
     }
 
     environment {
@@ -23,16 +23,22 @@ pipeline {
         stage('Environment Check & Setup') {
             steps {
                 script {
+                    // Fallback to default values if parameters are not yet initialized (first run)
+                    def suiteFile = params.SUITE_XML_FILE ?: 'testng.xml'
+                    def browser = params.BROWSER ?: 'chrome'
+                    def testEnv = params.TEST_ENV ?: 'prod'
+                    def headless = params.HEADLESS != null ? params.HEADLESS : true
+
                     echo "Starting build on OS: ${isUnix() ? 'Linux/Unix' : 'Windows'}"
-                    echo "Parameters:"
-                    echo " - Browser: ${params.BROWSER}"
-                    echo " - Environment: ${params.TEST_ENV}"
-                    echo " - Headless: ${params.HEADLESS}"
-                    echo " - Suite File: ${params.SUITE_XML_FILE}"
+                    echo "Resolved Parameters:"
+                    echo " - Browser: ${browser}"
+                    echo " - Environment: ${testEnv}"
+                    echo " - Headless: ${headless}"
+                    echo " - Suite File: ${suiteFile}"
                     
                     // Validate suite file exists
-                    if (!fileExists(params.SUITE_XML_FILE)) {
-                        error "Specified TestNG Suite XML file not found: ${params.SUITE_XML_FILE}"
+                    if (!fileExists(suiteFile)) {
+                        error "Specified TestNG Suite XML file not found: ${suiteFile}"
                     }
                 }
             }
@@ -41,6 +47,11 @@ pipeline {
         stage('Run Tests') {
             steps {
                 script {
+                    def suiteFile = params.SUITE_XML_FILE ?: 'testng.xml'
+                    def browser = params.BROWSER ?: 'chrome'
+                    def testEnv = params.TEST_ENV ?: 'prod'
+                    def headless = params.HEADLESS != null ? params.HEADLESS : true
+
                     // Determine which maven command to run
                     def mvnCmd = "mvn"
                     if (isUnix()) {
@@ -55,10 +66,10 @@ pipeline {
                         // Execute tests on Unix-like agent
                         sh """
                             '${mvnCmd}' clean test \\
-                            -DsuiteXmlFile=${params.SUITE_XML_FILE} \\
-                            -Dbrowser=${params.BROWSER} \\
-                            -Denv=${params.TEST_ENV} \\
-                            -Dheadless=${params.HEADLESS}
+                            -DsuiteXmlFile=${suiteFile} \\
+                            -Dbrowser=${browser} \\
+                            -Denv=${testEnv} \\
+                            -Dheadless=${headless}
                         """
                     } else {
                         // Check if global maven exists in Windows path
@@ -71,10 +82,10 @@ pipeline {
                         // Execute tests on Windows agent
                         bat """
                             "${mvnCmd}" clean test ^
-                            -DsuiteXmlFile=${params.SUITE_XML_FILE} ^
-                            -Dbrowser=${params.BROWSER} ^
-                            -Denv=${params.TEST_ENV} ^
-                            -Dheadless=${params.HEADLESS}
+                            -DsuiteXmlFile=${suiteFile} ^
+                            -Dbrowser=${browser} ^
+                            -Denv=${testEnv} ^
+                            -Dheadless=${headless}
                         """
                     }
                 }
