@@ -7,13 +7,13 @@
 		<classes>
 
 			<class name="test.LoginTest" />
-			<class name="test.USPatentAllScenariosTest" />
-			<class name="test.USTrademarkAllScenariosTest" />
-			<class name="test.USTMImageDownloadTest" />
-			<class name="test.AUPatentAllScenariosTest" />
-			<class name="test.AUTrademarkAllScenariosTest" />
-			<class name="test.EPPatentAllScenariosTest" />
-			<class name="test.GlobalPatentAllScenariosTest" />
+			<class name="test.bibliographic_data_extraction.USPatentAllScenariosTest" />
+			<class name="test.bibliographic_data_extraction.USTrademarkAllScenariosTest" />
+			<class name="test.bibliographic_data_extraction.USTMImageDownloadTest" />
+			<class name="test.bibliographic_data_extraction.AUPatentAllScenariosTest" />
+			<class name="test.bibliographic_data_extraction.AUTrademarkAllScenariosTest" />
+			<class name="test.bibliographic_data_extraction.EPPatentAllScenariosTest" />
+			<class name="test.bibliographic_data_extraction.GlobalPatentAllScenariosTest" />
 			<class name="test.LogoutTest" />
 			
 		</classes>

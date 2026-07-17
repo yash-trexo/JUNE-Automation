@@ -9,7 +9,7 @@ pipeline {
     }
 
     triggers {
-        // Runs every weekday (Monday through Friday) at 1:00 AM (Server Time)
+        // Runs every weekday (Monday through Friday) at 11:00 AM (Server Time)
         cron('0 11 * * 1-5')
     }
 
