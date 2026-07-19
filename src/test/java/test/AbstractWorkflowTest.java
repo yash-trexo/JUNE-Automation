@@ -224,8 +224,8 @@ public abstract class AbstractWorkflowTest extends BaseTest {
 	/** Wait before Track Task for alternative responses. */
 	private void waitForAlternativeResponse() {
 		try {
-			Log.info(String.format("[%s] Waiting 60 seconds before navigating to Track Task...", getWorkflowTag()));
-			Thread.sleep(60000);
+			Log.info(String.format("[%s] Pause briefly before navigating to Track Task...", getWorkflowTag()));
+			Thread.sleep(2000);
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 		}

@@ -60,7 +60,9 @@ public abstract class JuneChatPage extends BasePage {
 		safeClick(DASHBOARD_TILE);
 		try {
 			Thread.sleep(3000);
-		} catch (InterruptedException ignored) {}
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
 	}
 
 	/**
@@ -96,10 +98,11 @@ public abstract class JuneChatPage extends BasePage {
 				}
 			}
 			
-			// Wait a brief moment for the menu options to load/animate
 			try {
 				Thread.sleep(1500);
-			} catch (InterruptedException ignored) {}
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
 		}
 
 		// Click the option in the dropdown list
@@ -304,14 +307,38 @@ public abstract class JuneChatPage extends BasePage {
 	}
 
 	public void searchTrackTaskByRequestId(String requestId) {
-		WebElement searchInput = waitVisible(SEARCH_FIELD);
-		searchInput.clear();
-		searchInput.sendKeys(requestId);
-		searchInput.sendKeys(Keys.ENTER);
+		int attempts = 0;
+		while (attempts < 4) {
+			try {
+				WebElement searchInput = waitVisible(SEARCH_FIELD);
+				searchInput.click();
+				searchInput.sendKeys(Keys.chord(Keys.CONTROL, "a"));
+				searchInput.sendKeys(Keys.BACK_SPACE);
+				searchInput.sendKeys(requestId);
+				searchInput.sendKeys(Keys.ENTER);
 
-		By requestRow = By.xpath("//*[contains(normalize-space(),'" + requestId + "')]");
-		new WebDriverWait(driver, Duration.ofSeconds(30))
-			.until(ExpectedConditions.visibilityOfElementLocated(requestRow));
+				By requestRow = By.xpath("//*[contains(normalize-space(),'" + requestId + "')]");
+				new WebDriverWait(driver, Duration.ofSeconds(10))
+					.until(ExpectedConditions.visibilityOfElementLocated(requestRow));
+				return;
+			} catch (Exception e) {
+				attempts++;
+				if (attempts >= 4) {
+					throw e;
+				}
+				Log.info("[JuneChatPage] Request ID " + requestId + " not found on Track Task yet. Retrying in 10 seconds... (Attempt " + attempts + "/4)");
+				try {
+					Thread.sleep(10000);
+				} catch (InterruptedException ie) {
+					Thread.currentThread().interrupt();
+				}
+				// Re-click Track Task link to reload table
+				try {
+					safeClick(TRACK_TASK_LINK);
+					utils.PlatformRetryUtil.waitForLoaderToDisappear(driver, 15);
+				} catch (Exception ignored) {}
+			}
+		}
 	}
 
 	public void clickDownloadButton(String buttonText) {

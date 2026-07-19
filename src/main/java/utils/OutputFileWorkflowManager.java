@@ -121,7 +121,7 @@ public class OutputFileWorkflowManager {
 					+ " within " + timeoutSeconds + " seconds.";
 			Log.error("[OutputWorkflow] " + errMsg);
 			try {
-				org.openqa.selenium.WebDriver activeDriver = base.BaseTest.getActiveDriver();
+				org.openqa.selenium.WebDriver activeDriver = getActiveDriver();
 				if (activeDriver != null) {
 					String ssPath = ScreenshotUtil.captureScreenshot(activeDriver, "DownloadFailed_" + scenarioKey);
 					Log.error("[OutputWorkflow] Captured download failure screenshot: " + ssPath);
@@ -143,7 +143,7 @@ public class OutputFileWorkflowManager {
 						+ "' does not match the current Request ID: " + requestId;
 				Log.error("[OutputWorkflow] " + errMsg);
 				try {
-					org.openqa.selenium.WebDriver activeDriver = base.BaseTest.getActiveDriver();
+					org.openqa.selenium.WebDriver activeDriver = getActiveDriver();
 					if (activeDriver != null) {
 						String ssPath = ScreenshotUtil.captureScreenshot(activeDriver, "ValidationFailed_" + scenarioKey);
 						Log.error("[OutputWorkflow] Captured validation failure screenshot: " + ssPath);
@@ -165,7 +165,7 @@ public class OutputFileWorkflowManager {
 					+ new java.util.Date(lastModified) + "), suggesting it is a residual file from an earlier run.";
 			Log.error("[OutputWorkflow] " + errMsg);
 			try {
-				org.openqa.selenium.WebDriver activeDriver = base.BaseTest.getActiveDriver();
+				org.openqa.selenium.WebDriver activeDriver = getActiveDriver();
 				if (activeDriver != null) {
 					String ssPath = ScreenshotUtil.captureScreenshot(activeDriver, "StaleFileDetected_" + scenarioKey);
 					Log.error("[OutputWorkflow] Captured stale file screenshot: " + ssPath);
@@ -948,7 +948,7 @@ public class OutputFileWorkflowManager {
 		} catch (Exception e) {
 			Log.error("[OutputWorkflow] Pre-Execution Cleanup failed for intent: " + intentName + " | Error: " + e.getMessage());
 			try {
-				org.openqa.selenium.WebDriver activeDriver = base.BaseTest.getActiveDriver();
+				org.openqa.selenium.WebDriver activeDriver = getActiveDriver();
 				if (activeDriver != null) {
 					String ssPath = ScreenshotUtil.captureScreenshot(activeDriver, "CleanupFailed_" + workflowKey);
 					Log.error("[OutputWorkflow] Captured cleanup failure screenshot: " + ssPath);
@@ -974,5 +974,15 @@ public class OutputFileWorkflowManager {
 		       filename.contains(normalizedIntent1) ||
 		       filename.contains(normalizedIntent2) ||
 		       filename.contains(normalizedIntent3);
+	}
+
+	private org.openqa.selenium.WebDriver getActiveDriver() {
+		try {
+			Class<?> baseTestClass = Class.forName("base.BaseTest");
+			java.lang.reflect.Method method = baseTestClass.getMethod("getActiveDriver");
+			return (org.openqa.selenium.WebDriver) method.invoke(null);
+		} catch (Exception e) {
+			return null;
+		}
 	}
 }

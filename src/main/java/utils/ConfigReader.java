@@ -6,9 +6,14 @@ import java.util.Properties;
 public class ConfigReader {
 	// Reading the config properties.
 	// Author : Yash Shrivastava
-	private static Properties properties = new Properties();
+	private static Properties properties;
 
-	public static Properties loadConfig() {
+	public static synchronized Properties loadConfig() {
+		if (properties != null) {
+			return properties;
+		}
+
+		Properties props = new Properties();
 		try {
 			String env = System.getProperty("env", "qa");
 
@@ -20,7 +25,7 @@ public class ConfigReader {
 			// 1. Load the environment specific properties file
 			String envConfigPath = "src/test/resources/config-" + env + ".properties";
 			try (FileInputStream fis = new FileInputStream(envConfigPath)) {
-				properties.load(fis);
+				props.load(fis);
 			} catch (java.io.FileNotFoundException e) {
 				Log.warn("Environment config file not found: " + envConfigPath + ". Proceeding with local/system config.");
 			}
@@ -29,14 +34,16 @@ public class ConfigReader {
 			java.io.File localFile = new java.io.File("src/test/resources/config-local.properties");
 			if (localFile.exists()) {
 				try (FileInputStream fis = new FileInputStream(localFile)) {
-					properties.load(fis);
+					props.load(fis);
 				} catch (Exception e) {
 					Log.error("Error loading local config: " + e.getMessage());
 				}
 			}
 
 			// 3. Resolve/override with environment variables or JVM system properties
-			resolveOverrides();
+			resolveOverrides(props);
+
+			properties = props;
 
 		} catch (Exception e) {
 			Log.error("Failed to load configuration: " + e.getMessage());
@@ -44,12 +51,12 @@ public class ConfigReader {
 		return properties;
 	}
 
-	private static void resolveOverrides() {
-		for (String key : properties.stringPropertyNames()) {
+	private static void resolveOverrides(Properties props) {
+		for (String key : props.stringPropertyNames()) {
 			// Check JVM system properties (highest priority)
 			String sysPropVal = System.getProperty(key);
 			if (sysPropVal != null && !sysPropVal.isBlank()) {
-				properties.setProperty(key, sysPropVal);
+				props.setProperty(key, sysPropVal);
 				continue;
 			}
 
@@ -59,7 +66,7 @@ public class ConfigReader {
 			if (!envVarName.equals("USERNAME") && !envVarName.equals("USER")) {
 				String envVarVal = System.getenv(envVarName);
 				if (envVarVal != null && !envVarVal.isBlank()) {
-					properties.setProperty(key, envVarVal);
+					props.setProperty(key, envVarVal);
 					continue;
 				}
 			}
@@ -68,7 +75,7 @@ public class ConfigReader {
 			String trexoEnvName = "TREXO_" + envVarName;
 			String trexoEnvVal = System.getenv(trexoEnvName);
 			if (trexoEnvVal != null && !trexoEnvVal.isBlank()) {
-				properties.setProperty(key, trexoEnvVal);
+				props.setProperty(key, trexoEnvVal);
 			}
 		}
 	}

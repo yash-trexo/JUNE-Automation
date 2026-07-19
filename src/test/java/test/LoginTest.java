@@ -16,14 +16,14 @@ import base.BaseTest;
 public class LoginTest extends BaseTest {
 
 	@Test(priority = 1)
-	public void Login() {
+	public void testLogin() {
 		LoginPage login = new LoginPage(getDriver());
 		login.enterUsername(config.getProperty("username"));
 		login.enterPassword(config.getProperty("password"));
 		login.clickSignin();
 		DashboardPage dash = new DashboardPage(getDriver());
 		Boolean check = dash.isHomeIconDisplayed();
-		Assert.assertTrue(check, "Test Case failed because condition is false");
+		Assert.assertTrue(check, "Dashboard home avatar icon should be displayed after successful login.");
 	}
 
 }

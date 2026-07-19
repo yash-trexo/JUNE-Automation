@@ -22,25 +22,25 @@ public class ZipUtil {
 
 			for (File file : files) {
 				if (file.isFile()) {
-					FileInputStream fis = new FileInputStream(file);
-					ZipEntry zipEntry = new ZipEntry(file.getName());
-					zos.putNextEntry(zipEntry);
+					try (FileInputStream fis = new FileInputStream(file)) {
+						ZipEntry zipEntry = new ZipEntry(file.getName());
+						zos.putNextEntry(zipEntry);
 
-					byte[] buffer = new byte[1024];
-					int length;
-					while ((length = fis.read(buffer)) > 0) {
-						zos.write(buffer, 0, length);
+						byte[] buffer = new byte[1024];
+						int length;
+						while ((length = fis.read(buffer)) > 0) {
+							zos.write(buffer, 0, length);
+						}
+
+						zos.closeEntry();
 					}
-
-					zos.closeEntry();
-					fis.close();
 				}
 			}
 
-			System.out.println("✅ Screenshots zipped successfully");
+			Log.info("✅ Screenshots zipped successfully");
 
 		} catch (IOException e) {
-			e.printStackTrace();
+			Log.error("Error zipping screenshots: " + e.getMessage());
 		}
 
 		return zipFilePath;
@@ -50,17 +50,17 @@ public class ZipUtil {
 		try {
 			File sourceDir = new File(sourceDirPath);
 			if (!sourceDir.exists()) {
-				System.out.println("⚠️ Source directory does not exist: " + sourceDirPath);
+				Log.warn("⚠️ Source directory does not exist: " + sourceDirPath);
 				return null;
 			}
 			try (FileOutputStream fos = new FileOutputStream(zipFilePath);
 					ZipOutputStream zos = new ZipOutputStream(fos)) {
 				zipFileOrDirectory(sourceDir, sourceDir, zos);
-				System.out.println("✅ Directory zipped successfully: " + zipFilePath);
+				Log.info("✅ Directory zipped successfully: " + zipFilePath);
 				return zipFilePath;
 			}
 		} catch (IOException e) {
-			e.printStackTrace();
+			Log.error("Error zipping directory " + sourceDirPath + ": " + e.getMessage());
 			return null;
 		}
 	}

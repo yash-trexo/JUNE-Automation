@@ -7,7 +7,7 @@ public class ExtentManager {
 
 	private static ExtentReports extent;
 
-	public static ExtentReports getInstance() {
+	public static synchronized ExtentReports getInstance() {
 		// this java utility create a custom Extent .html report
 		// Author : Yash Shrivastava.
 
