@@ -353,7 +353,18 @@ public abstract class JuneChatPage extends BasePage {
 			Path downloadedFile;
 			try (Stream<Path> fileStream = Files.list(downloadDir)) {
 				downloadedFile = fileStream.filter(Files::isRegularFile)
-						.filter(path -> !path.getFileName().toString().endsWith(".crdownload"))
+						.filter(path -> {
+							String fn = path.getFileName().toString().toLowerCase();
+							return !fn.endsWith(".crdownload") 
+									&& !fn.endsWith(".tmp") 
+									&& !fn.endsWith(".part")
+									&& !fn.startsWith(".") 
+									&& !fn.startsWith("~$")
+									&& !fn.contains("chrome") 
+									&& !fn.contains("google")
+									&& !fn.contains("edge")
+									&& !fn.contains("chromium");
+						})
 						.filter(path -> filenameContains == null || filenameContains.isBlank()
 								|| path.getFileName().toString().contains(filenameContains))
 						.max(Comparator.comparingLong(path -> path.toFile().lastModified()))

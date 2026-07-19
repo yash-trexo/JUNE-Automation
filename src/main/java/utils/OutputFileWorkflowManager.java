@@ -686,7 +686,15 @@ public class OutputFileWorkflowManager {
 
 	private static boolean isPartialDownload(Path path) {
 		String fileName = path.getFileName().toString().toLowerCase();
-		return fileName.endsWith(".crdownload") || fileName.endsWith(".tmp") || fileName.endsWith(".part");
+		return fileName.endsWith(".crdownload") 
+				|| fileName.endsWith(".tmp") 
+				|| fileName.endsWith(".part")
+				|| fileName.startsWith(".") 
+				|| fileName.startsWith("~$")
+				|| fileName.contains("chrome") 
+				|| fileName.contains("google")
+				|| fileName.contains("edge")
+				|| fileName.contains("chromium");
 	}
 
 	private static Path resolveUniqueTarget(Path directory, String fileName) {
