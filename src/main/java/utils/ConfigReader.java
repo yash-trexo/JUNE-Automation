@@ -67,71 +67,9 @@ public class ConfigReader {
 				String envVarVal = System.getenv(envVarName);
 				if (envVarVal != null && !envVarVal.isBlank()) {
 					props.setProperty(key, envVarVal);
-					continue;
 				}
 			}
-
-			// Check environment variable with TREXO_ prefix (e.g. TREXO_USERNAME, TREXO_PASSWORD)
-			String trexoEnvName = "TREXO_" + envVarName;
-			String trexoEnvVal = System.getenv(trexoEnvName);
-			if (trexoEnvVal != null && !trexoEnvVal.isBlank()) {
-				props.setProperty(key, trexoEnvVal);
-			}
 		}
-
-		// Resolve placeholder variables (e.g. ${TREXO_USERNAME})
-		for (String key : props.stringPropertyNames()) {
-			String val = props.getProperty(key);
-			if (val != null && val.contains("${")) {
-				props.setProperty(key, resolvePlaceholders(val, props));
-			}
-		}
-	}
-
-	private static String resolvePlaceholders(String value, Properties props) {
-		if (value == null || !value.contains("${")) {
-			return value;
-		}
-
-		StringBuilder sb = new StringBuilder();
-		int cursor = 0;
-		while (cursor < value.length()) {
-			int startIdx = value.indexOf("${", cursor);
-			if (startIdx == -1) {
-				sb.append(value.substring(cursor));
-				break;
-			}
-			sb.append(value.substring(cursor, startIdx));
-			int endIdx = value.indexOf("}", startIdx);
-			if (endIdx == -1) {
-				sb.append(value.substring(startIdx));
-				break;
-			}
-			String varName = value.substring(startIdx + 2, endIdx);
-			String resolvedValue = null;
-
-			// 1. Try JVM system property
-			resolvedValue = System.getProperty(varName);
-
-			// 2. Try environment variable
-			if (resolvedValue == null || resolvedValue.isBlank()) {
-				resolvedValue = System.getenv(varName);
-			}
-
-			// 3. Try other properties in the file
-			if ((resolvedValue == null || resolvedValue.isBlank()) && props != null) {
-				resolvedValue = props.getProperty(varName);
-			}
-
-			if (resolvedValue != null) {
-				sb.append(resolvedValue);
-			} else {
-				// Keep the original placeholder if it can't be resolved
-				sb.append("${").append(varName).append("}");
-			}
-			cursor = endIdx + 1;
-		}
-		return sb.toString();
 	}
 
 

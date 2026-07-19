@@ -20849,3 +20849,576 @@ cv018530674
 2026-07-19 15:34:16 INFO  Log - [OutputWorkflow] Visual image comparison passed for workflow: ustmimagedownload
 2026-07-19 15:34:16 INFO  Log - [USTMImageDownload] Logging out.
 2026-07-19 15:34:20 INFO  Log - Closing browser
+2026-07-19 19:45:23 INFO  Log - Execution Retention Started
+2026-07-19 19:45:23 INFO  Log - Total Runs Found: 6
+2026-07-19 19:45:23 INFO  Log - Retention Limit: 5
+2026-07-19 19:45:23 INFO  Log - Runs Retained: 5
+2026-07-19 19:45:23 INFO  Log - Runs Deleted: 1
+2026-07-19 19:45:23 INFO  Log - Execution Retention Completed Successfully
+2026-07-19 19:45:23 WARN  Log - No browser parameter provided, defaulting to Chrome
+2026-07-19 19:45:23 INFO  Log - Starting browser: chrome
+2026-07-19 19:45:41 INFO  Log - Closing browser
+2026-07-19 19:46:24 INFO  Log - Execution Retention Started
+2026-07-19 19:46:24 INFO  Log - Total Runs Found: 6
+2026-07-19 19:46:24 INFO  Log - Retention Limit: 5
+2026-07-19 19:46:24 INFO  Log - Runs Retained: 5
+2026-07-19 19:46:24 INFO  Log - Runs Deleted: 1
+2026-07-19 19:46:24 INFO  Log - Execution Retention Completed Successfully
+2026-07-19 19:46:24 WARN  Log - No browser parameter provided, defaulting to Chrome
+2026-07-19 19:46:24 INFO  Log - Starting browser: chrome
+2026-07-19 19:46:39 INFO  Log - Closing browser
+2026-07-19 19:46:39 WARN  Log - No browser parameter provided, defaulting to Chrome
+2026-07-19 19:46:39 INFO  Log - Starting browser: chrome
+2026-07-19 19:46:49 INFO  Log - [USPatentAllScenarios] Logging in.
+2026-07-19 19:46:55 INFO  Log - [USPatentAllScenarios] Navigating to US Patent flow.
+2026-07-19 19:46:55 INFO  Log - [OutputWorkflow] Output folder cleanup started for intent: US_Patent
+2026-07-19 19:46:55 INFO  Log - [OutputWorkflow] No old output files from previous runs identified for deletion.
+2026-07-19 19:46:55 INFO  Log - [OutputWorkflow] Output folder cleanup completed. Directory is in a clean state.
+2026-07-19 19:46:59 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:47:00 INFO  Log - [USPatentAllScenarios] Scenario 1 (valid) input: 16520775,16994325,17031417,17096456,17140864,17152971,17159723,17164950,12341234,12345678
+2026-07-19 19:47:01 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:47:02 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:47:05 INFO  Log - [PlatformRetry] Starting response validation for uspatent | Scenario 1 (valid). Wait timeout: 240s.
+2026-07-19 19:47:05 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:47:14 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784470622922 has been completed You can download the file using the following link: Downlo...
+2026-07-19 19:47:14 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: You can download the file using the following link: Download. An email notification has also been sent for your reference.. Response: Your task with Request ID 1784470622922 has been completed You can download the file using the following link: Downlo...
+2026-07-19 19:47:14 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:47:14 INFO  Log - [USPatentAllScenarios] Scenario 1 (valid) Request ID: 1784470622922
+2026-07-19 19:47:17 INFO  Log - [OutputWorkflow] New file download initiated for workflow: uspatent | Scenario: scenario-1-valid | Request ID: 1784470622922
+2026-07-19 19:47:18 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784470622922_BibData_US_Patent_19-Jul-2026.xlsx
+2026-07-19 19:47:18 INFO  Log - [OutputWorkflow] File verification successful for: 1784470622922_BibData_US_Patent_19-Jul-2026.xlsx
+2026-07-19 19:47:18 INFO  Log - [OutputWorkflow] Captured generated output for uspatent/scenario-1-valid | Request ID: 1784470622922 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784470622922_BibData_US_Patent_19-Jul-2026.xlsx
+2026-07-19 19:47:18 INFO  Log - [USPatentAllScenarios] Scenario 2 (invalid) input: 1234,123412341234,312412432134,87654321
+2026-07-19 19:47:19 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:47:20 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:47:23 INFO  Log - [PlatformRetry] Starting response validation for uspatent | Scenario 2 (invalid). Wait timeout: 240s.
+2026-07-19 19:47:23 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:47:26 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:47:26 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:47:26 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.. Response: We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:47:26 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:47:26 INFO  Log - [USPatentAllScenarios] Scenario 2 (invalid): Accepted platform business response without retry: We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:47:26 INFO  Log - [USPatentAllScenarios] Scenario 2 (invalid): Accepted response did not include a Request ID; continuing.
+2026-07-19 19:47:27 INFO  Log - [USPatentAllScenarios] Scenario 3 (mixed) input: 17159723,17164950,12341234,12345678,1234,123412341234,312412432134,87654321
+2026-07-19 19:47:27 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:47:28 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:47:32 INFO  Log - [PlatformRetry] Starting response validation for uspatent | Scenario 3 (mixed). Wait timeout: 240s.
+2026-07-19 19:47:32 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:47:37 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:47:37 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784470649735 has been completed You can download the file using the following link: Downlo...
+2026-07-19 19:47:37 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: You can download the file using the following link: Download. An email notification has also been sent for your reference.. Response: Your task with Request ID 1784470649735 has been completed You can download the file using the following link: Downlo...
+2026-07-19 19:47:37 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:47:42 INFO  Log - [USPatentAllScenarios] Scenario 3 (mixed) Request ID: 1784470649735
+2026-07-19 19:47:45 INFO  Log - [OutputWorkflow] New file download initiated for workflow: uspatent | Scenario: scenario-3-mixed | Request ID: 1784470649735
+2026-07-19 19:47:46 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784470649735_BibData_US_Patent_19-Jul-2026.xlsx
+2026-07-19 19:47:46 INFO  Log - [OutputWorkflow] File verification successful for: 1784470649735_BibData_US_Patent_19-Jul-2026.xlsx
+2026-07-19 19:47:46 INFO  Log - [OutputWorkflow] Captured generated output for uspatent/scenario-3-mixed | Request ID: 1784470649735 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784470649735_BibData_US_Patent_19-Jul-2026.xlsx
+2026-07-19 19:47:46 INFO  Log - [OutputWorkflow] Phase 2: Starting validation and data comparison for workflow: uspatent
+2026-07-19 19:47:46 INFO  Log - [OutputWorkflow] Centralized Comparison process initiated for workflow: uspatent
+2026-07-19 19:47:46 INFO  Log - [ExcelComparisonEngine] Starting validation and comparison for intent: US_Patent
+2026-07-19 19:47:47 INFO  Log - [ExcelComparisonEngine] File matched and found for comparison: expected='US_Patent_Scenario_1.xlsx', actual='1784470622922_BibData_US_Patent_19-Jul-2026.xlsx'
+2026-07-19 19:47:47 INFO  Log - [ExcelComparisonEngine] Comparing: US_Patent_Scenario_1.xlsx vs 1784470622922_BibData_US_Patent_19-Jul-2026.xlsx
+2026-07-19 19:47:49 INFO  Log - [ExcelComparisonEngine] Scenario US_Patent Scenario 1 comparison completed: PASSED
+2026-07-19 19:47:49 INFO  Log - [ExcelComparisonEngine] File matched and found for comparison: expected='US_Patent_Scenario_3.xlsx', actual='1784470649735_BibData_US_Patent_19-Jul-2026.xlsx'
+2026-07-19 19:47:49 INFO  Log - [ExcelComparisonEngine] Comparing: US_Patent_Scenario_3.xlsx vs 1784470649735_BibData_US_Patent_19-Jul-2026.xlsx
+2026-07-19 19:47:49 INFO  Log - [ExcelComparisonEngine] Scenario US_Patent Scenario 3 comparison completed: PASSED
+2026-07-19 19:47:50 INFO  Log - [ExcelComparisonEngine] Excel comparison report successfully generated at: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\ComparisonReports\US_Patent_Comparison_Report.xlsx
+2026-07-19 19:47:50 INFO  Log - [OutputWorkflow] Output file verification passed for workflow: uspatent
+2026-07-19 19:47:50 INFO  Log - [USPatentAllScenarios] Logging out.
+2026-07-19 19:47:51 INFO  Log - Closing browser
+2026-07-19 19:47:51 WARN  Log - No browser parameter provided, defaulting to Chrome
+2026-07-19 19:47:51 INFO  Log - Starting browser: chrome
+2026-07-19 19:48:04 INFO  Log - [USTrademarkAllScenarios] Logging in.
+2026-07-19 19:48:10 INFO  Log - [USTrademarkAllScenarios] Navigating to US Trademark flow.
+2026-07-19 19:48:10 INFO  Log - [OutputWorkflow] Output folder cleanup started for intent: US_Trademark
+2026-07-19 19:48:10 INFO  Log - [OutputWorkflow] No old output files from previous runs identified for deletion.
+2026-07-19 19:48:10 INFO  Log - [OutputWorkflow] Output folder cleanup completed. Directory is in a clean state.
+2026-07-19 19:48:14 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:48:16 INFO  Log - [USTrademarkAllScenarios] Scenario 1 (valid) input: 98795545,98746094,98612628,98607138,98604783
+2026-07-19 19:48:16 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:48:17 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:48:20 INFO  Log - [PlatformRetry] Starting response validation for ustrademark | Scenario 1 (valid). Wait timeout: 240s.
+2026-07-19 19:48:20 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:48:27 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784470698200 has been completed. You can download the file using the following link: Downl...
+2026-07-19 19:48:27 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: You can download the file using the following link: Download. An email notification has also been sent for your reference.. Response: Your task with Request ID 1784470698200 has been completed. You can download the file using the following link: Downl...
+2026-07-19 19:48:27 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:48:27 INFO  Log - [USTrademarkAllScenarios] Scenario 1 (valid) Request ID: 1784470698200
+2026-07-19 19:48:30 INFO  Log - [OutputWorkflow] New file download initiated for workflow: ustrademark | Scenario: scenario-1-valid | Request ID: 1784470698200
+2026-07-19 19:48:31 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784470698200_BibData_US_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:48:31 INFO  Log - [OutputWorkflow] File verification successful for: 1784470698200_BibData_US_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:48:31 INFO  Log - [OutputWorkflow] Captured generated output for ustrademark/scenario-1-valid | Request ID: 1784470698200 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784470698200_BibData_US_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:48:32 INFO  Log - [USTrademarkAllScenarios] Scenario 2 (invalid) input: 9876543453432,213456,13454452346,242325,34
+2026-07-19 19:48:32 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:48:33 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:48:36 INFO  Log - [PlatformRetry] Starting response validation for ustrademark | Scenario 2 (invalid). Wait timeout: 240s.
+2026-07-19 19:48:36 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:48:39 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:48:40 INFO  Log - [PlatformRetry] Response stabilized (no change for 1.2s): All application numbers failed to fetch data.
+2026-07-19 19:48:40 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: All application numbers failed to fetch data.. Response: All application numbers failed to fetch data.
+2026-07-19 19:48:40 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:48:40 WARN  Log - [USTrademarkAllScenarios] Scenario 2 (invalid): No Request ID found, skipping Track Task + Download.
+2026-07-19 19:48:40 INFO  Log - [USTrademarkAllScenarios] Scenario 3 (mixed) input: 98795545,98746094,98612628,98607138,98604783,98765432,12345,1234,123456789876543
+2026-07-19 19:48:40 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:48:41 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:48:46 INFO  Log - [PlatformRetry] Starting response validation for ustrademark | Scenario 3 (mixed). Wait timeout: 240s.
+2026-07-19 19:48:46 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:48:53 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784470723538 has been completed but failed to process 3 applications. You can download the...
+2026-07-19 19:48:53 INFO  Log - [PlatformRetry] Fallback expected response stabilized: Your task with Request ID 1784470723538 has been completed but failed to process 3 applications. You can download the...
+2026-07-19 19:48:53 INFO  Log - [PlatformRetry] Final execution decision: Proceed with fallback scenario success.
+2026-07-19 19:48:58 INFO  Log - [USTrademarkAllScenarios] Scenario 3 (mixed) Request ID: 1784470723538
+2026-07-19 19:49:01 INFO  Log - [OutputWorkflow] New file download initiated for workflow: ustrademark | Scenario: scenario-3-mixed | Request ID: 1784470723538
+2026-07-19 19:49:02 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784470723538_BibData_US_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:49:02 INFO  Log - [OutputWorkflow] File verification successful for: 1784470723538_BibData_US_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:49:02 INFO  Log - [OutputWorkflow] Captured generated output for ustrademark/scenario-3-mixed | Request ID: 1784470723538 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784470723538_BibData_US_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:49:02 INFO  Log - [OutputWorkflow] Phase 2: Starting validation and data comparison for workflow: ustrademark
+2026-07-19 19:49:02 INFO  Log - [OutputWorkflow] Centralized Comparison process initiated for workflow: ustrademark
+2026-07-19 19:49:02 INFO  Log - [ExcelComparisonEngine] Starting validation and comparison for intent: US_Trademark
+2026-07-19 19:49:02 INFO  Log - [ExcelComparisonEngine] File matched and found for comparison: expected='US_Trademark_Scenario_1.xlsx', actual='1784470698200_BibData_US_Trademark_19-Jul-2026.xlsx'
+2026-07-19 19:49:02 INFO  Log - [ExcelComparisonEngine] Comparing: US_Trademark_Scenario_1.xlsx vs 1784470698200_BibData_US_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:49:02 INFO  Log - [ExcelComparisonEngine] Scenario US_Trademark Scenario 1 comparison completed: PASSED
+2026-07-19 19:49:02 INFO  Log - [ExcelComparisonEngine] File matched and found for comparison: expected='US_Trademark_Scenario_3.xlsx', actual='1784470723538_BibData_US_Trademark_19-Jul-2026.xlsx'
+2026-07-19 19:49:02 INFO  Log - [ExcelComparisonEngine] Comparing: US_Trademark_Scenario_3.xlsx vs 1784470723538_BibData_US_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:49:03 INFO  Log - [ExcelComparisonEngine] Scenario US_Trademark Scenario 3 comparison completed: PASSED
+2026-07-19 19:49:03 INFO  Log - [ExcelComparisonEngine] Excel comparison report successfully generated at: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\ComparisonReports\US_Trademark_Comparison_Report.xlsx
+2026-07-19 19:49:03 INFO  Log - [OutputWorkflow] Output file verification passed for workflow: ustrademark
+2026-07-19 19:49:03 INFO  Log - [USTrademarkAllScenarios] Logging out.
+2026-07-19 19:49:04 INFO  Log - Closing browser
+2026-07-19 19:49:04 WARN  Log - No browser parameter provided, defaulting to Chrome
+2026-07-19 19:49:04 INFO  Log - Starting browser: chrome
+2026-07-19 19:49:14 INFO  Log - [USTMImageDownload] Logging in.
+2026-07-19 19:49:20 INFO  Log - [USTMImageDownload] Navigating to US TM Image Download flow.
+2026-07-19 19:49:20 INFO  Log - [OutputWorkflow] Output folder cleanup started for intent: ustmimagedownload
+2026-07-19 19:49:20 INFO  Log - [OutputWorkflow] No old output files from previous runs identified for deletion.
+2026-07-19 19:49:20 INFO  Log - [OutputWorkflow] Output folder cleanup completed. Directory is in a clean state.
+2026-07-19 19:49:24 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:49:26 INFO  Log - [USTMImageDownload] Starting .PNG execution run...
+2026-07-19 19:49:26 INFO  Log - [USTMImageDownload] Scenario 1 (valid) - PNG (PNG) input: 98795545,98746094,98612628,98607138,98604783
+2026-07-19 19:49:26 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:49:27 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:49:29 INFO  Log - [USTMImageDownload] Waiting for format prompt buttons to appear...
+2026-07-19 19:49:29 INFO  Log - [USTMImageDownload] Clicking format button: .PNG
+2026-07-19 19:49:30 INFO  Log - [PlatformRetry] Starting response validation for ustmimagedownload | Scenario 1 (valid) - PNG. Wait timeout: 240s.
+2026-07-19 19:49:30 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:49:38 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784470769505 has been completed. You can download the file using the following link: Downl...
+2026-07-19 19:49:38 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: You can download the file using the following link: Download. An email notification has also been sent for your reference.. Response: Your task with Request ID 1784470769505 has been completed. You can download the file using the following link: Downl...
+2026-07-19 19:49:38 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:49:38 INFO  Log - [USTMImageDownload] Scenario 1 (valid) - PNG (PNG) Request ID: 1784470769505
+2026-07-19 19:49:41 INFO  Log - [OutputWorkflow] New file download initiated for workflow: ustmimagedownload | Scenario: scenario-1-valid-png | Request ID: 1784470769505
+2026-07-19 19:49:42 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784470769505_US_Trademark_Images_19-Jul-2026.zip
+2026-07-19 19:49:42 INFO  Log - [OutputWorkflow] File verification successful for: 1784470769505_US_Trademark_Images_19-Jul-2026.zip
+2026-07-19 19:49:42 INFO  Log - [OutputWorkflow] Captured generated output for ustmimagedownload/scenario-1-valid-png | Request ID: 1784470769505 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784470769505_US_Trademark_Images_19-Jul-2026.zip
+2026-07-19 19:49:42 INFO  Log - [USTMImageDownload] Scenario 2 (invalid) - PNG (PNG) input: 9876543453432,213456,13454452346,242325,34
+2026-07-19 19:49:42 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:49:43 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:49:46 INFO  Log - [USTMImageDownload] Waiting for format prompt buttons to appear...
+2026-07-19 19:49:46 INFO  Log - [USTMImageDownload] Clicking format button: .PNG
+2026-07-19 19:49:46 INFO  Log - [PlatformRetry] Starting response validation for ustmimagedownload | Scenario 2 (invalid) - PNG. Wait timeout: 240s.
+2026-07-19 19:49:46 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:49:51 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:49:52 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:49:52 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: We were unable to fetch the data. Response: We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:49:52 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:49:52 INFO  Log - [USTMImageDownload] Scenario 2 (invalid) - PNG (PNG): Accepted platform business response: We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:49:52 INFO  Log - [USTMImageDownload] Scenario 2 (invalid) - PNG (PNG): No Request ID in accepted response; continuing.
+2026-07-19 19:49:52 INFO  Log - [USTMImageDownload] Scenario 3 (mixed) - PNG (PNG) input: 98795545,98746094,98612628,98607138,98604783,98765432,12345,1234,123456789876543
+2026-07-19 19:49:52 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:49:53 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:49:56 INFO  Log - [USTMImageDownload] Waiting for format prompt buttons to appear...
+2026-07-19 19:49:56 INFO  Log - [USTMImageDownload] Clicking format button: .PNG
+2026-07-19 19:49:56 INFO  Log - [PlatformRetry] Starting response validation for ustmimagedownload | Scenario 3 (mixed) - PNG. Wait timeout: 240s.
+2026-07-19 19:49:56 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:50:06 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784470796259 has been completed but failed to process 3 applications. You can download the...
+2026-07-19 19:50:06 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: You can download the file using the following link: Download. An email notification has also been sent for your reference.. Response: Your task with Request ID 1784470796259 has been completed but failed to process 3 applications. You can download the...
+2026-07-19 19:50:06 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:50:11 INFO  Log - [USTMImageDownload] Scenario 3 (mixed) - PNG (PNG) Request ID: 1784470796259
+2026-07-19 19:50:14 INFO  Log - [OutputWorkflow] New file download initiated for workflow: ustmimagedownload | Scenario: scenario-3-mixed-png | Request ID: 1784470796259
+2026-07-19 19:50:15 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784470796259_US_Trademark_Images_19-Jul-2026.zip
+2026-07-19 19:50:15 INFO  Log - [OutputWorkflow] File verification successful for: 1784470796259_US_Trademark_Images_19-Jul-2026.zip
+2026-07-19 19:50:15 INFO  Log - [OutputWorkflow] Captured generated output for ustmimagedownload/scenario-3-mixed-png | Request ID: 1784470796259 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784470796259_US_Trademark_Images_19-Jul-2026.zip
+2026-07-19 19:50:15 INFO  Log - [USTMImageDownload] Starting .JPG execution run...
+2026-07-19 19:50:15 INFO  Log - [USTMImageDownload] Scenario 1 (valid) - JPG (JPG) input: 98795545,98746094,98612628,98607138,98604783
+2026-07-19 19:50:15 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:50:16 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:50:19 INFO  Log - [USTMImageDownload] Waiting for format prompt buttons to appear...
+2026-07-19 19:50:19 INFO  Log - [USTMImageDownload] Clicking format button: .JPG
+2026-07-19 19:50:19 INFO  Log - [PlatformRetry] Starting response validation for ustmimagedownload | Scenario 1 (valid) - JPG. Wait timeout: 240s.
+2026-07-19 19:50:19 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:50:28 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784470819254 has been completed. You can download the file using the following link: Downl...
+2026-07-19 19:50:28 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: You can download the file using the following link: Download. An email notification has also been sent for your reference.. Response: Your task with Request ID 1784470819254 has been completed. You can download the file using the following link: Downl...
+2026-07-19 19:50:28 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:50:28 INFO  Log - [USTMImageDownload] Scenario 1 (valid) - JPG (JPG) Request ID: 1784470819254
+2026-07-19 19:50:31 INFO  Log - [OutputWorkflow] New file download initiated for workflow: ustmimagedownload | Scenario: scenario-1-valid-jpg | Request ID: 1784470819254
+2026-07-19 19:50:32 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784470819254_US_Trademark_Images_19-Jul-2026.zip
+2026-07-19 19:50:32 INFO  Log - [OutputWorkflow] File verification successful for: 1784470819254_US_Trademark_Images_19-Jul-2026.zip
+2026-07-19 19:50:32 INFO  Log - [OutputWorkflow] Captured generated output for ustmimagedownload/scenario-1-valid-jpg | Request ID: 1784470819254 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784470819254_US_Trademark_Images_19-Jul-2026.zip
+2026-07-19 19:50:32 INFO  Log - [USTMImageDownload] Scenario 2 (invalid) - JPG (JPG) input: 9876543453432,213456,13454452346,242325,34
+2026-07-19 19:50:32 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:50:33 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:50:36 INFO  Log - [USTMImageDownload] Waiting for format prompt buttons to appear...
+2026-07-19 19:50:36 INFO  Log - [USTMImageDownload] Clicking format button: .JPG
+2026-07-19 19:50:36 INFO  Log - [PlatformRetry] Starting response validation for ustmimagedownload | Scenario 2 (invalid) - JPG. Wait timeout: 240s.
+2026-07-19 19:50:36 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:50:41 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:50:41 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:50:41 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: We were unable to fetch the data. Response: We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:50:41 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:50:41 INFO  Log - [USTMImageDownload] Scenario 2 (invalid) - JPG (JPG): Accepted platform business response: We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:50:41 INFO  Log - [USTMImageDownload] Scenario 2 (invalid) - JPG (JPG): No Request ID in accepted response; continuing.
+2026-07-19 19:50:41 INFO  Log - [USTMImageDownload] Scenario 3 (mixed) - JPG (JPG) input: 98795545,98746094,98612628,98607138,98604783,98765432,12345,1234,123456789876543
+2026-07-19 19:50:42 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:50:42 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:50:46 INFO  Log - [USTMImageDownload] Waiting for format prompt buttons to appear...
+2026-07-19 19:50:46 INFO  Log - [USTMImageDownload] Clicking format button: .JPG
+2026-07-19 19:50:46 INFO  Log - [PlatformRetry] Starting response validation for ustmimagedownload | Scenario 3 (mixed) - JPG. Wait timeout: 240s.
+2026-07-19 19:50:46 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:51:00 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784470845785 has been completed but failed to process 3 applications. You can download the...
+2026-07-19 19:51:00 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: You can download the file using the following link: Download. An email notification has also been sent for your reference.. Response: Your task with Request ID 1784470845785 has been completed but failed to process 3 applications. You can download the...
+2026-07-19 19:51:00 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:51:05 INFO  Log - [USTMImageDownload] Scenario 3 (mixed) - JPG (JPG) Request ID: 1784470845785
+2026-07-19 19:51:07 INFO  Log - [OutputWorkflow] New file download initiated for workflow: ustmimagedownload | Scenario: scenario-3-mixed-jpg | Request ID: 1784470845785
+2026-07-19 19:51:08 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784470845785_US_Trademark_Images_19-Jul-2026.zip
+2026-07-19 19:51:08 INFO  Log - [OutputWorkflow] File verification successful for: 1784470845785_US_Trademark_Images_19-Jul-2026.zip
+2026-07-19 19:51:08 INFO  Log - [OutputWorkflow] Captured generated output for ustmimagedownload/scenario-3-mixed-jpg | Request ID: 1784470845785 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784470845785_US_Trademark_Images_19-Jul-2026.zip
+2026-07-19 19:51:08 INFO  Log - [USTMImageDownload] Verifying downloaded image files...
+2026-07-19 19:51:08 INFO  Log - [OutputWorkflow] Phase 2: Starting visual image comparison for workflow: ustmimagedownload
+2026-07-19 19:51:08 INFO  Log - [OutputWorkflow] Extracted 5 expected image(s) from source ZIP: USTMImageDownload_Scenario_1_PNG.zip
+2026-07-19 19:51:08 INFO  Log - [OutputWorkflow] Comparing actual image: 98604783_MOMENT MATCH ENGINE.png with expected: 98604783_MOMENT MATCH ENGINE.png
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98607138_AL.png with expected: 98607138_AL.png
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98612628_VINYL THREADS.png with expected: 98612628_VINYL THREADS.png
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98746094_JANUS.png with expected: 98746094_JANUS.png
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98795545_AEROCURL.png with expected: 98795545_AEROCURL.png
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Extracted 6 expected image(s) from source ZIP: USTMImageDownload_Scenario_3_PNG.zip
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98604783_MOMENT MATCH ENGINE.png with expected: 98604783_MOMENT MATCH ENGINE.png
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98607138_AL.png with expected: 98607138_AL.png
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98612628_VINYL THREADS.png with expected: 98612628_VINYL THREADS.png
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98746094_JANUS.png with expected: 98746094_JANUS.png
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98765432_CIANNOCREM.png with expected: 98765432_CIANNOCREM.png
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98795545_AEROCURL.png with expected: 98795545_AEROCURL.png
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Extracted 5 expected image(s) from source ZIP: USTMImageDownload_Scenario_1_JPG.zip
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98604783_MOMENT MATCH ENGINE.jpg with expected: 98604783_MOMENT MATCH ENGINE.jpg
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98607138_AL.jpg with expected: 98607138_AL.jpg
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98612628_VINYL THREADS.jpg with expected: 98612628_VINYL THREADS.jpg
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98746094_JANUS.jpg with expected: 98746094_JANUS.jpg
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98795545_AEROCURL.jpg with expected: 98795545_AEROCURL.jpg
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Extracted 6 expected image(s) from source ZIP: USTMImageDownload_Scenario_3_JPG.zip
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98604783_MOMENT MATCH ENGINE.jpg with expected: 98604783_MOMENT MATCH ENGINE.jpg
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98607138_AL.jpg with expected: 98607138_AL.jpg
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98612628_VINYL THREADS.jpg with expected: 98612628_VINYL THREADS.jpg
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98746094_JANUS.jpg with expected: 98746094_JANUS.jpg
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98765432_CIANNOCREM.jpg with expected: 98765432_CIANNOCREM.jpg
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Comparing actual image: 98795545_AEROCURL.jpg with expected: 98795545_AEROCURL.jpg
+2026-07-19 19:51:09 INFO  Log - [OutputWorkflow] Visual image comparison passed for workflow: ustmimagedownload
+2026-07-19 19:51:09 INFO  Log - [USTMImageDownload] Logging out.
+2026-07-19 19:51:10 INFO  Log - Closing browser
+2026-07-19 19:51:10 WARN  Log - No browser parameter provided, defaulting to Chrome
+2026-07-19 19:51:10 INFO  Log - Starting browser: chrome
+2026-07-19 19:51:24 INFO  Log - [AUPatentAllScenarios] Logging in.
+2026-07-19 19:51:29 INFO  Log - [AUPatentAllScenarios] Navigating to AU Patent flow.
+2026-07-19 19:51:33 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:51:35 INFO  Log - [OutputWorkflow] Output folder cleanup started for intent: AU_Patent
+2026-07-19 19:51:35 INFO  Log - [OutputWorkflow] No old output files from previous runs identified for deletion.
+2026-07-19 19:51:35 INFO  Log - [OutputWorkflow] Output folder cleanup completed. Directory is in a clean state.
+2026-07-19 19:51:35 INFO  Log - [AUPatentAllScenarios] Scenario 1 (valid) input: 2005300257,2005299534,2009233829,2011258553,2005296086
+2026-07-19 19:51:35 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:51:36 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:51:39 INFO  Log - [PlatformRetry] Starting response validation for aupatent | Scenario 1 (valid). Wait timeout: 240s.
+2026-07-19 19:51:39 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:51:44 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:51:45 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784470896726 has been completed. You can download the file using the following link: Downl...
+2026-07-19 19:51:45 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: You can download the file using the following link: Download. An email notification has also been sent for your reference.. Response: Your task with Request ID 1784470896726 has been completed. You can download the file using the following link: Downl...
+2026-07-19 19:51:45 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:51:45 INFO  Log - [AUPatentAllScenarios] Scenario 1 (valid) Request ID: 1784470896726
+2026-07-19 19:51:47 INFO  Log - [OutputWorkflow] New file download initiated for workflow: aupatent | Scenario: scenario-1-valid | Request ID: 1784470896726
+2026-07-19 19:51:48 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784470896726_BibData_AU_Patent_19-Jul-2026.xlsx
+2026-07-19 19:51:48 INFO  Log - [OutputWorkflow] File verification successful for: 1784470896726_BibData_AU_Patent_19-Jul-2026.xlsx
+2026-07-19 19:51:48 INFO  Log - [OutputWorkflow] Captured generated output for aupatent/scenario-1-valid | Request ID: 1784470896726 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784470896726_BibData_AU_Patent_19-Jul-2026.xlsx
+2026-07-19 19:51:49 INFO  Log - [AUPatentAllScenarios] Scenario 2 (invalid) input: 8767676545,2123345434,9999999999,1234
+2026-07-19 19:51:49 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:51:50 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:51:52 INFO  Log - [PlatformRetry] Starting response validation for aupatent | Scenario 2 (invalid). Wait timeout: 240s.
+2026-07-19 19:51:52 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:51:57 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:51:58 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:51:58 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.. Response: We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:51:58 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:51:58 INFO  Log - [AUPatentAllScenarios] Scenario 2 (invalid): Accepted platform business response without retry: We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:51:58 INFO  Log - [AUPatentAllScenarios] Scenario 2 (invalid): Accepted response did not include a Request ID; continuing.
+2026-07-19 19:51:58 INFO  Log - [AUPatentAllScenarios] Scenario 3 (mixed) input: 2005300257,2005296086,2005299534,9999999999,1234
+2026-07-19 19:51:58 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:51:59 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:52:02 INFO  Log - [PlatformRetry] Starting response validation for aupatent | Scenario 3 (mixed). Wait timeout: 240s.
+2026-07-19 19:52:02 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:52:08 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784470919712 has been completed but failed to process 2 applications. You can download the...
+2026-07-19 19:52:08 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: You can download the file using the following link: Download. An email notification has also been sent for your reference.. Response: Your task with Request ID 1784470919712 has been completed but failed to process 2 applications. You can download the...
+2026-07-19 19:52:08 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:52:13 INFO  Log - [AUPatentAllScenarios] Scenario 3 (mixed) Request ID: 1784470919712
+2026-07-19 19:52:15 INFO  Log - [OutputWorkflow] New file download initiated for workflow: aupatent | Scenario: scenario-3-mixed | Request ID: 1784470919712
+2026-07-19 19:52:16 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784470919712_BibData_AU_Patent_19-Jul-2026.xlsx
+2026-07-19 19:52:16 INFO  Log - [OutputWorkflow] File verification successful for: 1784470919712_BibData_AU_Patent_19-Jul-2026.xlsx
+2026-07-19 19:52:16 INFO  Log - [OutputWorkflow] Captured generated output for aupatent/scenario-3-mixed | Request ID: 1784470919712 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784470919712_BibData_AU_Patent_19-Jul-2026.xlsx
+2026-07-19 19:52:16 INFO  Log - [OutputWorkflow] Phase 2: Starting validation and data comparison for workflow: aupatent
+2026-07-19 19:52:16 INFO  Log - [OutputWorkflow] Centralized Comparison process initiated for workflow: aupatent
+2026-07-19 19:52:16 INFO  Log - [ExcelComparisonEngine] Starting validation and comparison for intent: AU_Patent
+2026-07-19 19:52:16 INFO  Log - [ExcelComparisonEngine] File matched and found for comparison: expected='AU_Patent_Scenario_1.xlsx', actual='1784470896726_BibData_AU_Patent_19-Jul-2026.xlsx'
+2026-07-19 19:52:16 INFO  Log - [ExcelComparisonEngine] Comparing: AU_Patent_Scenario_1.xlsx vs 1784470896726_BibData_AU_Patent_19-Jul-2026.xlsx
+2026-07-19 19:52:16 INFO  Log - [ExcelComparisonEngine] Scenario AU_Patent Scenario 1 comparison completed: PASSED
+2026-07-19 19:52:16 INFO  Log - [ExcelComparisonEngine] File matched and found for comparison: expected='AU_Patent_Scenario_3.xlsx', actual='1784470919712_BibData_AU_Patent_19-Jul-2026.xlsx'
+2026-07-19 19:52:16 INFO  Log - [ExcelComparisonEngine] Comparing: AU_Patent_Scenario_3.xlsx vs 1784470919712_BibData_AU_Patent_19-Jul-2026.xlsx
+2026-07-19 19:52:16 INFO  Log - [ExcelComparisonEngine] Scenario AU_Patent Scenario 3 comparison completed: PASSED
+2026-07-19 19:52:17 INFO  Log - [ExcelComparisonEngine] Excel comparison report successfully generated at: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\ComparisonReports\AU_Patent_Comparison_Report.xlsx
+2026-07-19 19:52:17 INFO  Log - [OutputWorkflow] Output file verification passed for workflow: aupatent
+2026-07-19 19:52:17 INFO  Log - [AUPatentAllScenarios] Logging out.
+2026-07-19 19:52:18 INFO  Log - Closing browser
+2026-07-19 19:52:18 WARN  Log - No browser parameter provided, defaulting to Chrome
+2026-07-19 19:52:18 INFO  Log - Starting browser: chrome
+2026-07-19 19:52:29 INFO  Log - [AUTrademarkAllScenarios] Logging in.
+2026-07-19 19:52:35 INFO  Log - [AUTrademarkAllScenarios] Navigating to AU Trademark flow.
+2026-07-19 19:52:35 INFO  Log - [OutputWorkflow] Output folder cleanup started for intent: AU_Trademark
+2026-07-19 19:52:35 INFO  Log - [OutputWorkflow] No old output files from previous runs identified for deletion.
+2026-07-19 19:52:35 INFO  Log - [OutputWorkflow] Output folder cleanup completed. Directory is in a clean state.
+2026-07-19 19:52:38 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:52:40 INFO  Log - [AUTrademarkAllScenarios] Scenario 1 (valid) input: 138174,153119,158999,159917,160236
+2026-07-19 19:52:40 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:52:41 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:52:44 INFO  Log - [PlatformRetry] Starting response validation for autrademark | Scenario 1 (valid). Wait timeout: 240s.
+2026-07-19 19:52:44 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:52:49 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:52:50 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784470961755 has been completed. You can download the file using the following link: Downl...
+2026-07-19 19:52:50 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: Your task with Request ID. Response: Your task with Request ID 1784470961755 has been completed. You can download the file using the following link: Downl...
+2026-07-19 19:52:50 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:52:50 INFO  Log - [AUTrademarkAllScenarios] Scenario 1 (valid) Request ID: 1784470961755
+2026-07-19 19:52:52 INFO  Log - [OutputWorkflow] New file download initiated for workflow: autrademark | Scenario: scenario-1-valid | Request ID: 1784470961755
+2026-07-19 19:52:53 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784470961755_BibData_AU_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:52:53 INFO  Log - [OutputWorkflow] File verification successful for: 1784470961755_BibData_AU_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:52:53 INFO  Log - [OutputWorkflow] Captured generated output for autrademark/scenario-1-valid | Request ID: 1784470961755 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784470961755_BibData_AU_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:52:54 INFO  Log - [AUTrademarkAllScenarios] Scenario 2 (invalid) input: 234567654323456765,24252,2465235325,324523452345,23452
+2026-07-19 19:52:54 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:52:55 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:52:58 INFO  Log - [PlatformRetry] Starting response validation for autrademark | Scenario 2 (invalid). Wait timeout: 240s.
+2026-07-19 19:52:58 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:53:02 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:53:03 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:53:03 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.. Response: We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:53:03 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:53:03 INFO  Log - [AUTrademarkAllScenarios] Scenario 2 (invalid): Accepted platform business response without retry: We were unable to fetch the data for the input provided. Please provide valid application numbers and try again.
+2026-07-19 19:53:03 INFO  Log - [AUTrademarkAllScenarios] Scenario 2 (invalid): Accepted response did not include a Request ID; continuing.
+2026-07-19 19:53:03 INFO  Log - [AUTrademarkAllScenarios] Scenario 3 (mixed) input: 56653,56654,77780,81223,81881,234567654323456765,24252
+2026-07-19 19:53:03 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:53:04 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:53:07 INFO  Log - [PlatformRetry] Starting response validation for autrademark | Scenario 3 (mixed). Wait timeout: 240s.
+2026-07-19 19:53:07 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:53:15 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784470985231 has been completed but failed to process 3 applications. You can download the...
+2026-07-19 19:53:15 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: Request ID. Response: Your task with Request ID 1784470985231 has been completed but failed to process 3 applications. You can download the...
+2026-07-19 19:53:15 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:53:20 INFO  Log - [AUTrademarkAllScenarios] Scenario 3 (mixed) Request ID: 1784470985231
+2026-07-19 19:53:23 INFO  Log - [OutputWorkflow] New file download initiated for workflow: autrademark | Scenario: scenario-3-mixed | Request ID: 1784470985231
+2026-07-19 19:53:24 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784470985231_BibData_AU_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:53:24 INFO  Log - [OutputWorkflow] File verification successful for: 1784470985231_BibData_AU_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:53:24 INFO  Log - [OutputWorkflow] Captured generated output for autrademark/scenario-3-mixed | Request ID: 1784470985231 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784470985231_BibData_AU_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:53:24 INFO  Log - [OutputWorkflow] Phase 2: Starting validation and data comparison for workflow: autrademark
+2026-07-19 19:53:24 INFO  Log - [OutputWorkflow] Centralized Comparison process initiated for workflow: autrademark
+2026-07-19 19:53:24 INFO  Log - [ExcelComparisonEngine] Starting validation and comparison for intent: AU_Trademark
+2026-07-19 19:53:24 INFO  Log - [ExcelComparisonEngine] File matched and found for comparison: expected='AU_Trademark_Scenario_1.xlsx', actual='1784470961755_BibData_AU_Trademark_19-Jul-2026.xlsx'
+2026-07-19 19:53:24 INFO  Log - [ExcelComparisonEngine] Comparing: AU_Trademark_Scenario_1.xlsx vs 1784470961755_BibData_AU_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:53:24 INFO  Log - [ExcelComparisonEngine] Scenario AU_Trademark Scenario 1 comparison completed: PASSED
+2026-07-19 19:53:24 INFO  Log - [ExcelComparisonEngine] File matched and found for comparison: expected='AU_Trademark_Scenario_3.xlsx', actual='1784470985231_BibData_AU_Trademark_19-Jul-2026.xlsx'
+2026-07-19 19:53:24 INFO  Log - [ExcelComparisonEngine] Comparing: AU_Trademark_Scenario_3.xlsx vs 1784470985231_BibData_AU_Trademark_19-Jul-2026.xlsx
+2026-07-19 19:53:24 INFO  Log - [ExcelComparisonEngine] Scenario AU_Trademark Scenario 3 comparison completed: PASSED
+2026-07-19 19:53:24 INFO  Log - [ExcelComparisonEngine] Excel comparison report successfully generated at: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\ComparisonReports\AU_Trademark_Comparison_Report.xlsx
+2026-07-19 19:53:24 INFO  Log - [OutputWorkflow] Output file verification passed for workflow: autrademark
+2026-07-19 19:53:24 INFO  Log - [AUTrademarkAllScenarios] Logging out.
+2026-07-19 19:53:25 INFO  Log - Closing browser
+2026-07-19 19:53:25 WARN  Log - No browser parameter provided, defaulting to Chrome
+2026-07-19 19:53:25 INFO  Log - Starting browser: chrome
+2026-07-19 19:53:36 INFO  Log - [EPPatentAllScenarios] Logging in.
+2026-07-19 19:53:42 INFO  Log - [EPPatentAllScenarios] Navigating to EP Patent flow.
+2026-07-19 19:53:42 INFO  Log - [OutputWorkflow] Output folder cleanup started for intent: EP_Patent
+2026-07-19 19:53:42 INFO  Log - [OutputWorkflow] No old output files from previous runs identified for deletion.
+2026-07-19 19:53:42 INFO  Log - [OutputWorkflow] Output folder cleanup completed. Directory is in a clean state.
+2026-07-19 19:53:45 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:53:47 INFO  Log - [EPPatentAllScenarios] Scenario 1 (valid) input: EP3278230,EP3278235,EP3079091,EP3433749,EP3679500
+2026-07-19 19:53:47 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:53:48 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:53:51 INFO  Log - [PlatformRetry] Starting response validation for eppatent | Scenario 1 (valid). Wait timeout: 240s.
+2026-07-19 19:53:51 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:53:54 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:53:55 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784471028851 has been completed You can download the file using the following link: Downlo...
+2026-07-19 19:53:55 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: You can download the file using the following link: Download. An email notification has also been sent for your reference.. Response: Your task with Request ID 1784471028851 has been completed You can download the file using the following link: Downlo...
+2026-07-19 19:53:55 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:53:55 INFO  Log - [EPPatentAllScenarios] Scenario 1 (valid) Request ID: 1784471028851
+2026-07-19 19:53:58 INFO  Log - [OutputWorkflow] New file download initiated for workflow: eppatent | Scenario: scenario-1-valid | Request ID: 1784471028851
+2026-07-19 19:53:59 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784471028851_BibData_EP_Patent_19-Jul-2026.xlsx
+2026-07-19 19:53:59 INFO  Log - [OutputWorkflow] File verification successful for: 1784471028851_BibData_EP_Patent_19-Jul-2026.xlsx
+2026-07-19 19:53:59 INFO  Log - [OutputWorkflow] Captured generated output for eppatent/scenario-1-valid | Request ID: 1784471028851 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784471028851_BibData_EP_Patent_19-Jul-2026.xlsx
+2026-07-19 19:53:59 INFO  Log - [EPPatentAllScenarios] Scenario 2 (invalid) input: ok9876,9876549876,567,pl9876542q2
+2026-07-19 19:53:59 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:54:00 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:54:03 INFO  Log - [PlatformRetry] Starting response validation for eppatent | Scenario 2 (invalid). Wait timeout: 240s.
+2026-07-19 19:54:03 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:54:06 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:54:07 INFO  Log - [PlatformRetry] Response stabilized (no change for 1.2s): We were unable to fetch the data for the input provided. Please provide valid publication numbers and try again.
+2026-07-19 19:54:07 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: We were unable to fetch the data for the input provided. Please provide valid publication numbers and try again.. Response: We were unable to fetch the data for the input provided. Please provide valid publication numbers and try again.
+2026-07-19 19:54:07 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:54:07 INFO  Log - [EPPatentAllScenarios] Scenario 2 (invalid): Accepted platform business response without retry: We were unable to fetch the data for the input provided. Please provide valid publication numbers and try again.
+2026-07-19 19:54:07 INFO  Log - [EPPatentAllScenarios] Scenario 2 (invalid): Accepted response did not include a Request ID; continuing.
+2026-07-19 19:54:07 INFO  Log - [EPPatentAllScenarios] Scenario 3 (mixed) input: EP3278235,EP3079091,EP3433749,EP3679500,ok9876,9876549876
+2026-07-19 19:54:07 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:54:09 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:54:11 INFO  Log - [PlatformRetry] Starting response validation for eppatent | Scenario 3 (mixed). Wait timeout: 240s.
+2026-07-19 19:54:11 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:54:15 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:54:15 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784471049400 has been completed You can download the file using the following link: Downlo...
+2026-07-19 19:54:15 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: You can download the file using the following link: Download. An email notification has also been sent for your reference.. Response: Your task with Request ID 1784471049400 has been completed You can download the file using the following link: Downlo...
+2026-07-19 19:54:15 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:54:20 INFO  Log - [EPPatentAllScenarios] Scenario 3 (mixed) Request ID: 1784471049400
+2026-07-19 19:54:23 INFO  Log - [OutputWorkflow] New file download initiated for workflow: eppatent | Scenario: scenario-3-mixed | Request ID: 1784471049400
+2026-07-19 19:54:24 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784471049400_BibData_EP_Patent_19-Jul-2026.xlsx
+2026-07-19 19:54:24 INFO  Log - [OutputWorkflow] File verification successful for: 1784471049400_BibData_EP_Patent_19-Jul-2026.xlsx
+2026-07-19 19:54:24 INFO  Log - [OutputWorkflow] Captured generated output for eppatent/scenario-3-mixed | Request ID: 1784471049400 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784471049400_BibData_EP_Patent_19-Jul-2026.xlsx
+2026-07-19 19:54:24 INFO  Log - [OutputWorkflow] Phase 2: Starting validation and data comparison for workflow: eppatent
+2026-07-19 19:54:24 INFO  Log - [OutputWorkflow] Centralized Comparison process initiated for workflow: eppatent
+2026-07-19 19:54:24 INFO  Log - [ExcelComparisonEngine] Starting validation and comparison for intent: EP_Patent
+2026-07-19 19:54:24 INFO  Log - [ExcelComparisonEngine] File matched and found for comparison: expected='EP_Patent_Scenario_1.xlsx', actual='1784471028851_BibData_EP_Patent_19-Jul-2026.xlsx'
+2026-07-19 19:54:24 INFO  Log - [ExcelComparisonEngine] Comparing: EP_Patent_Scenario_1.xlsx vs 1784471028851_BibData_EP_Patent_19-Jul-2026.xlsx
+2026-07-19 19:54:24 INFO  Log - [ExcelComparisonEngine] Scenario EP_Patent Scenario 1 comparison completed: PASSED
+2026-07-19 19:54:24 INFO  Log - [ExcelComparisonEngine] File matched and found for comparison: expected='EP_Patent_Scenario_3.xlsx', actual='1784471049400_BibData_EP_Patent_19-Jul-2026.xlsx'
+2026-07-19 19:54:24 INFO  Log - [ExcelComparisonEngine] Comparing: EP_Patent_Scenario_3.xlsx vs 1784471049400_BibData_EP_Patent_19-Jul-2026.xlsx
+2026-07-19 19:54:24 INFO  Log - [ExcelComparisonEngine] Scenario EP_Patent Scenario 3 comparison completed: PASSED
+2026-07-19 19:54:24 INFO  Log - [ExcelComparisonEngine] Excel comparison report successfully generated at: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\ComparisonReports\EP_Patent_Comparison_Report.xlsx
+2026-07-19 19:54:24 INFO  Log - [OutputWorkflow] Output file verification passed for workflow: eppatent
+2026-07-19 19:54:24 INFO  Log - [EPPatentAllScenarios] Logging out.
+2026-07-19 19:54:26 INFO  Log - Closing browser
+2026-07-19 19:54:26 WARN  Log - No browser parameter provided, defaulting to Chrome
+2026-07-19 19:54:26 INFO  Log - Starting browser: chrome
+2026-07-19 19:54:36 INFO  Log - [GlobalPatentAllScenarios] Logging in.
+2026-07-19 19:54:41 INFO  Log - [GlobalPatentAllScenarios] Navigating to Global Patent flow.
+2026-07-19 19:54:41 INFO  Log - [OutputWorkflow] Output folder cleanup started for intent: Global_Patent
+2026-07-19 19:54:41 INFO  Log - [OutputWorkflow] No old output files from previous runs identified for deletion.
+2026-07-19 19:54:41 INFO  Log - [OutputWorkflow] Output folder cleanup completed. Directory is in a clean state.
+2026-07-19 19:54:45 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:54:52 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:54:52 INFO  Log - [GlobalPatentAllScenarios] Validating initial response message.
+2026-07-19 19:54:52 INFO  Log - [GlobalPatentAllScenarios] Scenario 1 (valid) input: EP3712170A1
+WO2013184912A2
+WO2015024060A1
+US20180066055A1
+WO2019030377A1
+CN104292334A
+CN104974253A
+EP1137436A1
+2026-07-19 19:54:53 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:54:59 INFO  Log - [PlatformRetry] Starting response validation for globalpatent | Scenario 1 (valid). Wait timeout: 240s.
+2026-07-19 19:54:59 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:55:00 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:55:01 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784471095111 has been completed You can download the file using the following link: Downlo...
+2026-07-19 19:55:01 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: You can download the file using the following link: Download. An email notification has also been sent for your reference.. Response: Your task with Request ID 1784471095111 has been completed You can download the file using the following link: Downlo...
+2026-07-19 19:55:01 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:55:01 INFO  Log - [GlobalPatentAllScenarios] Scenario 1 (valid) Request ID: 1784471095111
+2026-07-19 19:55:04 INFO  Log - [OutputWorkflow] New file download initiated for workflow: globalpatent | Scenario: scenario-1-valid | Request ID: 1784471095111
+2026-07-19 19:55:05 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784471095111_BibData_Global_Patent_19-Jul-2026.xlsx
+2026-07-19 19:55:05 INFO  Log - [OutputWorkflow] File verification successful for: 1784471095111_BibData_Global_Patent_19-Jul-2026.xlsx
+2026-07-19 19:55:05 INFO  Log - [OutputWorkflow] Captured generated output for globalpatent/scenario-1-valid | Request ID: 1784471095111 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784471095111_BibData_Global_Patent_19-Jul-2026.xlsx
+2026-07-19 19:55:05 INFO  Log - [GlobalPatent] Navigating back to Home dashboard via link to guarantee a clean workspace...
+2026-07-19 19:55:12 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:55:19 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:55:22 INFO  Log - [GlobalPatentAllScenarios] Scenario 2 (invalid) input: qa876543a
+ok9876545678v
+yug098765
+kojihugyionl365
+tr06987656789k
+ok054323
+cv018530674
+2026-07-19 19:55:23 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:55:28 INFO  Log - [PlatformRetry] Starting response validation for globalpatent | Scenario 2 (invalid). Wait timeout: 240s.
+2026-07-19 19:55:29 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:55:30 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:55:31 INFO  Log - [PlatformRetry] Response stabilized (no change for 1.2s): We were unable to fetch the data for the input provided. Please provide valid publication numbers and try again.
+2026-07-19 19:55:31 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: We were unable to fetch the data for the input provided. Please provide valid publication numbers and try again.. Response: We were unable to fetch the data for the input provided. Please provide valid publication numbers and try again.
+2026-07-19 19:55:31 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:55:31 INFO  Log - [GlobalPatentAllScenarios] Scenario 2 (invalid): Accepted platform business response: We were unable to fetch the data for the input provided. Please provide valid publication numbers and try again.
+2026-07-19 19:55:31 INFO  Log - [GlobalPatentAllScenarios] Scenario 2 (invalid): No Request ID in accepted response; continuing.
+2026-07-19 19:55:31 INFO  Log - [GlobalPatent] Navigating back to Home dashboard via link to guarantee a clean workspace...
+2026-07-19 19:55:38 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:55:45 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:55:48 INFO  Log - [GlobalPatentAllScenarios] Scenario 3 (alert) input: 23456h
+09876543fgh
+2026-07-19 19:55:49 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:55:54 INFO  Log - [GlobalPatentAllScenariosPage] Textarea is not empty, retrying submit click via JS...
+2026-07-19 19:55:54 INFO  Log - [PlatformRetry] Starting response validation for globalpatent | Scenario 3 (alert). Wait timeout: 240s.
+2026-07-19 19:55:55 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:55:55 WARN  Log - [PlatformRetry] Element not visible for stabilization: stale element reference: stale element not found in the current frame
+  (Session info: chrome=150.0.7871.128)
+For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#staleelementreferenceexception
+Build info: version: '4.39.0', revision: '126f156aee'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '25.0.2'
+Driver info: org.openqa.selenium.chrome.ChromeDriver
+Command: [0f44c333960bb813484960c59be1ccef, isElementDisplayed {id=f.E10C5F3C26EE56014EEF5CCB85D7AB35.d.246728AD36B9BD5058D4E9E6B45B8C59.e.500}]
+Capabilities {acceptInsecureCerts: false, browserName: chrome, browserVersion: 150.0.7871.128, chrome: {chromedriverVersion: 150.0.7871.124 (9261fd0a595..., userDataDir: C:\Users\YASHSH~1\AppData\L...}, fedcm:accounts: true, goog:chromeOptions: {debuggerAddress: localhost:59197}, goog:processID: 41884, networkConnectionEnabled: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), se:cdp: ws://localhost:59197/devtoo..., se:cdpVersion: 150.0.7871.128, setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, webauthn:extension:credBlob: true, webauthn:extension:largeBlob: true, webauthn:extension:minPinLength: true, webauthn:extension:prf: true, webauthn:virtualAuthenticators: true}
+Element: [[ChromeDriver: chrome on windows (0f44c333960bb813484960c59be1ccef)] -> xpath: //p[contains(normalize-space(), 'Please enter a valid country code for the publication number provided.')] | //span[contains(normalize-space(), 'Please enter a valid country code for the publication number provided.')] | //div[contains(normalize-space(), 'Please enter a valid country code for the publication number provided.')]]
+Session ID: 0f44c333960bb813484960c59be1ccef
+2026-07-19 19:55:55 INFO  Log - [PlatformRetry] Stale element or driver exception matched during wait loop. Retrying next iteration. Error: stale element reference: stale element not found in the current frame
+  (Session info: chrome=150.0.7871.128)
+For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#staleelementreferenceexception
+Build info: version: '4.39.0', revision: '126f156aee'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '25.0.2'
+Driver info: org.openqa.selenium.chrome.ChromeDriver
+Command: [0f44c333960bb813484960c59be1ccef, getElementText {id=f.E10C5F3C26EE56014EEF5CCB85D7AB35.d.246728AD36B9BD5058D4E9E6B45B8C59.e.500}]
+Capabilities {acceptInsecureCerts: false, browserName: chrome, browserVersion: 150.0.7871.128, chrome: {chromedriverVersion: 150.0.7871.124 (9261fd0a595..., userDataDir: C:\Users\YASHSH~1\AppData\L...}, fedcm:accounts: true, goog:chromeOptions: {debuggerAddress: localhost:59197}, goog:processID: 41884, networkConnectionEnabled: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), se:cdp: ws://localhost:59197/devtoo..., se:cdpVersion: 150.0.7871.128, setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, webauthn:extension:credBlob: true, webauthn:extension:largeBlob: true, webauthn:extension:minPinLength: true, webauthn:extension:prf: true, webauthn:virtualAuthenticators: true}
+Element: [[ChromeDriver: chrome on windows (0f44c333960bb813484960c59be1ccef)] -> xpath: //p[contains(normalize-space(), 'Please enter a valid country code for the publication number provided.')] | //span[contains(normalize-space(), 'Please enter a valid country code for the publication number provided.')] | //div[contains(normalize-space(), 'Please enter a valid country code for the publication number provided.')]]
+Session ID: 0f44c333960bb813484960c59be1ccef
+2026-07-19 19:55:57 INFO  Log - [PlatformRetry] Response stabilized (no change for 1.2s): Please enter a valid country code for the publication number provided.
+2026-07-19 19:55:57 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: Please enter a valid country code for the publication number provided.. Response: Please enter a valid country code for the publication number provided.
+2026-07-19 19:55:57 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:55:57 WARN  Log - [GlobalPatentAllScenarios] Scenario 3 (alert): No Request ID found, skipping Track Task + Download.
+2026-07-19 19:55:57 INFO  Log - [GlobalPatent] Navigating back to Home dashboard via link to guarantee a clean workspace...
+2026-07-19 19:56:04 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:56:11 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:56:14 INFO  Log - [GlobalPatentAllScenarios] Scenario 4 (mixed) input: EP3712170A1
+WO2013184912A2
+WO2015024060A1
+US20180066055A1
+WO2019030377A1
+CN104292334A
+CN104974253A
+EP1137436A1
+qa876543a
+ok9876545678v
+yug098765
+kojihugyionl365
+tr06987656789k
+ok054323
+cv018530674
+2026-07-19 19:56:14 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:56:21 INFO  Log - [PlatformRetry] Starting response validation for globalpatent | Scenario 4 (mixed). Wait timeout: 240s.
+2026-07-19 19:56:21 INFO  Log - [PlatformRetry] Spinner/loader appeared. Waiting for it to disappear...
+2026-07-19 19:56:23 INFO  Log - [PlatformRetry] Spinner/loader disappeared.
+2026-07-19 19:56:24 INFO  Log - [PlatformRetry] Response stabilized (terminal signature matched): Your task with Request ID 1784471177562 has been completed You can download the file using the following link: Downlo...
+2026-07-19 19:56:24 INFO  Log - [PlatformRetry] Expected/Alternative scenario matched: You can download the file using the following link: Download. An email notification has also been sent for your reference.. Response: Your task with Request ID 1784471177562 has been completed You can download the file using the following link: Downlo...
+2026-07-19 19:56:24 INFO  Log - [PlatformRetry] Final execution decision: Proceed with current scenario success.
+2026-07-19 19:56:29 INFO  Log - [GlobalPatentAllScenarios] Scenario 4 (mixed) Request ID: 1784471177562
+2026-07-19 19:56:32 INFO  Log - [OutputWorkflow] New file download initiated for workflow: globalpatent | Scenario: scenario-4-mixed | Request ID: 1784471177562
+2026-07-19 19:56:33 INFO  Log - [OutputWorkflow] New file download completed. File found: 1784471177562_BibData_Global_Patent_19-Jul-2026.xlsx
+2026-07-19 19:56:33 INFO  Log - [OutputWorkflow] File verification successful for: 1784471177562_BibData_Global_Patent_19-Jul-2026.xlsx
+2026-07-19 19:56:33 INFO  Log - [OutputWorkflow] Captured generated output for globalpatent/scenario-4-mixed | Request ID: 1784471177562 | File: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\Downloads\generated\1784471177562_BibData_Global_Patent_19-Jul-2026.xlsx
+2026-07-19 19:56:33 INFO  Log - [OutputWorkflow] Phase 2: Starting validation and data comparison for workflow: globalpatent
+2026-07-19 19:56:33 INFO  Log - [OutputWorkflow] Centralized Comparison process initiated for workflow: globalpatent
+2026-07-19 19:56:33 INFO  Log - [ExcelComparisonEngine] Starting validation and comparison for intent: Global_Patent
+2026-07-19 19:56:33 INFO  Log - [ExcelComparisonEngine] File matched and found for comparison: expected='Global_Patent_Scenario_1.xlsx', actual='1784471095111_BibData_Global_Patent_19-Jul-2026.xlsx'
+2026-07-19 19:56:33 INFO  Log - [ExcelComparisonEngine] Comparing: Global_Patent_Scenario_1.xlsx vs 1784471095111_BibData_Global_Patent_19-Jul-2026.xlsx
+2026-07-19 19:56:33 INFO  Log - [ExcelComparisonEngine] Scenario Global_Patent Scenario 1 comparison completed: PASSED
+2026-07-19 19:56:33 INFO  Log - [ExcelComparisonEngine] File matched and found for comparison: expected='Global_Patent_Scenario_4.xlsx', actual='1784471177562_BibData_Global_Patent_19-Jul-2026.xlsx'
+2026-07-19 19:56:33 INFO  Log - [ExcelComparisonEngine] Comparing: Global_Patent_Scenario_4.xlsx vs 1784471177562_BibData_Global_Patent_19-Jul-2026.xlsx
+2026-07-19 19:56:33 INFO  Log - [ExcelComparisonEngine] Scenario Global_Patent Scenario 4 comparison completed: PASSED
+2026-07-19 19:56:33 INFO  Log - [ExcelComparisonEngine] Excel comparison report successfully generated at: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Smoke\JUNE\JUNE Smoke\ExecutionResults\Run_20260719_194624\ComparisonReports\Global_Patent_Comparison_Report.xlsx
+2026-07-19 19:56:33 INFO  Log - [OutputWorkflow] Output file verification passed for workflow: globalpatent
+2026-07-19 19:56:33 INFO  Log - [GlobalPatentAllScenarios] Logging out.
+2026-07-19 19:56:34 INFO  Log - Closing browser
+2026-07-19 19:56:34 WARN  Log - No browser parameter provided, defaulting to Chrome
+2026-07-19 19:56:34 INFO  Log - Starting browser: chrome
+2026-07-19 19:56:57 INFO  Log - Closing browser
+2026-07-19 19:56:57 INFO  Log - [EmailUtil] Email attachment added successfully: US_Patent_Comparison_Report.xlsx
+2026-07-19 19:56:57 INFO  Log - [EmailUtil] Email attachment added successfully: US_Trademark_Comparison_Report.xlsx
+2026-07-19 19:56:57 INFO  Log - [EmailUtil] Email attachment added successfully: AU_Patent_Comparison_Report.xlsx
+2026-07-19 19:56:57 INFO  Log - [EmailUtil] Email attachment added successfully: AU_Trademark_Comparison_Report.xlsx
+2026-07-19 19:56:57 INFO  Log - [EmailUtil] Email attachment added successfully: EP_Patent_Comparison_Report.xlsx
+2026-07-19 19:56:57 INFO  Log - [EmailUtil] Email attachment added successfully: Global_Patent_Comparison_Report.xlsx
