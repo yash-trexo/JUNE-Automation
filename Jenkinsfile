@@ -108,8 +108,8 @@ pipeline {
                 // Publish TestNG Results if the plugin is installed in Jenkins
                 try {
                     testng()
-                } catch (Exception e) {
-                    echo "Note: TestNG Results plugin not installed or failed to publish. Archiving raw XML results instead. (Error: ${e.message})"
+                } catch (Throwable t) {
+                    echo "Note: TestNG Results plugin not installed or failed to publish. Archiving raw XML results instead. (Error: ${t.message})"
                 }
             }
         }
