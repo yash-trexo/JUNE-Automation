@@ -41,12 +41,12 @@ public class USTMImageDownloadTest extends AbstractWorkflowTest {
 		String messageXpath = config.getProperty("ustmimagedownload.messageXpath",
 				config.getProperty("ustrademark.messageXpath", "//p[contains(text() , 'Request ID')]"));
 		String invalidMessageXpath = config.getProperty("ustmimagedownload.invalidMessageXpath",
-				"//*[contains(normalize-space(),'We were unable to fetch') or contains(normalize-space(),'All application numbers failed')]");
+				"//*[contains(normalize-space(),'We were unable to fetch') or contains(normalize-space(),'All application numbers failed') or contains(normalize-space(),'Unable to retrieve images for the provided input.')]");
 		String successSnippet = config.getProperty("ustmimagedownload.expectedMessageSnippet",
 				config.getProperty("ustrademark.expectedMessageSnippet",
 						"You can download the file using the following link: Download. An email notification has also been sent for your reference."));
 		String invalidSnippet = config.getProperty("ustmimagedownload.invalidMessageSnippet",
-				"We were unable to fetch the data");
+				"Unable to retrieve images for the provided input.");
 		String downloadFileContains = config.getProperty("ustmimagedownload.downloadFileContains",
 				config.getProperty("ustrademark.downloadFileContains",
 						config.getProperty("workflow.downloadFileContains", "")));
