@@ -70,7 +70,7 @@ public class EPPatentAllScenariosTest extends AbstractWorkflowTest {
 		page.backToIPAssistantChatAndConfirm();
 
 		boolean s3 = runScenario(page, softAssert, ScenarioConfig.builder("Scenario 3 (mixed)")
-				.input(config.getProperty("eppatent.mixedInputs", "EP3278235,EP3079091,EP3433749,EP3679500,ok9876,9876549876"))
+				.input(config.getProperty("eppatent.mixedInputs", "EP3278235,EP3079091,EP3433749,EP3679500,ok9876,EP9876549876"))
 				.messageLocator(By.xpath(messageXpath))
 				.expectedSnippet(successSnippet)
 				.waitBeforeRequestId(true)
