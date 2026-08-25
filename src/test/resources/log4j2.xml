@@ -8,12 +8,15 @@
             <PatternLayout pattern="%d{HH:mm:ss} %-5level %c{1} - %msg%n"/>
         </Console>
 
-        <!-- File logs -->
-        <File name="FileLogger" fileName="logs/application.log" append="true">
-            <PatternLayout>
-                <Pattern>%d{yyyy-MM-dd HH:mm:ss} %-5p %c{1} - %m%n</Pattern>
-            </PatternLayout>
-        </File>
+        <!-- Rolling File logs -->
+        <RollingFile name="FileLogger" fileName="logs/application.log"
+                     filePattern="logs/application-%i.log" append="true">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss} %-5p %c{1} - %m%n"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="5 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="3"/>
+        </RollingFile>
 
     </Appenders>
 

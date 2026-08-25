@@ -7,6 +7,9 @@ import jakarta.mail.*;
 import jakarta.mail.internet.*;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.Properties;
 
 
@@ -65,47 +68,23 @@ public class EmailUtil {
 			// Email body
 			BodyPart messageBodyPart = new MimeBodyPart();
 
-			StringBuilder bodyText = new StringBuilder();
-			bodyText.append("Hi Team,\n\n");
-			if (isBuildFailed) {
-				bodyText.append("Automation execution is completed and the BUILD HAS FAILED.\n\n");
-			} else {
-				bodyText.append("Automation execution is completed and the BUILD HAS PASSED successfully.\n\n");
+			String htmlContent;
+			try {
+				htmlContent = Files.readString(Paths.get("test-output/email_report.html"), StandardCharsets.UTF_8);
+			} catch (Exception e) {
+				Log.warn("[EmailUtil] Could not read email_report.html template, falling back to basic text. Error: " + e.getMessage());
+				StringBuilder fallback = new StringBuilder();
+				fallback.append("<h3>JUNE Smoke Test Automation Execution Summary</h3>");
+				if (isBuildFailed) {
+					fallback.append("<p style='color:#ef4444; font-weight:bold;'>BUILD FAILED: Execution completed with mismatches.</p>");
+				} else {
+					fallback.append("<p style='color:#047857; font-weight:bold;'>BUILD PASSED: All scenarios matching baseline.</p>");
+				}
+				fallback.append("<p>Please find full details in the attached ExtentReport.html and discrepancy files.</p>");
+				htmlContent = fallback.toString();
 			}
 
-			// Centralized data validation and comparison summary
-			bodyText.append(utils.DataComparisonReportStore.buildEmailSummary()).append("\n");
-
-			// Visual image validation and comparison summary
-			bodyText.append(utils.ImageComparisonReportStore.buildEmailSummary()).append("\n");
-
-			bodyText.append("Please find attached:\n");
-			bodyText.append("1. Automation Execution Report (ExtentReport.html)\n");
-
-			int index = 2;
-			java.util.List<java.nio.file.Path> comparisonReports = utils.DataComparisonReportStore
-					.getComparisonReports();
-			for (java.nio.file.Path report : comparisonReports) {
-				bodyText.append(index++).append(". Centralized Data Comparison Report (")
-						.append(report.getFileName().toString()).append(")\n");
-			}
-			java.util.List<File> failedImages = utils.ImageComparisonReportStore.getFailedScenarioAttachments();
-			for (File img : failedImages) {
-				bodyText.append(index++).append(". Image Comparison Mismatch (")
-						.append(img.getName()).append(")\n");
-			}
-			if (isBuildFailed) {
-				bodyText.append(index++).append(". Screenshots ZIP (failed tests, if any)\n");
-			}
-			if (retryZipPath != null && new File(retryZipPath).exists()) {
-				bodyText.append(index++).append(". Retry Recovery Screenshots & Logs ZIP (RetryArtifacts.zip)\n");
-				bodyText.append("   (Saved locally at: ").append(retryZipPath).append(")\n");
-			}
-
-			bodyText.append("\n");
-			bodyText.append("Regards,\nYash  Shrivastava");
-
-			messageBodyPart.setText(bodyText.toString());
+			messageBodyPart.setContent(htmlContent, "text/html; charset=utf-8");
 
 			// Report Attachment code.
 			MimeBodyPart attachmentPart = new MimeBodyPart();
@@ -118,7 +97,7 @@ public class EmailUtil {
 			multipart.addBodyPart(attachmentPart);
 
 			// Attach generated Excel Comparison Reports
-			for (java.nio.file.Path reportPathObj : comparisonReports) {
+			for (java.nio.file.Path reportPathObj : utils.DataComparisonReportStore.getComparisonReports()) {
 				File file = reportPathObj.toFile();
 				if (file.exists()) {
 					MimeBodyPart excelAttachment = new MimeBodyPart();
@@ -140,7 +119,7 @@ public class EmailUtil {
 			}
 
 			// Attach image comparison failure artifacts (expected, actual, diff)
-			for (File file : failedImages) {
+			for (File file : utils.ImageComparisonReportStore.getFailedScenarioAttachments()) {
 				if (file.exists()) {
 					MimeBodyPart imgAttachment = new MimeBodyPart();
 					DataSource imgSource = new FileDataSource(file);

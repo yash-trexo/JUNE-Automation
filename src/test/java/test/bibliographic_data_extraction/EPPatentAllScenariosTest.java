@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 
+import annotations.IntentPriority;
 import test.AbstractWorkflowTest;
 import test.ScenarioConfig;
 import pages.bibliographic_data_extraction.EPPatentAllScenariosPage;
@@ -15,6 +16,7 @@ import utils.OutputFileWorkflowManager;
  *
  * @author Yash Shrivastava
  */
+@IntentPriority(7)
 public class EPPatentAllScenariosTest extends AbstractWorkflowTest {
 
 	@Override
@@ -47,6 +49,8 @@ public class EPPatentAllScenariosTest extends AbstractWorkflowTest {
 
 		page.clickDashboardTile("JUNE");
 		page.selectDropdownOptionByLabel("Bibliographic Data Extraction", "EP Patent");
+
+		runMaxInputValidation(page, softAssert);
 
 		boolean s1 = runScenario(page, softAssert, ScenarioConfig.builder("Scenario 1 (valid)")
 				.input(config.getProperty("eppatent.validInputs", "EP3278230,EP3278235,EP3079091,EP3433749,EP3679500"))

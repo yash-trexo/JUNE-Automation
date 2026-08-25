@@ -64,7 +64,7 @@ public class WaitUtils {
 
 	// This method is create to wait for notifictaion to disappear when click on
 	// next in docket creation process.
-	public void clickAfterOverlayGone(WebDriver driver, String xpathOfButton, String xpathOfOverlay) {
+	public static void clickAfterOverlayGone(WebDriver driver, String xpathOfButton, String xpathOfOverlay) {
 		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
 
 		// Wait for overlay to be either invisible or not present

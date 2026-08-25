@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 
+import annotations.IntentPriority;
 import test.AbstractWorkflowTest;
 import test.ScenarioConfig;
 import pages.bibliographic_data_extraction.AUPatentAllScenariosPage;
@@ -15,6 +16,7 @@ import utils.OutputFileWorkflowManager;
  *
  * @author Yash Shrivastava
  */
+@IntentPriority(5)
 public class AUPatentAllScenariosTest extends AbstractWorkflowTest {
 
 	@Override
@@ -33,6 +35,8 @@ public class AUPatentAllScenariosTest extends AbstractWorkflowTest {
 
 		page.clickDashboardTile("JUNE");
 		page.selectDropdownOptionByLabel("Bibliographic Data Extraction", "AU Patent");
+
+		runMaxInputValidation(page, softAssert);
 
 		OutputFileWorkflowManager workflowManager = new OutputFileWorkflowManager(config, "aupatent");
 

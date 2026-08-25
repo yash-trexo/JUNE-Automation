@@ -136,4 +136,23 @@ public class USTMImageDownloadPage extends USTrademarkAllScenariosPage {
 			selectImageFormat(format);
 		}
 	}
+
+	@Override
+	public void postSubmitHook() {
+		try {
+			By pngPreferred = By.xpath("//button[@type='button' and normalize-space()='.PNG']");
+			By pngFallback = By.xpath("//button[normalize-space()='.PNG']");
+			new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(5))
+				.until(d -> !d.findElements(pngPreferred).isEmpty() || !d.findElements(pngFallback).isEmpty());
+			
+			java.util.List<org.openqa.selenium.WebElement> btns = driver.findElements(pngPreferred);
+			if (btns.isEmpty()) {
+				btns = driver.findElements(pngFallback);
+			}
+			if (!btns.isEmpty()) {
+				Log.info("[USTMImageDownloadPage] Format prompt buttons detected via postSubmitHook, selecting .PNG format.");
+				btns.get(btns.size() - 1).click();
+			}
+		} catch (Exception ignored) {}
+	}
 }

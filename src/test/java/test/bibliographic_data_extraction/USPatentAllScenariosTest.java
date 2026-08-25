@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 
+import annotations.IntentPriority;
 import test.AbstractWorkflowTest;
 import test.ScenarioConfig;
 import pages.bibliographic_data_extraction.USPatentAllScenariosPage;
@@ -15,6 +16,7 @@ import utils.OutputFileWorkflowManager;
  *
  * @author Yash Shrivastava
  */
+@IntentPriority(2)
 public class USPatentAllScenariosTest extends AbstractWorkflowTest {
 
 	@Override
@@ -48,6 +50,9 @@ public class USPatentAllScenariosTest extends AbstractWorkflowTest {
 
 		page.clickDashboardTile("JUNE");
 		page.selectDropdownOptionByLabel("Bibliographic Data Extraction", "US Patent");
+
+		runMaxInputValidation(page, softAssert);
+		runLengthValidation(page, softAssert);
 
 		// Scenarios
 		boolean s1 = runScenario(page, softAssert, ScenarioConfig.builder("Scenario 1 (valid)")

@@ -5,6 +5,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 
+import annotations.IntentPriority;
 import test.AbstractWorkflowTest;
 import test.ScenarioConfig;
 import pages.bibliographic_data_extraction.USTMImageDownloadPage;
@@ -22,6 +23,7 @@ import utils.ScreenshotUtil;
  *
  * @author Yash Shrivastava
  */
+@IntentPriority(4)
 public class USTMImageDownloadTest extends AbstractWorkflowTest {
 
 	@Override
@@ -58,6 +60,10 @@ public class USTMImageDownloadTest extends AbstractWorkflowTest {
 
 		page.clickDashboardTile("JUNE");
 		page.selectDropdownOptionByLabel("Bibliographic Data Extraction", "US TM Image Download");
+
+		page.waitForPrompt("application numbers");
+		try { Thread.sleep(4000); } catch (InterruptedException ignored) {}
+		runMaxInputValidation(page, softAssert);
 
 		String validInputs = config.getProperty("ustrademark.validInputs", "98795545,98746094,98612628,98607138,98604783");
 		String invalidInputs = config.getProperty("ustrademark.invalidInputs", "9876543453432,213456,13454452346,242325,34");

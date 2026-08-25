@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROPOSAL: JUNE Test Suite Email Notification</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+    }
+
+    .email-container {
+      max-width: 680px;
+      margin: 20px auto;
+      background-color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+
+    .header-banner {
+      padding: 30px 24px;
+      text-align: center;
+      color: #000000;
+    }
+
+    .header-banner.fail {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+    }
+
+    .header-banner.pass {
+      background: linear-gradient(135deg, #10b981, #047857);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .status-badge.fail {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .status-badge.pass {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .header-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+
+    .header-subtitle {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-top: 6px;
+    }
+
+    .content-body {
+      padding: 24px;
+    }
+
+    .intro-text {
+      font-size: 14px;
+      color: #475569;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    /* KPI Deck Card Grid */
+    .kpi-table {
+      width: 100%;
+      margin-bottom: 24px;
+      border-spacing: 12px;
+      margin-left: -12px;
+      margin-right: -12px;
+    }
+
+    .kpi-card {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      width: 25%;
+    }
+
+    .kpi-card-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-card-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .kpi-card-value.fail {
+      color: #ef4444;
+    }
+
+    .kpi-card-value.pass {
+      color: #10b981;
+    }
+
+    /* Section Styles */
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #0f172a;
+      margin-bottom: 12px;
+      border-left: 3px solid #3b82f6;
+      padding-left: 8px;
+    }
+
+    .grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+
+    .grid-table th {
+      background-color: #f8fafc;
+      color: #64748b;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .grid-table td {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #334155;
+    }
+
+    .grid-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .grid-badge.pass {
+      background-color: #ecfdf5;
+      color: #10b981;
+      border: 1px solid #a7f3d0;
+    }
+
+    .grid-badge.fail {
+      background-color: #fef2f2;
+      color: #ef4444;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Failure Deep-dive */
+    .failure-item {
+      background-color: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .failure-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #b91c1c;
+      margin-bottom: 8px;
+    }
+
+    .failure-details {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .failure-details td {
+      padding: 4px 0;
+      vertical-align: top;
+    }
+
+    .failure-details td.label {
+      width: 140px;
+      color: #7f1d1d;
+      font-weight: 600;
+    }
+
+    .failure-details td.value {
+      color: #1e293b;
+    }
+
+    /* Button Links */
+    .btn-container {
+      text-align: center;
+      margin: 28px 0;
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: #3b82f6;
+      color: #ffffff;
+      padding: 12px 28px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      box-shadow: 0 4px 6px rgba(59, 130, 246, 0.15);
+    }
+
+    .btn:hover {
+      background-color: #2563eb;
+    }
+
+    .attachment-list {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .attachment-list strong {
+      color: #0f172a;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .attachment-list ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .attachment-list li {
+      margin-bottom: 6px;
+    }
+
+    .footer {
+      background-color: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 20px;
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="email-container">
+
+    <!-- Header Banner -->
+    <div class="header-banner {{STATUS_CLASS}}">
+      <span class="status-badge {{STATUS_CLASS}}"><i class="{{STATUS_ICON}}"></i> {{BUILD_STATUS}}</span>
+      <h1 class="header-title">JUNE Smoke Test Automation Report</h1>
+      <p class="header-subtitle">{{BUILD_SUBTITLE}}</p>
+    </div>
+
+    <!-- Email Body Content -->
+    <div class="content-body">
+      <p class="intro-text">
+        Hi Team,<br><br>
+        The latest automation execution for the <strong>JUNE Smoke</strong> test suite has finished in the
+        <strong>{{ENV}}</strong> environment. The run completed with <strong>{{FAILED_CASES}} failed
+          scenarios</strong> out of {{TOTAL_CASES}}.
+      </p>
+
+      <!-- KPI Grid Block -->
+      <table class="kpi-table">
+        <tr>
+          <td class="kpi-card">
+            <div class="kpi-card-title">Intents Executed</div>
+            <div class="kpi-card-value">{{INTENTS_COUNT}}</div>
+          </td>
+          <td class="kpi-card">
+            <div class="kpi-card-title">Passed Scenarios</div>
+            <div class="kpi-card-value pass">{{PASSED_CASES}}</div>
+          </td>
+          <td class="kpi-card">
+            <div class="kpi-card-title">Failed Scenarios</div>
+            <div class="kpi-card-value fail">{{FAILED_CASES}}</div>
+          </td>
+          <td class="kpi-card">
+            <div class="kpi-card-title">Duration</div>
+            <div class="kpi-card-value" style="font-size: 18px; padding-top: 6px;">{{DURATION}}</div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Section: Intent Summary Grid -->
+      <div class="section-title">Workflow Execution Overview</div>
+      <table class="grid-table">
+        <thead>
+          <tr>
+            <th>Business Intent</th>
+            <th>Data Match %</th>
+            <th>Visual Match %</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{INTENT_SUMMARY_ROWS}}
+        </tbody>
+      </table>
+
+      <!-- Section: Failed Scenarios Deep Dive -->
+      {{FAILED_SCENARIOS_DEEP_DIVES_SECTION}}
+
+      <!-- Button Link to Extent Report -->
+      <!-- <div class="btn-container">
+        <a href="ExtentReport.html" class="btn" target="_blank">Open Interactive Extent Report</a>
+      </div> -->
+
+      <!-- Email Attachments Log Info -->
+      <!-- <div class="attachment-list">
+        <strong>Attached Files in this Email:</strong>
+        <ul>
+          {{ATTACHMENT_LIST_ITEMS}}
+        </ul>
+      </div> -->
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      This is an automated report generated by the Trexo Automation framework.
+    </div>
+
+  </div>
+
+</body>
+
+</html>

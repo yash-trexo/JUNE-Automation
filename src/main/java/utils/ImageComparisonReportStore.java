@@ -80,12 +80,21 @@ public final class ImageComparisonReportStore {
 
 		summary.append("Detailed Image Comparisons:\n");
 		for (ImageScenarioResult r : RESULTS) {
+			String statusStr;
+			if (r.getFailureReason() != null && r.getFailureReason().startsWith("NOT APPLIED")) {
+				String details = r.getFailureReason().replace("NOT APPLIED", "").replace("(", "").replace(")", "").trim();
+				statusStr = "NOT APPLIED (" + details + ")";
+			} else if (r.getFailureReason() != null && r.getFailureReason().startsWith("Execution Failed")) {
+				statusStr = "❌ " + r.getFailureReason();
+			} else {
+				statusStr = ("PASS".equalsIgnoreCase(r.getStatus()) ? "✅ PASS" : "❌ FAIL")
+						+ " | SSIM = " + String.format("%.2f%%", r.getSsimScore() * 100)
+						+ " | Pixel Diff = " + String.format("%.2f%%", r.getPixelDiffPercentage());
+			}
 			summary.append("  - ").append(r.getScenarioName()).append(": ")
-					.append("PASS".equalsIgnoreCase(r.getStatus()) ? "✅ PASS" : "❌ FAIL")
-					.append(" | SSIM = ").append(String.format("%.2f%%", r.getSsimScore() * 100))
-					.append(" | Pixel Diff = ").append(String.format("%.2f%%", r.getPixelDiffPercentage()))
+					.append(statusStr)
 					.append("\n");
-			if (!r.getFailureReason().isEmpty()) {
+			if (!r.getFailureReason().isEmpty() && !r.getFailureReason().startsWith("NOT APPLIED") && !r.getFailureReason().startsWith("Execution Failed")) {
 				summary.append("    Reason: ").append(r.getFailureReason()).append("\n");
 			}
 		}
@@ -147,9 +156,16 @@ public final class ImageComparisonReportStore {
 		html.append("</tr>");
 
 		for (ImageScenarioResult r : RESULTS) {
-			String statusBadge = "PASS".equalsIgnoreCase(r.getStatus())
-					? "<span style='color:green;font-weight:bold;'>PASS</span>"
-					: "<span style='color:red;font-weight:bold;'>FAIL</span>";
+			String statusBadge;
+			if (r.getFailureReason() != null && r.getFailureReason().startsWith("NOT APPLIED")) {
+				statusBadge = "<span style='background-color:#e9ecef; color:#495057; padding:3px 8px; border-radius:12px; font-weight:bold; font-size:11px;'>NOT APPLIED</span>";
+			} else if (r.getFailureReason() != null && r.getFailureReason().startsWith("Execution Failed")) {
+				statusBadge = "<span style='background-color:#f8d7da; color:#721c24; padding:3px 8px; border-radius:12px; font-weight:bold; font-size:11px;'>FAILED</span>";
+			} else {
+				statusBadge = "PASS".equalsIgnoreCase(r.getStatus())
+						? "<span style='color:green;font-weight:bold;'>PASS</span>"
+						: "<span style='color:red;font-weight:bold;'>FAIL</span>";
+			}
 			html.append("<tr style='border-bottom:1px solid #dee2e6;'>");
 			html.append("<td style='padding:6px;'>").append(r.getScenarioName()).append("</td>");
 			html.append("<td style='padding:6px;'>").append(statusBadge).append("</td>");
@@ -169,6 +185,9 @@ public final class ImageComparisonReportStore {
 
 		// Add detailed nodes for each scenario to display images
 		for (ImageScenarioResult r : RESULTS) {
+			if (r.getFailureReason() != null && (r.getFailureReason().startsWith("NOT APPLIED") || r.getFailureReason().startsWith("Execution Failed"))) {
+				continue; // Skip detailing validation checks or early failures
+			}
 			ExtentTest scNode = section.createNode(r.getScenarioName() + " Visual Details");
 			StringBuilder scHtml = new StringBuilder();
 			scHtml.append("<div style='font-family:\"Segoe UI\",Arial,sans-serif; margin:10px 0;'>");
@@ -198,19 +217,19 @@ public final class ImageComparisonReportStore {
 			if (!relExpected.isEmpty()) {
 				scHtml.append("<div style='border:1px solid #dee2e6; padding:10px; border-radius:4px; text-align:center;'>")
 						.append("<b>Expected Image</b><br/>")
-						.append("<img src='../").append(relExpected).append("' style='max-width:300px; max-height:300px; margin-top:5px; border:1px dashed #ccc;'/>")
+						.append("<img src='").append(relExpected).append("' style='max-width:300px; max-height:300px; margin-top:5px; border:1px dashed #ccc;'/>")
 						.append("</div>");
 			}
 			if (!relActual.isEmpty()) {
 				scHtml.append("<div style='border:1px solid #dee2e6; padding:10px; border-radius:4px; text-align:center;'>")
 						.append("<b>Actual Image</b><br/>")
-						.append("<img src='../").append(relActual).append("' style='max-width:300px; max-height:300px; margin-top:5px; border:1px dashed #ccc;'/>")
+						.append("<img src='").append(relActual).append("' style='max-width:300px; max-height:300px; margin-top:5px; border:1px dashed #ccc;'/>")
 						.append("</div>");
 			}
 			if (!relDiff.isEmpty()) {
 				scHtml.append("<div style='border:1px solid #dee2e6; padding:10px; border-radius:4px; text-align:center; background-color:#fff5f5;'>")
 						.append("<b style='color:#c10000;'>Difference Image</b><br/>")
-						.append("<img src='../").append(relDiff).append("' style='max-width:300px; max-height:300px; margin-top:5px; border:1px solid #c10000;'/>")
+						.append("<img src='").append(relDiff).append("' style='max-width:300px; max-height:300px; margin-top:5px; border:1px solid #c10000;'/>")
 						.append("</div>");
 			}
 			scHtml.append("</div>");
@@ -221,7 +240,7 @@ public final class ImageComparisonReportStore {
 			} else {
 				scNode.fail(scHtml.toString());
 				if (r.getDiffPath() != null) {
-					scNode.addScreenCaptureFromPath("../" + relDiff, "Mismatched Regions Highlight");
+					scNode.addScreenCaptureFromPath(relDiff, "Mismatched Regions Highlight");
 				}
 			}
 		}

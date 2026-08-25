@@ -59,8 +59,12 @@ public class ExtentTestListener implements ITestListener {
 		addPlatformRetrySection();
 		addDataValidationSection();
 		utils.ImageComparisonReportStore.addImageValidationSection(extent);
+		utils.PdfComparisonReportStore.addPdfValidationSection(extent);
 
 		extent.flush();
+
+		// Compile and generate synchronized Extent and Email reports
+		utils.ReportGenerator.generateReports(context, retryZipPath);
 
 		// Preserve logs in the run-specific Logs directory
 		if (ExecutionRunManager.isRunSpecificEnabled()) {

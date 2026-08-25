@@ -14,6 +14,7 @@ public class ExecutionRunManager {
 	private static final Path COMPARISON_REPORTS_DIR;
 	private static final Path RETRY_ARTIFACTS_DIR;
 	private static final Path LOGS_DIR;
+	private static final Path INDIVIDUAL_REPORTS_DIR;
 	private static boolean runSpecificEnabled = true;
 
 	static {
@@ -32,6 +33,7 @@ public class ExecutionRunManager {
 		COMPARISON_REPORTS_DIR = RUN_ROOT.resolve("ComparisonReports");
 		RETRY_ARTIFACTS_DIR = RUN_ROOT.resolve("RetryArtifacts");
 		LOGS_DIR = RUN_ROOT.resolve("Logs");
+		INDIVIDUAL_REPORTS_DIR = RUN_ROOT.resolve("IndividualReports");
 
 		if (runSpecificEnabled) {
 			try {
@@ -42,6 +44,7 @@ public class ExecutionRunManager {
 				Files.createDirectories(COMPARISON_REPORTS_DIR);
 				Files.createDirectories(RETRY_ARTIFACTS_DIR);
 				Files.createDirectories(LOGS_DIR);
+				Files.createDirectories(INDIVIDUAL_REPORTS_DIR);
 
 				// Apply execution retention policy
 				ExecutionRetentionManager.applyRetentionPolicy(RUN_ID);
@@ -77,5 +80,9 @@ public class ExecutionRunManager {
 
 	public static Path getLogsDir() {
 		return LOGS_DIR;
+	}
+
+	public static Path getIndividualReportsDir() {
+		return INDIVIDUAL_REPORTS_DIR;
 	}
 }

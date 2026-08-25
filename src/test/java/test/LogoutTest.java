@@ -4,14 +4,16 @@ import org.openqa.selenium.By;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import annotations.IntentPriority;
 import base.BaseTest;
 import pages.LogoutPage;
 import pages.LoginPage;
 import utils.WaitUtils;
 
+@IntentPriority(10)
 public class LogoutTest extends BaseTest {
 
-	@Test(priority = 9)
+	@Test(priority = 10)
 	public void testLogout() {
 		LoginPage loginPage = new LoginPage(getDriver());
 		loginPage.enterUsername(config.getProperty("username"));

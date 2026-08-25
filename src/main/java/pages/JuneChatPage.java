@@ -37,7 +37,7 @@ public abstract class JuneChatPage extends BasePage {
 	protected static final By DASHBOARD_TILE = By.xpath("//img[@alt='JUNE']");
 	protected static final By BIBLIO_DROPDOWN = By.xpath("//div//span[text()='Bibliographic Data Extraction']");
 	protected static final By QUERY_INPUT = By.xpath("//*[@placeholder='Enter your query or select a task to get started']");
-	protected static final By SUBMIT_BUTTON = By.xpath("//button[@type='submit'] | //*[name()='svg' and @type='submit']/ancestor::button | //*[name()='svg' and @type='submit']");
+	protected static final By SUBMIT_BUTTON = By.xpath("//button[@type='submit'] | //*[local-name()='svg' and @data-testid='SendIcon']/ancestor::button | //*[local-name()='svg' and @data-testid='SendIcon'] | //*[name()='svg' and @type='submit']/ancestor::button | //*[name()='svg' and @type='submit'] | //button[contains(@class, 'send') or contains(@class, 'Submit')]");
 	protected static final By TRACK_TASK_LINK = By.xpath("//div//span[text()='Track Task']");
 	protected static final By SEARCH_FIELD = By.xpath("//input[@name='searchText']");
 	protected static final By DOWNLOAD_ICON = By.xpath("(//*[name()='svg' and contains(@data-testid,'FileDownloadOutlinedIcon')])[1]");
@@ -130,26 +130,74 @@ public abstract class JuneChatPage extends BasePage {
 		// Normalize value: replace all commas with newlines
 		String normalizedValue = value.replace(",", "\n");
 
+		String[] lines = normalizedValue.split("\n", -1);
+
 		try {
 			input.click();
-			input.sendKeys(Keys.chord(Keys.CONTROL, "a"));
-			input.sendKeys(Keys.BACK_SPACE);
+			// Clear existing content via JS to avoid interactability issues
+			((JavascriptExecutor) driver).executeScript(
+				"var el = arguments[0];" +
+				"el.focus();" +
+				"var setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;" +
+				"if (!setter) setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;" +
+				"setter.call(el, '');" +
+				"el.dispatchEvent(new Event('input', { bubbles: true }));",
+				input);
 
-			String[] lines = normalizedValue.split("\n", -1);
-			for (int i = 0; i < lines.length; i++) {
-				input.sendKeys(lines[i]);
-				if (i < lines.length - 1) {
-					input.sendKeys(Keys.chord(Keys.SHIFT, Keys.ENTER));
+			if (lines.length > 50) {
+				// Large input: use execCommand('insertText') which triggers React's InputEvent pipeline
+				// and works correctly in headless Chrome regardless of element visual height
+				Log.info("[JuneChatPage] Large input detected (" + lines.length + " lines). Using JS execCommand insertText strategy.");
+				boolean inserted = (Boolean) ((JavascriptExecutor) driver).executeScript(
+					"var el = arguments[0];" +
+					"var val = arguments[1];" +
+					"el.focus();" +
+					"return document.execCommand('insertText', false, val);",
+					input, normalizedValue);
+				if (!inserted) {
+					Log.warn("[JuneChatPage] execCommand insertText returned false, falling back to React setter...");
+					String jsScript =
+						"var input = arguments[0];" +
+						"var value = arguments[1];" +
+						"var nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;" +
+						"nativeInputValueSetter.call(input, value);" +
+						"input.dispatchEvent(new Event('input', { bubbles: true }));" +
+						"input.dispatchEvent(new Event('change', { bubbles: true }));";
+					((JavascriptExecutor) driver).executeScript(jsScript, input, normalizedValue);
+				}
+				try { Thread.sleep(500); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+			} else {
+				input.sendKeys(Keys.chord(Keys.CONTROL, "a"));
+				input.sendKeys(Keys.BACK_SPACE);
+				for (int i = 0; i < lines.length; i++) {
+					input.sendKeys(lines[i]);
+					if (i < lines.length - 1) {
+						input.sendKeys(Keys.chord(Keys.SHIFT, Keys.ENTER));
+					}
 				}
 			}
 		} catch (Exception e) {
-			((JavascriptExecutor) driver).executeScript(
-					"arguments[0].value = arguments[1]; " +
-					"arguments[0].dispatchEvent(new Event('input', {bubbles: true})); " +
-					"arguments[0].dispatchEvent(new Event('change', {bubbles: true})); " +
-					"arguments[0].dispatchEvent(new Event('blur', {bubbles: true}));",
-					input, normalizedValue);
+			Log.warn("[JuneChatPage] Primary input failed, using React setter fallback: " + e.getMessage());
+			String jsScript =
+					"var input = arguments[0];" +
+					"var value = arguments[1];" +
+					"var setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;" +
+					"if (!setter) setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;" +
+					"setter.call(input, value);" +
+					"input.dispatchEvent(new Event('input', { bubbles: true }));" +
+					"input.dispatchEvent(new Event('change', { bubbles: true }));" +
+					"input.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true }));" +
+					"input.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, cancelable: true }));";
+			((JavascriptExecutor) driver).executeScript(jsScript, input, normalizedValue);
+			try {
+				Thread.sleep(500);
+			} catch (InterruptedException ignored2) {}
 		}
+
+
+		try {
+			Thread.sleep(800); // Let React event handlers process and settle
+		} catch (InterruptedException ignored) {}
 
 		// Wait until the submit button is enabled
 		try {
@@ -179,9 +227,24 @@ public abstract class JuneChatPage extends BasePage {
 		} catch (Exception ignored) {}
 	}
 
+
 	// ──────────────────────────────────────────────────────────
 	//  Message Waiting & Parsing
 	// ──────────────────────────────────────────────────────────
+
+	public void waitForPrompt(String expectedText) {
+		utils.PlatformRetryUtil.waitForLoaderToDisappear(driver, 30);
+		String xpathExpression;
+		if (expectedText.contains("'")) {
+			xpathExpression = "//*[contains(., \"" + expectedText + "\") or contains(normalize-space(), \"" + expectedText + "\")]";
+		} else {
+			xpathExpression = "//*[contains(., '" + expectedText + "') or contains(normalize-space(), '" + expectedText + "')]";
+		}
+		By promptLocator = By.xpath(xpathExpression);
+		new WebDriverWait(driver, Duration.ofSeconds(60))
+			.until(ExpectedConditions.visibilityOfElementLocated(promptLocator));
+	}
+
 
 	public String waitForMessageText(By messageLocator, int timeoutSeconds) {
 		return new WebDriverWait(driver, Duration.ofSeconds(timeoutSeconds)).until(d -> {
@@ -429,17 +492,15 @@ public abstract class JuneChatPage extends BasePage {
 			// fall through to recovery
 		}
 
-		// Recover by submitting the workflow name to force a response
-		WebElement input = wait.until(ExpectedConditions.visibilityOfElementLocated(QUERY_INPUT));
-		input.click();
-		input.sendKeys(Keys.chord(Keys.CONTROL, "a"));
-		input.sendKeys(Keys.BACK_SPACE);
-		input.sendKeys(getWorkflowName());
-
-		safeClick(SUBMIT_BUTTON);
-
-		By anyMessage = By.xpath("//p[contains(text(),'Request ID') or contains(text(),'We were unable to fetch')]");
-		waitForMessageText(anyMessage, 30);
+		Log.info("[JuneChatPage] Input not visible, attempting page refresh to recover chat state...");
+		try {
+			driver.navigate().refresh();
+			try { Thread.sleep(3000); } catch (InterruptedException ignored2) {}
+			wait.until(ExpectedConditions.visibilityOfElementLocated(QUERY_INPUT));
+		} catch (Exception e) {
+			Log.error("[JuneChatPage] Failed to recover input state after refresh: " + e.getMessage());
+			throw e;
+		}
 	}
 
 	// ──────────────────────────────────────────────────────────
@@ -461,5 +522,13 @@ public abstract class JuneChatPage extends BasePage {
 		input.click();
 		input.sendKeys(Keys.chord(Keys.CONTROL, "a"));
 		input.sendKeys(Keys.BACK_SPACE);
+	}
+
+	/**
+	 * Hook method called after query input submission.
+	 * Default implementation is a no-op. Subclasses can override if needed.
+	 */
+	public void postSubmitHook() {
+		// No-op by default
 	}
 }

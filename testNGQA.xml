@@ -14,6 +14,7 @@
 			<class name="test.bibliographic_data_extraction.AUTrademarkAllScenariosTest" />
 			<class name="test.bibliographic_data_extraction.EPPatentAllScenariosTest" />
 			<class name="test.bibliographic_data_extraction.GlobalPatentAllScenariosTest" />
+			<class name="test.document_generation.Cfr37Test" />
 			<class name="test.LogoutTest" />
 			
 		</classes>

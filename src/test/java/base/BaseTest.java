@@ -16,6 +16,7 @@ import utils.Log;
 import utils.ScreenshotUtil;
 import utils.PlatformRetryReportStore;
 
+@Listeners(listeners.ExtentTestListener.class)
 public class BaseTest {
 
 
@@ -45,6 +46,8 @@ public class BaseTest {
 	    ScreenshotUtil.cleanRetryArtifactsDir();
 	    PlatformRetryReportStore.clear();
 	    utils.DataComparisonReportStore.clear();
+	    utils.PdfComparisonReportStore.clear();
+	    utils.ImageComparisonReportStore.clear();
 	}
 
 	/**

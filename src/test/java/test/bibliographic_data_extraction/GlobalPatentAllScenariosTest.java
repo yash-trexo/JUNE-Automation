@@ -8,6 +8,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 
+import annotations.IntentPriority;
 import test.AbstractWorkflowTest;
 import test.ScenarioConfig;
 import pages.bibliographic_data_extraction.GlobalPatentAllScenariosPage;
@@ -27,6 +28,7 @@ import java.time.Duration;
  *
  * @author Yash Shrivastava
  */
+@IntentPriority(8)
 public class GlobalPatentAllScenariosTest extends AbstractWorkflowTest {
 
 	@Override
@@ -67,6 +69,8 @@ public class GlobalPatentAllScenariosTest extends AbstractWorkflowTest {
 			Log.info("[GlobalPatentAllScenarios] Validating initial response message.");
 			boolean initialMsgVerified = page.verifyInitialResponse(initialExpectedMsg, 20);
 			softAssert.assertTrue(initialMsgVerified, "Initial response message was not displayed: " + initialExpectedMsg);
+
+			runMaxInputValidation(page, softAssert);
 		} catch (Exception e) {
 			String screenshot = utils.ScreenshotUtil.captureScreenshot(getDriver(), "GlobalPatent_Setup_Failure");
 			Log.error("[GlobalPatentAllScenarios] Setup failed. Screenshot: " + screenshot + ". Error: " + e.getMessage());

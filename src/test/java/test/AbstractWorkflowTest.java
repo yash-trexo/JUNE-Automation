@@ -117,6 +117,18 @@ public abstract class AbstractWorkflowTest extends BaseTest {
 					classifyAndProcessResponse(page, softAssert, scenario, workflowManager, message);
 				}
 			});
+			if (!scenario.isCaptureDownload()) {
+				if ("ustmimagedownload".equals(getWorkflowConfigPrefix())) {
+					utils.ImageComparisonReportStore.record(new utils.ImageComparisonReportStore.ImageScenarioResult(
+							scenario.getName(), null, null, null, 1.0, 0.0, "N/A", "PASS",
+							"NOT APPLIED (Validation / No output file to compare)"));
+				} else {
+					utils.DataComparisonReportStore.record(utils.DataComparisonReportStore.ScenarioComparisonReport.custom(
+							getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", getWorkflowTag()),
+							scenario.getScenarioKey(), "N/A", null, null, null, 100.0,
+							java.util.Collections.singletonList("NOT APPLIED (Validation / No output file to compare)"), true, 0, 0, null));
+				}
+			}
 			return true;
 		} catch (Exception e) {
 			String screenshotPath = ScreenshotUtil.captureScreenshot(getDriver(),
@@ -124,6 +136,17 @@ public abstract class AbstractWorkflowTest extends BaseTest {
 			Log.error(String.format("[%s] %s failed but continuing. Error: %s | Screenshot: %s",
 					getWorkflowTag(), scenario.getName(), e.getMessage(), screenshotPath));
 			softAssert.fail(scenario.getName() + " threw exception: " + e.getMessage());
+			
+			if ("ustmimagedownload".equals(getWorkflowConfigPrefix())) {
+				utils.ImageComparisonReportStore.record(new utils.ImageComparisonReportStore.ImageScenarioResult(
+						scenario.getName(), null, null, null, 0.0, 100.0, "N/A", "FAIL",
+						"Execution Failed: " + e.getMessage()));
+			} else {
+				utils.DataComparisonReportStore.record(utils.DataComparisonReportStore.ScenarioComparisonReport.custom(
+						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", getWorkflowTag()),
+						scenario.getScenarioKey(), "N/A", null, null, null, 0.0,
+						java.util.Collections.singletonList("Execution Failed: " + e.getMessage()), false, 0, 0, null));
+			}
 			return false;
 		}
 	}
@@ -228,6 +251,117 @@ public abstract class AbstractWorkflowTest extends BaseTest {
 			Thread.sleep(2000);
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
+		}
+	}
+
+	private String loadMaxInputPatentNumbers() throws Exception {
+		java.nio.file.Path sourceRoot = utils.OutputFileWorkflowManager.resolveSourceRoot(config);
+		java.nio.file.Path maxLimitFile = sourceRoot.resolve("MaxLimit.txt");
+		if (!java.nio.file.Files.exists(maxLimitFile)) {
+			maxLimitFile = sourceRoot.getParent().resolve("source file").resolve("MaxInput.txt");
+			if (!java.nio.file.Files.exists(maxLimitFile)) {
+				maxLimitFile = sourceRoot.resolve("MaxInput.txt");
+				if (!java.nio.file.Files.exists(maxLimitFile)) {
+					throw new java.io.FileNotFoundException("Could not find MaxLimit.txt or MaxInput.txt in source or source file directory.");
+				}
+			}
+		}
+
+		java.util.List<String> patentNumbers = new java.util.ArrayList<>();
+		try (java.io.BufferedReader reader = java.nio.file.Files.newBufferedReader(maxLimitFile)) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				line = line.trim();
+				if (line.length() == 8 && line.matches("\\d+")) {
+					patentNumbers.add(line);
+					if (patentNumbers.size() == 501) {
+						break;
+					}
+				}
+			}
+		}
+
+		if (patentNumbers.size() < 501) {
+			throw new IllegalStateException("The file " + maxLimitFile.getFileName() + " contains only " + patentNumbers.size() + " valid 8-character patent numbers, but we need 501.");
+		}
+
+		return String.join(",", patentNumbers);
+	}
+
+	protected void runMaxInputValidation(JuneChatPage page, SoftAssert softAssert) {
+		Log.info(String.format("[%s] Running Test Case: Maximum Input Limit (501 inputs)", getWorkflowTag()));
+		try {
+			String maxInputData = loadMaxInputPatentNumbers();
+			page.enterInputValueByLabel("InputBox", maxInputData);
+
+			// Invoke the post-submit hook for workflow-specific actions (e.g. format selection)
+			page.postSubmitHook();
+
+			By tc1Locator = By.xpath("//*[contains(normalize-space(), 'The count of numbers should not exceed 500.')]");
+			org.openqa.selenium.WebElement tc1Element = new org.openqa.selenium.support.ui.WebDriverWait(getDriver(), java.time.Duration.ofSeconds(90))
+					.until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(tc1Locator));
+			
+			String actualMsg = tc1Element.getText().trim();
+			Log.info(String.format("[%s] TC1 validation message displayed: %s", getWorkflowTag(), actualMsg));
+			softAssert.assertTrue(actualMsg.contains("The count of numbers should not exceed 500."),
+					"TC1 Max Input Limit validation message mismatch. Got: " + actualMsg);
+		} catch (Exception e) {
+			String screenshotPath = utils.ScreenshotUtil.captureScreenshot(getDriver(), getWorkflowTag() + "_TC1_Failed");
+			Log.error(String.format("[%s] TC1 Max Input Limit failed. Error: %s | Screenshot: %s", getWorkflowTag(), e.getMessage(), screenshotPath));
+			softAssert.fail("TC1 Max Input Limit validation failed: " + e.getMessage());
+		} finally {
+			try {
+				page.clearQueryInput();
+			} catch (Exception ignored) {}
+			// Record validation scenario in report store
+			if ("ustmimagedownload".equals(getWorkflowConfigPrefix())) {
+				utils.ImageComparisonReportStore.record(new utils.ImageComparisonReportStore.ImageScenarioResult(
+						"Maximum Input Limit Validation (501 inputs)", null, null, null, 1.0, 0.0, "N/A", "PASS",
+						"NOT APPLIED (Validation / No output file to compare)"));
+			} else {
+				utils.DataComparisonReportStore.record(utils.DataComparisonReportStore.ScenarioComparisonReport.custom(
+						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", getWorkflowTag()),
+						"max-limit-validation", "N/A", null, null, null, 100.0,
+						java.util.Collections.singletonList("NOT APPLIED (Validation / No output file to compare)"), true, 0, 0, null));
+			}
+		}
+	}
+
+	protected void runLengthValidation(JuneChatPage page, SoftAssert softAssert) {
+		Log.info(String.format("[%s] Running Test Case: Application Number Length Validation ('123456789')", getWorkflowTag()));
+		try {
+			page.enterInputValueByLabel("InputBox", "123456789");
+
+			// Invoke the post-submit hook for workflow-specific actions (e.g. format selection)
+			page.postSubmitHook();
+
+			By tc2Locator = By.xpath("//*[contains(normalize-space(), 'The application number provided is invalid. Please verify and try again.')]");
+			org.openqa.selenium.WebElement tc2Element = new org.openqa.selenium.support.ui.WebDriverWait(getDriver(), java.time.Duration.ofSeconds(30))
+					.until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(tc2Locator));
+			
+			String actualMsg = tc2Element.getText().trim();
+			Log.info(String.format("[%s] TC2 validation message displayed: %s", getWorkflowTag(), actualMsg));
+			softAssert.assertTrue(actualMsg.contains("The application number provided is invalid. Please verify and try again."),
+					"TC2 Length validation message mismatch. Got: " + actualMsg);
+		} catch (Exception e) {
+			String screenshotPath = utils.ScreenshotUtil.captureScreenshot(getDriver(), getWorkflowTag() + "_TC2_Failed");
+			Log.error(String.format("[%s] TC2 Length Validation failed. Error: %s | Screenshot: %s", getWorkflowTag(), e.getMessage(), screenshotPath));
+			softAssert.fail("TC2 Length Validation failed: " + e.getMessage());
+		} finally {
+			try {
+				page.clearQueryInput();
+			} catch (Exception ignored) {}
+			// Record validation scenario in report store
+			if ("ustmimagedownload".equals(getWorkflowConfigPrefix())) {
+				utils.ImageComparisonReportStore.record(new utils.ImageComparisonReportStore.ImageScenarioResult(
+						"Application Number Length Validation ('123456789')", null, null, null, 1.0, 0.0, "N/A", "PASS",
+						"NOT APPLIED (Validation / No output file to compare)"));
+			} else {
+				utils.DataComparisonReportStore.record(utils.DataComparisonReportStore.ScenarioComparisonReport.custom(
+						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", getWorkflowTag()),
+						"length-validation", "N/A", null, null, null, 100.0,
+						java.util.Collections.singletonList("NOT APPLIED (Validation / No output file to compare)"), true, 0, 0, null));
+			}
 		}
 	}
 }

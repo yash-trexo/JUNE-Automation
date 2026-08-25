@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 
+import annotations.IntentPriority;
 import test.AbstractWorkflowTest;
 import test.ScenarioConfig;
 import pages.bibliographic_data_extraction.AUTrademarkAllScenariosPage;
@@ -15,6 +16,7 @@ import utils.OutputFileWorkflowManager;
  *
  * @author Yash Shrivastava
  */
+@IntentPriority(6)
 public class AUTrademarkAllScenariosTest extends AbstractWorkflowTest {
 
 	@Override
@@ -49,6 +51,8 @@ public class AUTrademarkAllScenariosTest extends AbstractWorkflowTest {
 
 		page.clickDashboardTile("JUNE");
 		page.selectDropdownOptionByLabel("Bibliographic Data Extraction", "AU Trademark");
+
+		runMaxInputValidation(page, softAssert);
 
 		boolean s1 = runScenario(page, softAssert, ScenarioConfig.builder("Scenario 1 (valid)")
 				.input(config.getProperty("autrademark.validInputs", "138174,153119,158999,159917,160236"))

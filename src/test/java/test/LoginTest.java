@@ -7,12 +7,14 @@ import org.testng.annotations.Test;
 // import com.test.automation.pages.DashboardPage;
 // import com.test.automation.pages.LoginPage;
 
+import annotations.IntentPriority;
 import pages.LoginPage;
 import pages.DashboardPage;
 import base.BaseTest;
 
 //Verify User is able to login into the application using credentials.
 //Author : Yash Shrivastava
+@IntentPriority(1)
 public class LoginTest extends BaseTest {
 
 	@Test(priority = 1)

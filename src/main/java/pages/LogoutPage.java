@@ -12,13 +12,11 @@ public class LogoutPage extends BasePage {
 	}
 
 	public void clickProfileIcon() {
-		By profileIcon = By.xpath("//*[name()='svg' and @data-testid='PersonIcon']");
-		safeClick(profileIcon);
+		safeClick(JuneChatPage.PROFILE_ICON);
 	}
 
 	public void clickLogoutOption() {
-		By logoutLocator = By.xpath("//div//span[text()='Logout']");
-		waitVisible(logoutLocator);
-		safeClick(logoutLocator);
+		waitVisible(JuneChatPage.LOGOUT_BUTTON);
+		safeClick(JuneChatPage.LOGOUT_BUTTON);
 	}
 }

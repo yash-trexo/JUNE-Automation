@@ -9,21 +9,28 @@ public class Log {
 	// CI/CD.
 	// Author : Yash Shrivastava
 
-	private static final Logger logger = LogManager.getLogger(Log.class);
+	private static Logger getCallerLogger() {
+		String className = StackWalker.getInstance()
+				.walk(frames -> frames.skip(2)
+						.findFirst()
+						.map(StackWalker.StackFrame::getClassName)
+						.orElse(Log.class.getName()));
+		return LogManager.getLogger(className);
+	}
 
 	public static void info(String message) {
-		logger.info(message);
+		getCallerLogger().info(message);
 	}
 
 	public static void warn(String message) {
-		logger.warn(message);
+		getCallerLogger().warn(message);
 	}
 
 	public static void error(String message) {
-		logger.error(message);
+		getCallerLogger().error(message);
 	}
 
 	public static void debug(String message) {
-		logger.debug(message);
+		getCallerLogger().debug(message);
 	}
 }

@@ -79,6 +79,29 @@ public final class DataComparisonReportStore {
 			if (reportFile != null) {
 				summary.append("  • Attached Report: ").append(reportFile.getFileName().toString()).append("\n");
 			}
+
+			summary.append("  • Detailed Scenario Comparisons:\n");
+			for (ScenarioComparisonReport r : reports) {
+				String statusStr;
+				if (!r.getDiscrepancies().isEmpty() && r.getDiscrepancies().get(0).startsWith("NOT APPLIED")) {
+					String details = r.getDiscrepancies().get(0).replace("NOT APPLIED", "").replace("(", "").replace(")", "").trim();
+					statusStr = "NOT APPLIED (" + details + ")";
+				} else if (!r.getDiscrepancies().isEmpty() && r.getDiscrepancies().get(0).startsWith("Execution Failed")) {
+					statusStr = "❌ " + r.getDiscrepancies().get(0);
+				} else {
+					statusStr = (r.isMatch() ? "✅ PASS" : "❌ FAIL")
+							+ " (Match Pct: " + String.format("%.1f%%", r.getMatchPercentage()) + ")";
+				}
+				summary.append("    - ").append(r.getScenarioKey()).append(" [ReqID: ").append(r.getRequestId() != null ? r.getRequestId() : "N/A").append("]: ")
+						.append(statusStr)
+						.append("\n");
+				if (!r.isMatch() && !r.getDiscrepancies().isEmpty() && !r.getDiscrepancies().get(0).startsWith("NOT APPLIED") && !r.getDiscrepancies().get(0).startsWith("Execution Failed")) {
+					List<String> limited = r.getLimitedDiscrepancies(3);
+					for (String d : limited) {
+						summary.append("      * ").append(d).append("\n");
+					}
+				}
+			}
 			summary.append("\n");
 		}
 

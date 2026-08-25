@@ -40,20 +40,41 @@ public class OutputFileWorkflowManager {
 		this.intentName = resolveIntentName(config, this.workflowKey);
 		this.incomingDir = resolveIncomingDownloadDirectory(config);
 		this.generatedOutputDir = resolveGeneratedOutputDirectory(config);
-		String configuredSourceDir = config.getProperty(this.workflowKey + ".sourceDir");
-		this.workflowSourceDir = configuredSourceDir == null || configuredSourceDir.isBlank()
-				? resolveSourceRoot(config)
-				: Paths.get(configuredSourceDir).toAbsolutePath().normalize();
+		this.workflowSourceDir = resolveWorkflowSourceDir(config, this.workflowKey);
 
 		cleanupPreviousRunFiles();
-
-		if ("ustmimagedownload".equals(this.workflowKey)) {
-			ImageComparisonReportStore.clear();
-		}
 
 		Files.createDirectories(incomingDir);
 		Files.createDirectories(generatedOutputDir);
 		Files.createDirectories(workflowSourceDir);
+	}
+
+	public static Path resolveWorkflowSourceDir(Properties config, String workflowKey) {
+		String configuredSourceDir = config.getProperty(workflowKey + ".sourceDir");
+		if (configuredSourceDir != null && !configuredSourceDir.isBlank()) {
+			return Paths.get(configuredSourceDir).toAbsolutePath().normalize();
+		}
+
+		Path sourceRoot = resolveSourceRoot(config);
+		// Check Document Generation / 37 CFR folder for docgen workflows
+		if (workflowKey.contains("docgen") || workflowKey.contains("cfr")) {
+			Path cfrDir = sourceRoot.resolve("Document Generation").resolve("37 CFR");
+			if (Files.isDirectory(cfrDir)) {
+				return cfrDir;
+			}
+			Path docGenDir = sourceRoot.resolve("Document Generation");
+			if (Files.isDirectory(docGenDir)) {
+				return docGenDir;
+			}
+		}
+
+		// Check Bibliographic Data Extraction folder
+		Path bibDir = sourceRoot.resolve("Bibliographic Data Extraction");
+		if (Files.isDirectory(bibDir)) {
+			return bibDir;
+		}
+
+		return sourceRoot;
 	}
 
 	public static void resetWorkspace(Properties config) throws IOException {
@@ -228,6 +249,11 @@ public class OutputFileWorkflowManager {
 
 		if ("ustmimagedownload".equals(workflowKey)) {
 			verifyImages();
+			return;
+		}
+
+		if (workflowKey.contains("cfr") || workflowKey.contains("docgen") || "37_CFR".equalsIgnoreCase(intentName)) {
+			verifyPdfDocuments();
 			return;
 		}
 
@@ -410,19 +436,28 @@ public class OutputFileWorkflowManager {
 
 			String expectedBasePattern = ("USTMImageDownload_Scenario_" + scenarioNum + "_" + format).toLowerCase();
 			List<Path> expectedSourceFiles = new ArrayList<>();
-			if (Files.isDirectory(workflowSourceDir)) {
-				try (Stream<Path> s = Files.list(workflowSourceDir)) {
+			List<Path> candidateDirs = new ArrayList<>();
+			if (workflowSourceDir != null && Files.isDirectory(workflowSourceDir)) candidateDirs.add(workflowSourceDir);
+			Path bibDir = resolveSourceRoot(config).resolve("Bibliographic Data Extraction");
+			if (Files.isDirectory(bibDir) && !candidateDirs.contains(bibDir)) candidateDirs.add(bibDir);
+			Path sourceRoot = resolveSourceRoot(config);
+			if (Files.isDirectory(sourceRoot) && !candidateDirs.contains(sourceRoot)) candidateDirs.add(sourceRoot);
+
+			for (Path dir : candidateDirs) {
+				try (Stream<Path> s = Files.list(dir)) {
 					s.filter(Files::isRegularFile).forEach(path -> {
 						String fn = stripExtension(path.getFileName().toString()).toLowerCase();
 						if (fn.equals(expectedBasePattern) || fn.startsWith(expectedBasePattern + "_")) {
-							expectedSourceFiles.add(path);
+							if (!expectedSourceFiles.contains(path)) {
+								expectedSourceFiles.add(path);
+							}
 						}
 					});
-				}
+				} catch (IOException ignored) {}
 			}
 
 			if (expectedSourceFiles.isEmpty()) {
-				String errMsg = "Missing expected source image matching base pattern '" + expectedBasePattern + "' in source directory: " + workflowSourceDir;
+				String errMsg = "Missing expected source image matching base pattern '" + expectedBasePattern + "' in source directories: " + candidateDirs;
 				Log.error("[OutputWorkflow] " + errMsg);
 				ImageComparisonReportStore.record(new ImageComparisonReportStore.ImageScenarioResult(
 						scenarioKey, null, actualImages.get(0), null, 0.0, 100.0, "N/A", "FAIL", errMsg
@@ -539,6 +574,176 @@ public class OutputFileWorkflowManager {
 		Log.info("[OutputWorkflow] Visual image comparison passed for workflow: " + workflowKey);
 	}
 
+	public void verifyPdfDocuments() throws IOException {
+		Log.info("[OutputWorkflow] Phase 2: Starting PDF document comparison for workflow: " + workflowKey);
+
+		Path comparisonOutputDir = ExecutionRunManager.isRunSpecificEnabled()
+				? ExecutionRunManager.getComparisonReportsDir()
+				: Paths.get("output", "comparison").toAbsolutePath().normalize();
+		Files.createDirectories(comparisonOutputDir);
+
+		List<String> failures = new ArrayList<>();
+
+		for (ScenarioVerification scenario : scenarios.values()) {
+			String scenarioKey = scenario.getScenarioKey();
+			String scenarioName = resolveCfrScenarioTitle(scenarioKey);
+			String requestId = scenario.getRequestId();
+
+			Path actualZip = scenario.getDownloadedFiles().stream().filter(Files::exists)
+					.max(Comparator.comparingLong(path -> path.toFile().lastModified()))
+					.orElse(null);
+
+			if (actualZip == null) {
+				String errMsg = "Missing downloaded ZIP file for scenario: " + scenarioKey;
+				Log.error("[OutputWorkflow] " + errMsg);
+				failures.add(errMsg);
+				continue;
+			}
+
+			Path expectedZip = findExpectedCfrZip(scenarioKey);
+			if (expectedZip == null || !Files.exists(expectedZip)) {
+				String errMsg = "Expected baseline ZIP file not found for scenario: " + scenarioKey + " (" + scenarioName + ")";
+				Log.error("[OutputWorkflow] " + errMsg);
+				failures.add(errMsg);
+				continue;
+			}
+
+			PdfComparisonReportStore.PdfScenarioResult res = PdfComparisonEngine.compareScenario(
+					scenarioKey, scenarioName, requestId, expectedZip, actualZip, comparisonOutputDir);
+
+			if (!res.isMatch()) {
+				failures.add("Scenario: " + scenarioName + " [ReqID: " + valueOrUnknown(requestId) + "] | Failure: " + res.getFailureReason());
+			}
+		}
+
+		if (!failures.isEmpty()) {
+			String report = String.join(System.lineSeparator(), failures);
+			throw new AssertionError("37 CFR PDF output verification failed for workflow " + workflowKey + ":"
+					+ System.lineSeparator() + report);
+		}
+
+		Log.info("[OutputWorkflow] 37 CFR PDF output verification passed for workflow: " + workflowKey);
+	}
+
+	public PdfComparisonReportStore.PdfScenarioResult verifyPdfScenario(String scenarioKey, Path actualZip) throws IOException {
+		String scenarioName = resolveCfrScenarioTitle(scenarioKey);
+		ScenarioVerification sc = scenarios.get(sanitizePathSegment(scenarioKey));
+		String requestId = sc != null ? sc.getRequestId() : null;
+
+		Path comparisonOutputDir = ExecutionRunManager.isRunSpecificEnabled()
+				? ExecutionRunManager.getComparisonReportsDir()
+				: Paths.get("output", "comparison").toAbsolutePath().normalize();
+		Files.createDirectories(comparisonOutputDir);
+
+		Path expectedZip = findExpectedCfrZip(scenarioKey);
+		if (expectedZip == null || !Files.exists(expectedZip)) {
+			throw new IOException("Expected baseline reference ZIP not found for 37 CFR scenario: " + scenarioKey);
+		}
+
+		PdfComparisonReportStore.PdfScenarioResult result = PdfComparisonEngine.compareScenario(
+				scenarioKey, scenarioName, requestId, expectedZip, actualZip, comparisonOutputDir);
+
+		if (!result.isMatch()) {
+			throw new AssertionError("37 CFR PDF comparison failed for " + scenarioName + ": " + result.getFailureReason());
+		}
+		return result;
+	}
+
+	private Path findExpectedCfrZip(String scenarioKey) {
+		String normKey = sanitizePathSegment(scenarioKey);
+		String targetFileName = null;
+
+		switch (normKey) {
+		case "valid-with-sig":
+			targetFileName = "37 CFR Valid inputs with signature.zip";
+			break;
+		case "valid-no-sig":
+			targetFileName = "37 CFR Valid inputs without signature.zip";
+			break;
+		case "mixed-with-sig":
+			targetFileName = "37 CFR Mixed inputs with signature.zip";
+			break;
+		case "mixed-no-sig":
+			targetFileName = "37 CFR Mixed inputs without signature.zip";
+			break;
+		case "poa-with-gpoa-146-no-with-sig":
+			targetFileName = "37 CFR POA With GPOA Attachment (1.46 = No, With Signature).zip";
+			break;
+		case "poa-with-gpoa-146-no-no-sig":
+			targetFileName = "37 CFR POA With GPOA Attachment (1.46 = No, Without Signature).zip";
+			break;
+		case "poa-with-gpoa-146-yes-with-sig":
+			targetFileName = "37 CFR POA With GPOA Attachment (1.46 = Yes, With Signature).zip";
+			break;
+		case "poa-with-gpoa-146-yes-no-sig":
+			targetFileName = "37 CFR POA With GPOA Attachment (1.46 = Yes, Without Signature).zip";
+			break;
+		case "poa-without-gpoa-146-no-with-sig":
+			targetFileName = "37 CFR POA Generate Without GPOA (1.46 = No, With Signature).zip";
+			break;
+		case "poa-without-gpoa-146-no-no-sig":
+			targetFileName = "37 CFR POA Generate Without GPOA (1.46 = No, Without Signature).zip";
+			break;
+		case "poa-without-gpoa-146-yes-with-sig":
+			targetFileName = "37 CFR POA Generate Without GPOA (1.46 = Yes, With Signature).zip";
+			break;
+		case "poa-without-gpoa-146-yes-no-sig":
+			targetFileName = "37 CFR POA Generate Without GPOA (1.46 = Yes, Without Signature).zip";
+			break;
+		default:
+			break;
+		}
+
+		List<Path> candidateDirs = new ArrayList<>();
+		if (workflowSourceDir != null && Files.isDirectory(workflowSourceDir)) candidateDirs.add(workflowSourceDir);
+		Path cfrDir = resolveSourceRoot(config).resolve("Document Generation").resolve("37 CFR");
+		if (Files.isDirectory(cfrDir) && !candidateDirs.contains(cfrDir)) candidateDirs.add(cfrDir);
+		Path docGenDir = resolveSourceRoot(config).resolve("Document Generation");
+		if (Files.isDirectory(docGenDir) && !candidateDirs.contains(docGenDir)) candidateDirs.add(docGenDir);
+		Path sourceRoot = resolveSourceRoot(config);
+		if (Files.isDirectory(sourceRoot) && !candidateDirs.contains(sourceRoot)) candidateDirs.add(sourceRoot);
+
+		final String finalTarget = targetFileName;
+		for (Path dir : candidateDirs) {
+			if (finalTarget != null) {
+				Path p = dir.resolve(finalTarget);
+				if (Files.isRegularFile(p)) {
+					return p;
+				}
+			}
+			try (Stream<Path> stream = Files.list(dir)) {
+				Path match = stream.filter(Files::isRegularFile)
+						.filter(p -> p.getFileName().toString().toLowerCase().endsWith(".zip"))
+						.filter(p -> {
+							String fn = p.getFileName().toString().toLowerCase();
+							return finalTarget != null && fn.equalsIgnoreCase(finalTarget);
+						}).findFirst().orElse(null);
+				if (match != null) return match;
+			} catch (IOException ignored) {}
+		}
+
+		return null;
+	}
+
+	public static String resolveCfrScenarioTitle(String scenarioKey) {
+		String normKey = sanitizePathSegment(scenarioKey);
+		switch (normKey) {
+		case "valid-with-sig": return "37 CFR Valid inputs with signature";
+		case "valid-no-sig": return "37 CFR Valid inputs without signature";
+		case "mixed-with-sig": return "37 CFR Mixed inputs with signature";
+		case "mixed-no-sig": return "37 CFR Mixed inputs without signature";
+		case "poa-with-gpoa-146-no-with-sig": return "37 CFR POA With GPOA Attachment (1.46 = No, With Signature)";
+		case "poa-with-gpoa-146-no-no-sig": return "37 CFR POA With GPOA Attachment (1.46 = No, Without Signature)";
+		case "poa-with-gpoa-146-yes-with-sig": return "37 CFR POA With GPOA Attachment (1.46 = Yes, With Signature)";
+		case "poa-with-gpoa-146-yes-no-sig": return "37 CFR POA With GPOA Attachment (1.46 = Yes, Without Signature)";
+		case "poa-without-gpoa-146-no-with-sig": return "37 CFR POA Generate Without GPOA (1.46 = No, With Signature)";
+		case "poa-without-gpoa-146-no-no-sig": return "37 CFR POA Generate Without GPOA (1.46 = No, Without Signature)";
+		case "poa-without-gpoa-146-yes-with-sig": return "37 CFR POA Generate Without GPOA (1.46 = Yes, With Signature)";
+		case "poa-without-gpoa-146-yes-no-sig": return "37 CFR POA Generate Without GPOA (1.46 = Yes, Without Signature)";
+		default: return "37 CFR Scenario " + scenarioKey;
+		}
+	}
+
 	private List<Path> extractZip(Path zipFile, Path destDir) throws IOException {
 		List<Path> extractedFiles = new ArrayList<>();
 		try (java.util.zip.ZipInputStream zis = new java.util.zip.ZipInputStream(Files.newInputStream(zipFile))) {
@@ -565,33 +770,42 @@ public class OutputFileWorkflowManager {
 	}
 
 	private Path findExpectedSourceFile(VerificationOptions options) throws IOException {
-		if (!Files.isDirectory(options.getExpectedDirectory())) {
-			throw new IOException("Expected source folder not found at " + options.getExpectedDirectory());
-		}
-
 		List<String> candidateBaseNames = Arrays.asList(
 				options.getIntentName() + "_Scenario_" + options.getScenarioNumber(),
 				options.getIntentName() + "_scenario_" + options.getScenarioNumber(),
 				options.getIntentName() + "_" + options.getScenarioNumber());
 
-		for (String candidateBaseName : candidateBaseNames) {
-			try (Stream<Path> fileStream = Files.list(options.getExpectedDirectory())) {
-				Path expectedFile = fileStream.filter(Files::isRegularFile)
-						.filter(OutputFileWorkflowManager::isExcelFile)
-						.filter(path -> candidateBaseName
-								.equalsIgnoreCase(stripExtension(path.getFileName().toString())))
-						.findFirst().orElse(null);
+		List<Path> searchDirs = new ArrayList<>();
+		if (options.getExpectedDirectory() != null && Files.isDirectory(options.getExpectedDirectory())) {
+			searchDirs.add(options.getExpectedDirectory());
+		}
+		Path bibDir = resolveSourceRoot(config).resolve("Bibliographic Data Extraction");
+		if (Files.isDirectory(bibDir) && !searchDirs.contains(bibDir)) {
+			searchDirs.add(bibDir);
+		}
+		Path sourceRoot = resolveSourceRoot(config);
+		if (Files.isDirectory(sourceRoot) && !searchDirs.contains(sourceRoot)) {
+			searchDirs.add(sourceRoot);
+		}
 
-				if (expectedFile != null) {
-					return expectedFile;
-				}
+		for (Path searchDir : searchDirs) {
+			for (String candidateBaseName : candidateBaseNames) {
+				try (Stream<Path> fileStream = Files.list(searchDir)) {
+					Path expectedFile = fileStream.filter(Files::isRegularFile)
+							.filter(OutputFileWorkflowManager::isExcelFile)
+							.filter(path -> candidateBaseName
+									.equalsIgnoreCase(stripExtension(path.getFileName().toString())))
+							.findFirst().orElse(null);
+
+					if (expectedFile != null) {
+						return expectedFile;
+					}
+				} catch (IOException ignored) {}
 			}
 		}
 
-		throw new IOException("Expected source Excel file not found. Add "
-				+ options.getExpectedDirectory().resolve(options.getIntentName() + "_Scenario_"
-						+ options.getScenarioNumber() + ".xlsx")
-				+ " for this scenario.");
+		throw new IOException("Expected source Excel file not found for " + options.getIntentName()
+				+ " (Scenario " + options.getScenarioNumber() + "). Searched directories: " + searchDirs);
 	}
 
 	private Path findActualOutputFile(ScenarioVerification scenario) {
@@ -667,6 +881,10 @@ public class OutputFileWorkflowManager {
 		}
 
 		switch (workflowKey) {
+		case "cfrdocgen":
+		case "cfr37":
+		case "37cfr":
+			return "37_CFR";
 		case "uspatent":
 			return "US_Patent";
 		case "ustrademark":
