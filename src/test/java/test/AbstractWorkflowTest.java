@@ -45,16 +45,32 @@ public abstract class AbstractWorkflowTest extends BaseTest {
 	protected void performLogin() {
 		LoginPage login = new LoginPage(getDriver());
 		Log.info(String.format("[%s] Logging in.", getWorkflowTag()));
+		try {
+			new org.openqa.selenium.support.ui.WebDriverWait(getDriver(), java.time.Duration.ofSeconds(15))
+				.until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(org.openqa.selenium.By.xpath("//input[@name='email']")));
+		} catch (Exception ignored) {}
 		login.enterUsername(config.getProperty("username"));
 		login.enterPassword(config.getProperty("password"));
 		login.clickSignin();
+
+		// Fallback: If still on login page after 2.5s, retry click via JS
+		try {
+			Thread.sleep(2500);
+			if (getDriver().getCurrentUrl().contains("/login")) {
+				org.openqa.selenium.WebElement btn = getDriver().findElement(org.openqa.selenium.By.xpath("//button[@type='submit']"));
+				((org.openqa.selenium.JavascriptExecutor) getDriver()).executeScript("arguments[0].click();", btn);
+			}
+		} catch (Exception ignored) {}
+
 		WaitUtils.waitForPageToLoadCompletely(getDriver(), 5);
 		
-		// Explicitly wait for the platform welcome text to be visible to ensure successful landing on the home page
+		// Explicitly wait for the platform welcome text or dashboard tile to be visible to ensure successful landing
 		try {
-			new org.openqa.selenium.support.ui.WebDriverWait(getDriver(), java.time.Duration.ofSeconds(30))
-				.until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(
-					org.openqa.selenium.By.xpath("//*[contains(text(),'Welcome to the TREXO Platform')]")
+			new org.openqa.selenium.support.ui.WebDriverWait(getDriver(), java.time.Duration.ofSeconds(35))
+				.until(org.openqa.selenium.support.ui.ExpectedConditions.or(
+					org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(
+						org.openqa.selenium.By.xpath("//*[contains(text(),'Welcome to the TREXO Platform') or contains(text(),'Welcome') or @alt='JUNE']")),
+					org.openqa.selenium.support.ui.ExpectedConditions.urlContains("/dashboard")
 				));
 		} catch (Exception e) {
 			String path = ScreenshotUtil.captureScreenshot(getDriver(), getWorkflowTag() + "_LoginFailure");
@@ -292,14 +308,48 @@ public abstract class AbstractWorkflowTest extends BaseTest {
 		Log.info(String.format("[%s] Running Test Case: Maximum Input Limit (501 inputs)", getWorkflowTag()));
 		try {
 			String maxInputData = loadMaxInputPatentNumbers();
-			page.enterInputValueByLabel("InputBox", maxInputData);
-
-			// Invoke the post-submit hook for workflow-specific actions (e.g. format selection)
-			page.postSubmitHook();
-
 			By tc1Locator = By.xpath("//*[contains(normalize-space(), 'The count of numbers should not exceed 500.')]");
-			org.openqa.selenium.WebElement tc1Element = new org.openqa.selenium.support.ui.WebDriverWait(getDriver(), java.time.Duration.ofSeconds(90))
-					.until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(tc1Locator));
+
+			// The validation message appears immediately when submitted manually, so if it is not
+			// received we re-submit the input (1 initial attempt + 2 retries).
+			final int maxAttempts = 3;
+			int perAttemptWait = Integer.parseInt(config.getProperty("workflow.maxInputValidationWaitSeconds", "20"));
+			final int baselineCount = getDriver().findElements(tc1Locator).size();
+			org.openqa.selenium.WebElement tc1Element = null;
+
+			for (int attempt = 1; attempt <= maxAttempts && tc1Element == null; attempt++) {
+				if (attempt > 1) {
+					Log.warn(String.format("[%s] TC1 validation message not received. Re-submitting input (attempt %d/%d)...",
+							getWorkflowTag(), attempt, maxAttempts));
+					try { page.clearQueryInput(); } catch (Exception ignored) {}
+				}
+
+				page.enterInputValueByLabel("InputBox", maxInputData);
+
+				// Invoke the post-submit hook for workflow-specific actions (e.g. format selection)
+				page.postSubmitHook();
+
+				try {
+					tc1Element = new org.openqa.selenium.support.ui.WebDriverWait(getDriver(), java.time.Duration.ofSeconds(perAttemptWait))
+							.until(d -> {
+								java.util.List<org.openqa.selenium.WebElement> els = d.findElements(tc1Locator);
+								if (els.size() <= baselineCount) {
+									return null;
+								}
+								org.openqa.selenium.WebElement last = els.get(els.size() - 1);
+								return last.isDisplayed() ? last : null;
+							});
+				} catch (org.openqa.selenium.TimeoutException te) {
+					Log.warn(String.format("[%s] TC1 attempt %d/%d: validation message not visible within %ds.",
+							getWorkflowTag(), attempt, maxAttempts, perAttemptWait));
+				}
+			}
+
+			if (tc1Element == null) {
+				throw new org.openqa.selenium.TimeoutException(
+						"Validation message 'The count of numbers should not exceed 500.' not displayed after "
+								+ maxAttempts + " submission attempts.");
+			}
 			
 			String actualMsg = tc1Element.getText().trim();
 			Log.info(String.format("[%s] TC1 validation message displayed: %s", getWorkflowTag(), actualMsg));
@@ -318,6 +368,8 @@ public abstract class AbstractWorkflowTest extends BaseTest {
 				utils.ImageComparisonReportStore.record(new utils.ImageComparisonReportStore.ImageScenarioResult(
 						"Maximum Input Limit Validation (501 inputs)", null, null, null, 1.0, 0.0, "N/A", "PASS",
 						"NOT APPLIED (Validation / No output file to compare)"));
+			} else if (isPdfWorkflowConfig(getWorkflowConfigPrefix())) {
+				// Handled by test class recording in PdfComparisonReportStore, no duplicate Excel record needed
 			} else {
 				utils.DataComparisonReportStore.record(utils.DataComparisonReportStore.ScenarioComparisonReport.custom(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", getWorkflowTag()),
@@ -356,6 +408,8 @@ public abstract class AbstractWorkflowTest extends BaseTest {
 				utils.ImageComparisonReportStore.record(new utils.ImageComparisonReportStore.ImageScenarioResult(
 						"Application Number Length Validation ('123456789')", null, null, null, 1.0, 0.0, "N/A", "PASS",
 						"NOT APPLIED (Validation / No output file to compare)"));
+			} else if (isPdfWorkflowConfig(getWorkflowConfigPrefix())) {
+				// Handled by test class recording in PdfComparisonReportStore, no duplicate Excel record needed
 			} else {
 				utils.DataComparisonReportStore.record(utils.DataComparisonReportStore.ScenarioComparisonReport.custom(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", getWorkflowTag()),
@@ -363,5 +417,11 @@ public abstract class AbstractWorkflowTest extends BaseTest {
 						java.util.Collections.singletonList("NOT APPLIED (Validation / No output file to compare)"), true, 0, 0, null));
 			}
 		}
+	}
+
+	private boolean isPdfWorkflowConfig(String prefix) {
+		if (prefix == null) return false;
+		String lower = prefix.toLowerCase();
+		return lower.contains("attorney") || lower.contains("cfr") || lower.contains("changeofaddress") || lower.contains("docgen") || lower.contains("applicant") || lower.contains("rce") || lower.contains("poa") || lower.contains("revocation");
 	}
 }

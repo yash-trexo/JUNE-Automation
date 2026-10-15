@@ -96,12 +96,18 @@ public final class PlatformRetryUtil {
 		
 		Log.info("[PlatformRetry] Starting response validation for " + workflowKey + " | " + scenarioName + ". Wait timeout: " + timeoutSeconds + "s.");
 		
-		// Snapshot before state of error messages & paragraphs to prevent historical/page-wide false-positives
+		// Snapshot before state of error messages, paragraphs & fallback locators to prevent historical/page-wide false-positives
 		int beforeErrorCount = 0;
 		int beforeParagraphCount = 0;
+		int beforeAltCount = 0;
+		int beforeFallbackCount = 0;
+		By altFallbackLocator = By.xpath("//*[contains(normalize-space(),'Your request with ID') and contains(normalize-space(),'is now submitted')]");
+		By fallbackLocator = By.xpath("//*[contains(normalize-space(),'" + expectedSnippet + "')]");
 		try {
 			beforeErrorCount = driver.findElements(PLATFORM_ERROR_LOCATOR).size();
 			beforeParagraphCount = driver.findElements(By.xpath("//p")).size();
+			beforeAltCount = driver.findElements(altFallbackLocator).size();
+			beforeFallbackCount = driver.findElements(fallbackLocator).size();
 		} catch (Exception ignored) {}
 
 		// 1. Loader Disappearance
@@ -177,10 +183,9 @@ public final class PlatformRetryUtil {
 					}
 				}
 
-				// Fallback check for expectedSnippet
-				By fallbackLocator = By.xpath("//*[contains(normalize-space(),'" + expectedSnippet + "')]");
+				// Fallback check for expectedSnippet (must be newly appeared)
 				List<WebElement> fallback = driver.findElements(fallbackLocator);
-				if (!fallback.isEmpty()) {
+				if (fallback.size() > beforeFallbackCount) {
 					WebElement latestFallback = fallback.get(fallback.size() - 1);
 					String fallbackText = latestFallback.getText().trim();
 					if ((previousLastText == null || !fallbackText.equals(previousLastText))
@@ -192,14 +197,12 @@ public final class PlatformRetryUtil {
 					}
 				}
 
-				// Fallback check for alternative response
-				By altFallbackLocator = By.xpath("//*[contains(normalize-space(),'Your request with ID') and contains(normalize-space(),'is now submitted')]");
+				// Fallback check for alternative response (must be newly appeared)
 				List<WebElement> altFallback = driver.findElements(altFallbackLocator);
-				if (!altFallback.isEmpty()) {
+				if (altFallback.size() > beforeAltCount) {
 					WebElement latestAltFallback = altFallback.get(altFallback.size() - 1);
 					String altFallbackText = latestAltFallback.getText().trim();
-					if ((previousLastText == null || !altFallbackText.equals(previousLastText))
-							&& !altFallbackText.isEmpty() && isAlternativeResponse(altFallbackText)) {
+					if (!altFallbackText.isEmpty() && isAlternativeResponse(altFallbackText)) {
 						String stabilizedAltFallback = stabilizeAndGetText(driver, latestAltFallback, 5);
 						Log.info("[PlatformRetry] Fallback alternative response stabilized: " + abbreviate(stabilizedAltFallback, 120));
 						Log.info("[PlatformRetry] Final execution decision: Proceed with fallback scenario success.");

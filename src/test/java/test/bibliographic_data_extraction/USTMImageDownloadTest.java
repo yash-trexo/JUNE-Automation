@@ -1,5 +1,8 @@
 package test.bibliographic_data_extraction;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.openqa.selenium.By;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -32,9 +35,26 @@ public class USTMImageDownloadTest extends AbstractWorkflowTest {
 	@Override
 	protected String getWorkflowConfigPrefix() { return "ustmimagedownload"; }
 
+	/** A Request ID whose download is deferred until all scenarios have been submitted. */
+	private static final class PendingDownload {
+		private final ScenarioConfig scenario;
+		private final String requestId;
+
+		PendingDownload(ScenarioConfig scenario, String requestId) {
+			this.scenario = scenario;
+			this.requestId = requestId;
+		}
+
+		ScenarioConfig scenario() { return scenario; }
+		String requestId() { return requestId; }
+	}
+
+	private final List<PendingDownload> pendingDownloads = new ArrayList<>();
+
 	@Test(priority = 4, description = "USTM Image Download: PNG and JPG format scenarios")
 	public void testUSTMImageDownload() throws Exception {
 		SoftAssert softAssert = new SoftAssert();
+		pendingDownloads.clear();
 		performLogin();
 
 		USTMImageDownloadPage page = new USTMImageDownloadPage(getDriver());
@@ -48,7 +68,7 @@ public class USTMImageDownloadTest extends AbstractWorkflowTest {
 				config.getProperty("ustrademark.expectedMessageSnippet",
 						"You can download the file using the following link: Download. An email notification has also been sent for your reference."));
 		String invalidSnippet = config.getProperty("ustmimagedownload.invalidMessageSnippet",
-				"Unable to retrieve images for the provided input.");
+				"All application numbers failed to fetch images.");
 		String downloadFileContains = config.getProperty("ustmimagedownload.downloadFileContains",
 				config.getProperty("ustrademark.downloadFileContains",
 						config.getProperty("workflow.downloadFileContains", "")));
@@ -99,6 +119,8 @@ public class USTMImageDownloadTest extends AbstractWorkflowTest {
 		page.backToIPAssistantChatAndConfirm();
 
 		// ── JPG scenarios ────────────────────────────────────
+		// Note: backToIPAssistantChatAndConfirm() already resets the chat into the
+		// US TM Image Download prompt, so no dropdown re-selection is needed here.
 		Log.info("[USTMImageDownload] Starting .JPG execution run...");
 
 		runImageScenario(page, softAssert, ScenarioConfig.builder("Scenario 1 (valid) - JPG")
@@ -125,8 +147,16 @@ public class USTMImageDownloadTest extends AbstractWorkflowTest {
 				.downloadFileContains(downloadFileContains).downloadWaitSeconds(downloadWaitSeconds)
 				.captureDownload(true).build(), workflowManager);
 
+		// ── Deferred downloads (tasks may still be Pending) ──
+		processPendingDownloads(page, workflowManager, softAssert);
+
 		Log.info("[USTMImageDownload] Verifying downloaded image files...");
-		workflowManager.verifyAll();
+		try {
+			workflowManager.verifyAll();
+		} catch (Exception | AssertionError e) {
+			Log.error("[USTMImageDownload] Output verification failed: " + e.getMessage());
+			softAssert.fail("Output verification failed: " + e.getMessage());
+		}
 
 		performLogout(page, softAssert);
 		softAssert.assertAll();
@@ -211,17 +241,13 @@ public class USTMImageDownloadTest extends AbstractWorkflowTest {
 			}
 			String requestId = page.extractRequestId(message);
 			Log.info(String.format("[%s] %s (%s) Request ID: %s", getWorkflowTag(), scenario.getName(), fmt, requestId));
-			downloadViaTrackTask(page, workflowManager, scenario, requestId);
+			deferDownload(scenario, requestId);
 
 		} else if (alternative) {
 			String requestId = PlatformRetryUtil.extractAlternativeRequestId(message);
 			Log.info(String.format("[%s] %s (%s) Alternative Request ID: %s",
 					getWorkflowTag(), scenario.getName(), fmt, requestId));
-			try {
-				Log.info(String.format("[%s] Waiting 60 seconds before navigating to Track Task...", getWorkflowTag()));
-				Thread.sleep(60000);
-			} catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-			downloadViaTrackTask(page, workflowManager, scenario, requestId);
+			deferDownload(scenario, requestId);
 
 		} else if (acceptedBusiness) {
 			Log.info(String.format("[%s] %s (%s): No Request ID in accepted response; continuing.",
@@ -232,9 +258,64 @@ public class USTMImageDownloadTest extends AbstractWorkflowTest {
 		}
 	}
 
-	private void downloadViaTrackTask(USTMImageDownloadPage page,
-			OutputFileWorkflowManager workflowManager, ScenarioConfig scenario, String requestId) {
-		page.openTrackTask("Track Task");
+	// ──────────────────────────────────────────────────────────
+	//  Deferred download handling
+	// ──────────────────────────────────────────────────────────
+
+	/** Queues a Request ID so its file is downloaded after all scenarios have been submitted. */
+	private void deferDownload(ScenarioConfig scenario, String requestId) {
+		if (requestId == null || requestId.isBlank()) {
+			Log.warn(String.format("[%s] %s: Empty Request ID, nothing to defer.", getWorkflowTag(), scenario.getName()));
+			return;
+		}
+		pendingDownloads.add(new PendingDownload(scenario, requestId));
+		Log.info(String.format("[%s] %s (%s): Request ID %s queued for deferred download (%d pending).",
+				getWorkflowTag(), scenario.getName(), scenario.getFormat(), requestId, pendingDownloads.size()));
+	}
+
+	/**
+	 * Visits Track Task once, then for every queued Request ID waits for the task to leave
+	 * Pending state (refreshing the page periodically), downloads the file and captures it
+	 * for comparison. Failures are soft-asserted so remaining downloads still run.
+	 */
+	private void processPendingDownloads(USTMImageDownloadPage page,
+			OutputFileWorkflowManager workflowManager, SoftAssert softAssert) {
+		if (pendingDownloads.isEmpty()) {
+			Log.info("[USTMImageDownload] No pending downloads to process.");
+			return;
+		}
+
+		int maxWaitSeconds = Integer.parseInt(config.getProperty("ustmimagedownload.pendingMaxWaitSeconds", "180"));
+		int refreshIntervalSeconds = Integer.parseInt(config.getProperty("ustmimagedownload.pendingRefreshIntervalSeconds", "30"));
+
+		StringBuilder ids = new StringBuilder();
+		for (PendingDownload p : pendingDownloads) {
+			ids.append("\n  - ").append(p.scenario().getName()).append(" -> ").append(p.requestId());
+		}
+		Log.info(String.format("[USTMImageDownload] Processing %d deferred download(s):%s", pendingDownloads.size(), ids));
+
+		for (PendingDownload pending : pendingDownloads) {
+			ScenarioConfig scenario = pending.scenario();
+			String requestId = pending.requestId();
+			try {
+				downloadViaTrackTask(page, workflowManager, scenario, requestId, maxWaitSeconds, refreshIntervalSeconds);
+			} catch (Exception e) {
+				String screenshot = ScreenshotUtil.captureScreenshot(getDriver(),
+						getWorkflowTag() + "_Download_" + scenario.getName());
+				Log.error(String.format("[%s] Deferred download failed for %s (Request ID %s): %s | Screenshot: %s",
+						getWorkflowTag(), scenario.getName(), requestId, e.getMessage(), screenshot));
+				softAssert.fail(scenario.getName() + " (" + scenario.getFormat() + ") download failed for Request ID "
+						+ requestId + ": " + e.getMessage());
+			}
+		}
+		pendingDownloads.clear();
+	}
+
+	private void downloadViaTrackTask(USTMImageDownloadPage page, OutputFileWorkflowManager workflowManager,
+			ScenarioConfig scenario, String requestId, int maxWaitSeconds, int refreshIntervalSeconds) {
+		if (!page.isTrackTaskPageOpen()) {
+			page.openTrackTask("Track Task");
+		}
 		page.searchTrackTaskByRequestId(requestId);
 		OutputFileWorkflowManager.DownloadSnapshot snap = null;
 		try {
@@ -244,7 +325,7 @@ public class USTMImageDownloadTest extends AbstractWorkflowTest {
 		} catch (java.io.IOException e) {
 			Log.error("[USTMImageDownload] Failed to snapshot downloads: " + e.getMessage());
 		}
-		page.clickDownloadButton("Download");
+		page.clickDownloadButtonWithRefresh(requestId, maxWaitSeconds, refreshIntervalSeconds);
 		try {
 			if (scenario.isCaptureDownload() && workflowManager != null && snap != null) {
 				workflowManager.captureDownloadedFile(scenario.getScenarioKey(), requestId, snap,

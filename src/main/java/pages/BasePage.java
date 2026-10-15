@@ -62,6 +62,12 @@ public abstract class BasePage {
 		element.sendKeys(text);
 	}
 
+	protected void safeType(WebElement element, String text) {
+		scrollIntoView(element);
+		element.clear();
+		element.sendKeys(text);
+	}
+
 	protected void scrollIntoView(WebElement element) {
 		((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", element);
 	}

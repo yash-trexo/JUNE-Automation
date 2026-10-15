@@ -89,6 +89,7 @@ public class Cfr37Test extends AbstractWorkflowTest {
 			page.waitForPrompt("application numbers");
 			runMaxInputValidation(page, softAssert);
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
+					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "37 CFR Document Generation"),
 					"max-limit-validation", "37 CFR: Maximum input limit validation", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
 		} finally {
@@ -116,6 +117,7 @@ public class Cfr37Test extends AbstractWorkflowTest {
 			page.waitForPrompt("application numbers");
 			runLengthValidation(page, softAssert);
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
+					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "37 CFR Document Generation"),
 					"length-validation", "37 CFR: Incorrect application number length validation", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
 		} finally {
@@ -277,6 +279,7 @@ public class Cfr37Test extends AbstractWorkflowTest {
 					}
 				}
 				utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
+						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "37 CFR Document Generation"),
 						scenarioKey, utils.OutputFileWorkflowManager.resolveCfrScenarioTitle(scenarioKey), null, null, null, true, 0, 0, 0, 0, 0,
 						null, "NOT APPLIED (Validation / No output file to compare)", null));
 				// Return early to skip signature and completion verification

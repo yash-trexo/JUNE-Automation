@@ -361,6 +361,8 @@ public abstract class JuneChatPage extends BasePage {
 		throw new IllegalStateException("Request ID not found in message: " + fullMessageText);
 	}
 
+	protected String lastTrackTaskId = null;
+
 	// ──────────────────────────────────────────────────────────
 	//  Track Task & Download
 	// ──────────────────────────────────────────────────────────
@@ -370,6 +372,7 @@ public abstract class JuneChatPage extends BasePage {
 	}
 
 	public void searchTrackTaskByRequestId(String requestId) {
+		this.lastTrackTaskId = requestId;
 		int attempts = 0;
 		while (attempts < 4) {
 			try {
@@ -379,6 +382,7 @@ public abstract class JuneChatPage extends BasePage {
 				searchInput.sendKeys(Keys.BACK_SPACE);
 				searchInput.sendKeys(requestId);
 				searchInput.sendKeys(Keys.ENTER);
+				utils.PlatformRetryUtil.waitForLoaderToDisappear(driver, 10);
 
 				By requestRow = By.xpath("//*[contains(normalize-space(),'" + requestId + "')]");
 				new WebDriverWait(driver, Duration.ofSeconds(10))
@@ -395,18 +399,173 @@ public abstract class JuneChatPage extends BasePage {
 				} catch (InterruptedException ie) {
 					Thread.currentThread().interrupt();
 				}
-				// Re-click Track Task link to reload table
-				try {
-					safeClick(TRACK_TASK_LINK);
-					utils.PlatformRetryUtil.waitForLoaderToDisappear(driver, 15);
-				} catch (Exception ignored) {}
 			}
 		}
 	}
 
 	public void clickDownloadButton(String buttonText) {
-		wait.until(ExpectedConditions.visibilityOfElementLocated(DOWNLOAD_ICON));
-		safeClick(DOWNLOAD_ICON);
+		String targetId = this.lastTrackTaskId;
+		Log.info("[JuneChatPage] Waiting to click download button" + (targetId != null ? " for Request ID: " + targetId : "") + "...");
+
+		Instant deadline = Instant.now().plusSeconds(90);
+
+		while (Instant.now().isBefore(deadline)) {
+			try {
+				// 1 + 2. Failure check, row-specific icon, then filtered global icon
+				if (tryClickDownloadIconOnce(targetId)) {
+					return;
+				}
+
+				// 3. Not visible yet, wait briefly
+				Thread.sleep(5000);
+
+				// Re-apply or refresh search filter without resetting the page
+				if (targetId != null && !targetId.isBlank()) {
+					try {
+						WebElement searchInput = driver.findElement(SEARCH_FIELD);
+						String currentVal = searchInput.getAttribute("value");
+						if (currentVal == null || !currentVal.contains(targetId)) {
+							searchInput.click();
+							searchInput.sendKeys(Keys.chord(Keys.CONTROL, "a"));
+							searchInput.sendKeys(Keys.BACK_SPACE);
+							searchInput.sendKeys(targetId);
+							searchInput.sendKeys(Keys.ENTER);
+						} else {
+							List<WebElement> refreshBtns = driver.findElements(By.xpath("//*[name()='svg' and contains(@data-testid,'Refresh')] | //button[.//svg[contains(@data-testid,'Refresh')]]"));
+							if (!refreshBtns.isEmpty()) {
+								safeClick(refreshBtns.get(0));
+							} else {
+								searchInput.sendKeys(Keys.ENTER);
+							}
+						}
+						utils.PlatformRetryUtil.waitForLoaderToDisappear(driver, 10);
+					} catch (Exception ignored) {}
+				}
+			} catch (IllegalStateException ise) {
+				throw ise;
+			} catch (Exception e) {
+				try { Thread.sleep(5000); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+			}
+		}
+
+		throw new org.openqa.selenium.TimeoutException("[JuneChatPage] Timed out after 90 seconds waiting for download icon" + (targetId != null ? " for Request ID: " + targetId : ""));
+	}
+
+	/**
+	 * Single, non-blocking attempt to click the download icon for the given Request ID.
+	 *
+	 * @return true if a download icon was clicked
+	 * @throws IllegalStateException if Track Task shows the task as FAILED
+	 */
+	private boolean tryClickDownloadIconOnce(String targetId) {
+		// 1. If targetId is known, check for row failure first
+		if (targetId != null && !targetId.isBlank()) {
+			By failedLocator = By.xpath("//*[contains(normalize-space(), '" + targetId + "')]/ancestor::*[contains(., 'Failed') or contains(., 'FAIL')][1]");
+			if (!driver.findElements(failedLocator).isEmpty()) {
+				throw new IllegalStateException("Track Task indicates task FAILED for Request ID: " + targetId);
+			}
+
+			// Try locating download icon within the card/row containing targetId
+			By idDownloadIcon = By.xpath("//*[contains(normalize-space(), '" + targetId + "')]/ancestor::div[contains(@class,'MuiPaper') or contains(@class,'MuiBox') or contains(@class,'MuiCard') or contains(@class,'MuiAccordion') or contains(@class,'MuiTableRow') or contains(@class,'row') or position()=1][1]//*[name()='svg' and contains(@data-testid,'FileDownloadOutlinedIcon')]");
+			List<WebElement> idIcons = driver.findElements(idDownloadIcon);
+			if (!idIcons.isEmpty() && idIcons.get(0).isDisplayed()) {
+				safeClick(idIcons.get(0));
+				Log.info("[JuneChatPage] Clicked download icon specific to Request ID: " + targetId);
+				return true;
+			}
+		}
+
+		// 2. Fall back to global DOWNLOAD_ICON only if search box is confirmed filtered to targetId (or targetId is null)
+		List<WebElement> icons = driver.findElements(DOWNLOAD_ICON);
+		if (!icons.isEmpty() && icons.get(0).isDisplayed()) {
+			boolean filterMatches = true;
+			if (targetId != null && !targetId.isBlank()) {
+				try {
+					WebElement searchInput = driver.findElement(SEARCH_FIELD);
+					String val = searchInput.getAttribute("value");
+					filterMatches = (val != null && val.contains(targetId));
+				} catch (Exception ignored) {
+					filterMatches = false;
+				}
+			}
+			if (filterMatches) {
+				safeClick(icons.get(0));
+				Log.info("[JuneChatPage] Clicked filtered download icon.");
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** @return true if the Track Task screen (search field) is currently displayed. */
+	public boolean isTrackTaskPageOpen() {
+		return !driver.findElements(SEARCH_FIELD).isEmpty();
+	}
+
+	/**
+	 * Waits for a (possibly Pending) Track Task request to complete and clicks its download icon.
+	 * Polls every 5 seconds and performs a full page refresh every {@code refreshIntervalSeconds},
+	 * re-opening Track Task and re-applying the Request ID filter after each refresh.
+	 *
+	 * @param requestId              the Request ID to download
+	 * @param maxWaitSeconds         total time to wait for the task to leave Pending state
+	 * @param refreshIntervalSeconds interval between page refreshes
+	 */
+	public void clickDownloadButtonWithRefresh(String requestId, int maxWaitSeconds, int refreshIntervalSeconds) {
+		this.lastTrackTaskId = requestId;
+		Log.info(String.format("[JuneChatPage] Waiting up to %ds (refresh every %ds) for download of Request ID: %s",
+				maxWaitSeconds, refreshIntervalSeconds, requestId));
+
+		Instant deadline = Instant.now().plusSeconds(maxWaitSeconds);
+		Instant nextRefresh = Instant.now().plusSeconds(refreshIntervalSeconds);
+		int refreshCount = 0;
+
+		while (Instant.now().isBefore(deadline)) {
+			try {
+				if (tryClickDownloadIconOnce(requestId)) {
+					return;
+				}
+			} catch (IllegalStateException ise) {
+				throw ise;
+			} catch (Exception ignored) {
+				// transient DOM issue; retry
+			}
+
+			if (Instant.now().isAfter(nextRefresh)) {
+				refreshCount++;
+				Log.info(String.format("[JuneChatPage] Request ID %s still pending. Refreshing page (refresh #%d)...",
+						requestId, refreshCount));
+				refreshTrackTask(requestId);
+				nextRefresh = Instant.now().plusSeconds(refreshIntervalSeconds);
+			} else {
+				try { Thread.sleep(5000); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); return; }
+			}
+		}
+
+		throw new org.openqa.selenium.TimeoutException(String.format(
+				"[JuneChatPage] Request ID %s still not downloadable after %ds (%d page refreshes).",
+				requestId, maxWaitSeconds, refreshCount));
+	}
+
+	/** Full browser refresh, then navigate back to Track Task and re-filter by Request ID. */
+	private void refreshTrackTask(String requestId) {
+		try {
+			driver.navigate().refresh();
+			try { Thread.sleep(3000); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+			utils.PlatformRetryUtil.waitForLoaderToDisappear(driver, 20);
+
+			if (!isTrackTaskPageOpen()) {
+				if (driver.findElements(TRACK_TASK_LINK).isEmpty() && !driver.findElements(DASHBOARD_TILE).isEmpty()) {
+					clickDashboardTile("JUNE");
+				}
+				if (!driver.findElements(TRACK_TASK_LINK).isEmpty()) {
+					safeClick(TRACK_TASK_LINK);
+				}
+			}
+			searchTrackTaskByRequestId(requestId);
+		} catch (Exception e) {
+			Log.warn("[JuneChatPage] Refresh/re-search of Track Task failed (will keep polling): " + e.getMessage());
+		}
 	}
 
 	public Path waitForDownloadedFile(Path downloadDir, String filenameContains, int timeoutSeconds)
@@ -451,9 +610,16 @@ public abstract class JuneChatPage extends BasePage {
 			try {
 				wait.until(ExpectedConditions.elementToBeClickable(BACK_TO_CHAT));
 				safeClick(BACK_TO_CHAT);
+				utils.PlatformRetryUtil.waitForLoaderToDisappear(driver, 10);
 			} catch (Exception ignored) {
 				// If click fails, continue to yes/fallback handling below.
 			}
+		}
+
+		if (!driver.findElements(BACK_TO_CHAT).isEmpty() && driver.findElements(YES_BUTTON).isEmpty()) {
+			try {
+				safeClick(BACK_TO_CHAT);
+			} catch (Exception ignored) {}
 		}
 
 		try {
@@ -466,16 +632,31 @@ public abstract class JuneChatPage extends BasePage {
 			try {
 				safeClick(YES_BUTTON);
 				clickedYes = true;
+				utils.PlatformRetryUtil.waitForLoaderToDisappear(driver, 10);
 			} catch (Exception ignored) {
 				clickedYes = false;
 			}
 		}
 
-		if (clickedYes) {
-			wait.until(ExpectedConditions.visibilityOfElementLocated(QUERY_INPUT));
-		} else {
-			ensureInputReadyWithFallback();
+		String wfName = getWorkflowName();
+		if (clickedYes && wfName != null && !wfName.isBlank() && !wfName.equalsIgnoreCase("Template")) {
+			try {
+				Log.info("[JuneChatPage] Reset confirmed. Re-selecting workflow: " + wfName);
+				if (!driver.findElements(DASHBOARD_TILE).isEmpty()) {
+					clickDashboardTile("JUNE");
+				}
+				if (wfName.contains("Patent") || wfName.contains("Trademark") || wfName.contains("Image")) {
+					selectDropdownOptionByLabel("Bibliographic Data Extraction", wfName);
+				} else {
+					selectDropdownOptionByLabel("Document Generation", wfName);
+				}
+				utils.PlatformRetryUtil.waitForLoaderToDisappear(driver, 15);
+			} catch (Exception e) {
+				Log.warn("[JuneChatPage] Could not automatically re-select workflow " + wfName + ": " + e.getMessage());
+			}
 		}
+
+		ensureInputReadyWithFallback();
 	}
 
 	/**

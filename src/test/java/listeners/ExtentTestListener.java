@@ -18,28 +18,44 @@ public class ExtentTestListener implements ITestListener {
 
 	@Override
 	public void onTestStart(ITestResult result) {
-		ExtentTest extentTest = extent.createTest(result.getMethod().getMethodName());
+		String testName = result.getMethod().getDescription();
+		if (testName == null || testName.isBlank()) {
+			testName = result.getMethod().getMethodName();
+		}
+		ExtentTest extentTest = extent.createTest(testName);
+		extentTest.assignCategory(result.getTestClass().getRealClass().getSimpleName());
 		test.set(extentTest);
 	}
 
 	@Override
 	public void onTestSuccess(ITestResult result) {
-		test.get().pass("Test Passed");
+		if (test.get() != null) {
+			test.get().pass("Test Passed");
+		}
 	}
 
 	@Override
 	public void onTestFailure(ITestResult result) {
 		Object testClass = result.getInstance();
-		WebDriver driver = ((BaseTest) testClass).getDriver();
-
-		String screenshotPath = ScreenshotUtil.captureScreenshot(driver, result.getMethod().getMethodName());
-		test.get().fail(result.getThrowable());
-		test.get().addScreenCaptureFromPath(screenshotPath);
+		if (testClass instanceof BaseTest) {
+			WebDriver driver = ((BaseTest) testClass).getDriver();
+			if (driver != null) {
+				String screenshotPath = ScreenshotUtil.captureScreenshot(driver, result.getMethod().getMethodName());
+				if (screenshotPath != null && test.get() != null) {
+					test.get().addScreenCaptureFromPath(screenshotPath);
+				}
+			}
+		}
+		if (test.get() != null) {
+			test.get().fail(result.getThrowable());
+		}
 	}
 
 	@Override
 	public void onTestSkipped(ITestResult result) {
-		test.get().skip("Test Skipped");
+		if (test.get() != null) {
+			test.get().skip("Test Skipped");
+		}
 	}
 
 	@Override
@@ -81,8 +97,11 @@ public class ExtentTestListener implements ITestListener {
 		}
 
 		boolean isBuildFailed = context.getFailedTests().size() > 0;
-
-		EmailUtil.sendReportEmail(isBuildFailed, retryZipPath);
+		try {
+			EmailUtil.sendReportEmail(isBuildFailed, retryZipPath);
+		} catch (Exception e) {
+			System.err.println("Failed to send report email: " + e.getMessage());
+		}
 		// Commented out to prevent breaking screenshot references in the Extent Report HTML.
 		// Screenshots are cleaned up at the start of each suite execution in BaseTest.beforeSuite().
 		// ScreenshotUtil.deleteScreenshots(System.getProperty("user.dir") + "/test-output/screenshots");

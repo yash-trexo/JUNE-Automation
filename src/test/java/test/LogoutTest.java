@@ -10,7 +10,7 @@ import pages.LogoutPage;
 import pages.LoginPage;
 import utils.WaitUtils;
 
-@IntentPriority(10)
+@IntentPriority(99)
 public class LogoutTest extends BaseTest {
 
 	@Test(priority = 10)

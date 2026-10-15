@@ -126,7 +126,7 @@ public class ReportGenerator {
 
         // 1. Data (Excel) Comparisons (ignore PDF and Image intents to prevent duplicate validation count)
         for (DataComparisonReportStore.ScenarioComparisonReport r : DataComparisonReportStore.getResults()) {
-            if ("cfrdocgen".equalsIgnoreCase(r.getWorkflowKey()) || "ustmimagedownload".equalsIgnoreCase(r.getWorkflowKey())) {
+            if (isPdfWorkflowKey(r.getWorkflowKey()) || "ustmimagedownload".equalsIgnoreCase(r.getWorkflowKey())) {
                 continue;
             }
             IntentData intent = mappedIntents.computeIfAbsent(r.getWorkflowKey(), k -> createIntentData(r.getWorkflowKey(), r.getIntentName()));
@@ -223,8 +223,14 @@ public class ReportGenerator {
 
         // 3. PDF Comparisons
         for (PdfComparisonReportStore.PdfScenarioResult r : PdfComparisonReportStore.getResults()) {
-            String wfKey = "cfrdocgen";
-            IntentData intent = mappedIntents.computeIfAbsent(wfKey, k -> createIntentData(wfKey, "37 CFR Document Generation"));
+            final String wfKey = r.getWorkflowKey() != null && !r.getWorkflowKey().isBlank()
+                    ? r.getWorkflowKey()
+                    : WorkflowRegistry.mapClassNameToWorkflowKey(r.getScenarioName());
+            final String intentTitle = r.getIntentName() != null && !r.getIntentName().isBlank()
+                    ? r.getIntentName()
+                    : WorkflowRegistry.resolveIntentName(wfKey, "Document Generation");
+
+            IntentData intent = mappedIntents.computeIfAbsent(wfKey, k -> createIntentData(wfKey, intentTitle));
             intent.scenariosRun++;
             if (r.isMatch()) {
                 intent.passedCount++;
@@ -425,7 +431,7 @@ public class ReportGenerator {
             String statusText = intent.status.equalsIgnoreCase("Failed") ? "Failed" : "Passed";
 
             String dataMatchText = dataMatch >= 0 ? String.format("%.1f%%", dataMatch) : "N/A";
-            if (dataMatch >= 0 && intent.failedCount > 0 && !"cfrdocgen".equalsIgnoreCase(intent.workflowKey)) {
+            if (dataMatch >= 0 && intent.failedCount > 0 && !isPdfWorkflowKey(intent.workflowKey)) {
                 // Find mismatches count
                 int mismatches = intent.scenarios.stream().mapToInt(s -> s.mismatchedPlaceholders > 0 ? s.mismatchedPlaceholders : (int) s.pixelDiffPct).sum();
                 if (mismatches == 0) {
@@ -511,7 +517,7 @@ public class ReportGenerator {
 
             // Compute details summary text
             StringBuilder scSummaryText = new StringBuilder();
-            if (intent.workflowKey.equals("cfrdocgen")) {
+            if (isPdfWorkflowKey(intent.workflowKey)) {
                 int totalPlaceholders = intent.scenarios.stream().mapToInt(s -> s.totalPlaceholders).sum();
                 scSummaryText.append("Placeholders Checked: ").append(totalPlaceholders);
             } else if (intent.workflowKey.equals("ustmimagedownload")) {
@@ -623,7 +629,7 @@ public class ReportGenerator {
     private static String renderBusinessView(IntentData intent) {
         StringBuilder sb = new StringBuilder();
 
-        if (intent.workflowKey.equals("cfrdocgen")) {
+        if (isPdfWorkflowKey(intent.workflowKey)) {
             // PDF Document Validation Layout
             sb.append("                  <div class=\"discrepancy-card\" style=\"margin-bottom: 20px; border-color: var(--border-color);\">\n")
                     .append("                    <div class=\"discrepancy-header\" style=\"color: var(--color-primary);\">\n")
@@ -1186,7 +1192,7 @@ public class ReportGenerator {
                     : "<span class=\"grid-badge pass\">Passed</span>";
 
             String dataMatchText = dataMatch >= 0 ? String.format("%.1f%%", dataMatch) : "N/A";
-            if (dataMatch >= 0 && intent.failedCount > 0 && !"cfrdocgen".equalsIgnoreCase(intent.workflowKey)) {
+            if (dataMatch >= 0 && intent.failedCount > 0 && !isPdfWorkflowKey(intent.workflowKey)) {
                 dataMatchText = String.format("<span style=\"color:#ef4444; font-weight:bold;\">%.1f%%</span>", dataMatch);
             }
 
@@ -1328,32 +1334,23 @@ public class ReportGenerator {
         }
     }
 
-    private static String mapWorkflowKeyToJumpName(String key) {
-        switch (key.toLowerCase()) {
-            case "uspatent": return "US Patent";
-            case "ustrademark": return "US Trademark";
-            case "aupatent": return "AU Patent";
-            case "autrademark": return "AU Trademark";
-            case "eppatent": return "EP Patent";
-            case "globalpatent": return "Global Patent";
-            case "cfrdocgen": return "37 CFR";
-            case "ustmimagedownload": return "Image Download";
-            default: return key;
+    private static boolean isPdfWorkflowKey(String key) {
+        if (key == null) return false;
+        WorkflowRegistry.WorkflowInfo info = WorkflowRegistry.get(key);
+        if (info != null && "PDF".equalsIgnoreCase(info.getDefaultReportType())) {
+            return true;
         }
+        String lower = key.toLowerCase();
+        return lower.contains("cfr") || lower.contains("docgen") || lower.contains("attorney")
+                || lower.contains("changeofaddress") || lower.contains("correspondence");
+    }
+
+    private static String mapWorkflowKeyToJumpName(String key) {
+        return WorkflowRegistry.resolveJumpName(key);
     }
 
     private static String mapClassNameToWorkflowKey(String className) {
-        if (className == null) return "unknown";
-        String lower = className.toLowerCase();
-        if (lower.contains("uspatent")) return "uspatent";
-        if (lower.contains("ustrademark")) return "ustrademark";
-        if (lower.contains("aupatent")) return "aupatent";
-        if (lower.contains("autrademark")) return "autrademark";
-        if (lower.contains("eppatent")) return "eppatent";
-        if (lower.contains("globalpatent")) return "globalpatent";
-        if (lower.contains("ustmimagedownload") || lower.contains("image")) return "ustmimagedownload";
-        if (lower.contains("cfr37") || lower.contains("docgen") || lower.contains("cfr")) return "cfrdocgen";
-        return "utility";
+        return WorkflowRegistry.mapClassNameToWorkflowKey(className);
     }
 
     private static String formatDuration(long millis) {
