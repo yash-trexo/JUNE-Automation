@@ -59,7 +59,11 @@ public class ExecutionOrderListener implements IMethodInterceptor {
         if (className.contains("EPPatentAllScenariosTest")) return 7;
         if (className.contains("GlobalPatentAllScenariosTest")) return 8;
         if (className.contains("Cfr37Test")) return 9;
-        if (className.contains("LogoutTest")) return 10;
+        if (className.contains("AttorneyWithdrawalTest")) return 10;
+        if (className.contains("ChangeOfCorrespondenceAddressTest")) return 11;
+        if (className.contains("ChangeOfAddressPatentTest")) return 12;
+        if (className.contains("CorrectOrUpdateApplicantName146Test") || className.contains("UpdateApplicantName146Test")) return 13;
+        if (className.contains("LogoutTest")) return 99;
 
         return 100;
     }

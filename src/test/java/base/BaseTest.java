@@ -130,12 +130,25 @@ public class BaseTest {
 		// NOTE: Implicit wait intentionally removed to prevent wait-stacking with explicit waits.
 		// All waits are now handled through explicit WebDriverWait in BasePage/JuneChatPage.
 
-		// Navigate to base URL from config
+		// Navigate to base URL from config with retry
 		String url = config.getProperty("url");
 		if (url == null || url.isBlank()) {
 			throw new RuntimeException("URL not found in config!");
 		}
-		getDriver().get(url);
+		boolean navigationSuccess = false;
+		for (int attempt = 1; attempt <= 3 && !navigationSuccess; attempt++) {
+			try {
+				getDriver().get(url);
+				navigationSuccess = true;
+			} catch (Exception e) {
+				Log.warn("Navigation attempt " + attempt + " to " + url + " failed: " + e.getMessage());
+				if (attempt < 3) {
+					Thread.sleep(3000);
+				} else {
+					throw e;
+				}
+			}
+		}
 	}
 
 	/**

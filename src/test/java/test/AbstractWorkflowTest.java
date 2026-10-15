@@ -45,16 +45,32 @@ public abstract class AbstractWorkflowTest extends BaseTest {
 	protected void performLogin() {
 		LoginPage login = new LoginPage(getDriver());
 		Log.info(String.format("[%s] Logging in.", getWorkflowTag()));
+		try {
+			new org.openqa.selenium.support.ui.WebDriverWait(getDriver(), java.time.Duration.ofSeconds(15))
+				.until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(org.openqa.selenium.By.xpath("//input[@name='email']")));
+		} catch (Exception ignored) {}
 		login.enterUsername(config.getProperty("username"));
 		login.enterPassword(config.getProperty("password"));
 		login.clickSignin();
+
+		// Fallback: If still on login page after 2.5s, retry click via JS
+		try {
+			Thread.sleep(2500);
+			if (getDriver().getCurrentUrl().contains("/login")) {
+				org.openqa.selenium.WebElement btn = getDriver().findElement(org.openqa.selenium.By.xpath("//button[@type='submit']"));
+				((org.openqa.selenium.JavascriptExecutor) getDriver()).executeScript("arguments[0].click();", btn);
+			}
+		} catch (Exception ignored) {}
+
 		WaitUtils.waitForPageToLoadCompletely(getDriver(), 5);
 		
-		// Explicitly wait for the platform welcome text to be visible to ensure successful landing on the home page
+		// Explicitly wait for the platform welcome text or dashboard tile to be visible to ensure successful landing
 		try {
-			new org.openqa.selenium.support.ui.WebDriverWait(getDriver(), java.time.Duration.ofSeconds(30))
-				.until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(
-					org.openqa.selenium.By.xpath("//*[contains(text(),'Welcome to the TREXO Platform')]")
+			new org.openqa.selenium.support.ui.WebDriverWait(getDriver(), java.time.Duration.ofSeconds(35))
+				.until(org.openqa.selenium.support.ui.ExpectedConditions.or(
+					org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(
+						org.openqa.selenium.By.xpath("//*[contains(text(),'Welcome to the TREXO Platform') or contains(text(),'Welcome') or @alt='JUNE']")),
+					org.openqa.selenium.support.ui.ExpectedConditions.urlContains("/dashboard")
 				));
 		} catch (Exception e) {
 			String path = ScreenshotUtil.captureScreenshot(getDriver(), getWorkflowTag() + "_LoginFailure");
@@ -318,6 +334,8 @@ public abstract class AbstractWorkflowTest extends BaseTest {
 				utils.ImageComparisonReportStore.record(new utils.ImageComparisonReportStore.ImageScenarioResult(
 						"Maximum Input Limit Validation (501 inputs)", null, null, null, 1.0, 0.0, "N/A", "PASS",
 						"NOT APPLIED (Validation / No output file to compare)"));
+			} else if (isPdfWorkflowConfig(getWorkflowConfigPrefix())) {
+				// Handled by test class recording in PdfComparisonReportStore, no duplicate Excel record needed
 			} else {
 				utils.DataComparisonReportStore.record(utils.DataComparisonReportStore.ScenarioComparisonReport.custom(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", getWorkflowTag()),
@@ -356,6 +374,8 @@ public abstract class AbstractWorkflowTest extends BaseTest {
 				utils.ImageComparisonReportStore.record(new utils.ImageComparisonReportStore.ImageScenarioResult(
 						"Application Number Length Validation ('123456789')", null, null, null, 1.0, 0.0, "N/A", "PASS",
 						"NOT APPLIED (Validation / No output file to compare)"));
+			} else if (isPdfWorkflowConfig(getWorkflowConfigPrefix())) {
+				// Handled by test class recording in PdfComparisonReportStore, no duplicate Excel record needed
 			} else {
 				utils.DataComparisonReportStore.record(utils.DataComparisonReportStore.ScenarioComparisonReport.custom(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", getWorkflowTag()),
@@ -363,5 +383,11 @@ public abstract class AbstractWorkflowTest extends BaseTest {
 						java.util.Collections.singletonList("NOT APPLIED (Validation / No output file to compare)"), true, 0, 0, null));
 			}
 		}
+	}
+
+	private boolean isPdfWorkflowConfig(String prefix) {
+		if (prefix == null) return false;
+		String lower = prefix.toLowerCase();
+		return lower.contains("attorney") || lower.contains("cfr") || lower.contains("changeofaddress") || lower.contains("docgen") || lower.contains("applicant") || lower.contains("rce") || lower.contains("poa") || lower.contains("revocation");
 	}
 }

@@ -1,23 +1,63 @@
-<suite name="JUNESuite" parallel="none">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="JUNESuite" parallel="none" verbose="2">
+
+	<!-- Global Listeners for ExtentReports, Dynamic Test Ordering, and Notifications -->
 	<listeners>
 		<listener class-name="listeners.ExtentTestListener" />
 		<listener class-name="listeners.ExecutionOrderListener" />
 	</listeners>
+
+	<!-- Global Execution Parameters -->
 	<parameter name="browser" value="chrome" />
-	<test name="Yash" preserve-order="true">
+
+	<!-- Consolidated Smoke & Workflow Test Execution -->
+	<test name="JUNE-Smoke-Workflows" preserve-order="true">
 		<classes>
-			
-			<class name="test.LoginTest" />
+			<!-- 1. Authentication -->
+<!--			<class name="test.LoginTest" />-->
+
+			<!-- 2. Bibliographic Data Extraction Workflows -->
 			<!-- <class name="test.bibliographic_data_extraction.USPatentAllScenariosTest" />
 			<class name="test.bibliographic_data_extraction.USTrademarkAllScenariosTest" />
 			<class name="test.bibliographic_data_extraction.USTMImageDownloadTest" />
 			<class name="test.bibliographic_data_extraction.AUPatentAllScenariosTest" />
 			<class name="test.bibliographic_data_extraction.AUTrademarkAllScenariosTest" />
 			<class name="test.bibliographic_data_extraction.EPPatentAllScenariosTest" />
-			<class name="test.bibliographic_data_extraction.GlobalPatentAllScenariosTest" />
-			<class name="test.document_generation.Cfr37Test" /> -->
-			<class name="test.LogoutTest" />
-			
+			<class name="test.bibliographic_data_extraction.GlobalPatentAllScenariosTest" /> -->
+
+			<!-- 3. Document Generation Workflows -->
+			<!-- <class name="test.document_generation.Cfr37Test" />
+			<class name="test.document_generation.AttorneyWithdrawalTest" />
+			<class name="test.document_generation.ChangeOfCorrespondenceAddressTest" />
+			<class name="test.document_generation.ChangeOfAddressPatentTest" />
+			<class name="test.document_generation.CorrectOrUpdateApplicantName146Test" /> -->
+<!--			<class name="test.document_generation.RceTransmittalTest" />-->
+<!--			<class name="test.document_generation.PoaGpoaTest" />-->
+<!--			<class name="test.document_generation.PoaRevocationAddressChangeTest" />-->
+
+			<!-- Help Page -->
+<!--			<class name="test.helpPageTest" />-->
+
+ 			<!-- IDS -->
+<!--			<class name="test.ids.Downloader1449And892Test" />-->
+<!--			<class name="test.ids.CorrespondingRefCheckTest" />-->
+<!--			<class name="test.ids.ReferenceDownloaderTest" />-->
+<!--			<class name="test.ids.ReferenceExtractorTest" />-->
+<!--			<class name="test.ids.RemoveEmbeddedFontsTest" />-->
+<!--			<class name="test.ids.Sb08GeneratorTest" />-->
+
+
+<!--			<class name="test.oathdecads.OathDecAdsDownloaderTest" />-->
+<!--			<class name="test.oashelldraft.OAShellDraftTest" />-->
+<!--			<class name="test.claimsformatter.ClaimsFormatterTest" />-->
+
+			<class name="test.patentfilewrapper.PatentFileWrapperDownloaderTest" />
+
+
+			<!-- 4. Session Teardown -->
+<!--			<class name="test.LogoutTest" />-->
 		</classes>
 	</test>
 </suite>
+

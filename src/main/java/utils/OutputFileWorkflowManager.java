@@ -56,8 +56,24 @@ public class OutputFileWorkflowManager {
 		}
 
 		Path sourceRoot = resolveSourceRoot(config);
-		// Check Document Generation / 37 CFR folder for docgen workflows
-		if (workflowKey.contains("docgen") || workflowKey.contains("cfr")) {
+		// Check Document Generation folder for docgen workflows
+		if (workflowKey.contains("docgen") || workflowKey.contains("cfr") || workflowKey.contains("changeofaddress") || workflowKey.contains("correspondence") || workflowKey.contains("attorney") || workflowKey.contains("updateapplicant") || workflowKey.contains("applicant") || workflowKey.contains("rce") || workflowKey.contains("poa") || workflowKey.contains("gpoa")) {
+			Path poaDir = sourceRoot.resolve("Document Generation").resolve("POA");
+			if (Files.isDirectory(poaDir)) {
+				return poaDir;
+			}
+			Path rceDir = sourceRoot.resolve("Document Generation").resolve("RCE Transmittal");
+			if (Files.isDirectory(rceDir)) {
+				return rceDir;
+			}
+			Path applicantDir = sourceRoot.resolve("Document Generation").resolve("Correct or Update Applicant Name(1.46)");
+			if (Files.isDirectory(applicantDir)) {
+				return applicantDir;
+			}
+			Path changeAddrDir = sourceRoot.resolve("Document Generation").resolve("Change of correspondence address");
+			if (Files.isDirectory(changeAddrDir)) {
+				return changeAddrDir;
+			}
 			Path cfrDir = sourceRoot.resolve("Document Generation").resolve("37 CFR");
 			if (Files.isDirectory(cfrDir)) {
 				return cfrDir;
@@ -156,8 +172,12 @@ public class OutputFileWorkflowManager {
 		// New file download completed log
 		Log.info("[OutputWorkflow] New file download completed. File found: " + downloadedFile.getFileName());
 
-		// Fresh File Validation: Verify request ID if present
-		if (requestId != null && !requestId.isBlank()) {
+		// Fresh File Validation: Verify request ID if present (for workflows where filename embeds requestId)
+		if (requestId != null && !requestId.isBlank() 
+				&& !workflowKey.contains("attorneywithdrawal") 
+				&& !workflowKey.contains("cfr") 
+				&& !workflowKey.contains("docgen")
+				&& !"37_CFR".equalsIgnoreCase(intentName)) {
 			String filename = downloadedFile.getFileName().toString();
 			if (!filename.contains(requestId)) {
 				String errMsg = "Fresh file validation failed! The downloaded file '" + filename
@@ -626,7 +646,7 @@ public class OutputFileWorkflowManager {
 	}
 
 	public PdfComparisonReportStore.PdfScenarioResult verifyPdfScenario(String scenarioKey, Path actualZip) throws IOException {
-		String scenarioName = resolveCfrScenarioTitle(scenarioKey);
+		String scenarioName = resolveScenarioTitle(workflowKey, scenarioKey);
 		ScenarioVerification sc = scenarios.get(sanitizePathSegment(scenarioKey));
 		String requestId = sc != null ? sc.getRequestId() : null;
 
@@ -635,67 +655,136 @@ public class OutputFileWorkflowManager {
 				: Paths.get("output", "comparison").toAbsolutePath().normalize();
 		Files.createDirectories(comparisonOutputDir);
 
-		Path expectedZip = findExpectedCfrZip(scenarioKey);
+		Path expectedZip = findExpectedDocGenZip(scenarioKey);
 		if (expectedZip == null || !Files.exists(expectedZip)) {
-			throw new IOException("Expected baseline reference ZIP not found for 37 CFR scenario: " + scenarioKey);
+			throw new IOException("Expected baseline reference ZIP not found for scenario: " + scenarioKey);
 		}
 
 		PdfComparisonReportStore.PdfScenarioResult result = PdfComparisonEngine.compareScenario(
 				scenarioKey, scenarioName, requestId, expectedZip, actualZip, comparisonOutputDir);
 
 		if (!result.isMatch()) {
-			throw new AssertionError("37 CFR PDF comparison failed for " + scenarioName + ": " + result.getFailureReason());
+			throw new AssertionError("PDF comparison failed for " + scenarioName + ": " + result.getFailureReason());
 		}
 		return result;
+	}
+
+	public Path findExpectedDocGenZip(String scenarioKey) {
+		return findExpectedCfrZip(scenarioKey);
 	}
 
 	private Path findExpectedCfrZip(String scenarioKey) {
 		String normKey = sanitizePathSegment(scenarioKey);
 		String targetFileName = null;
 
-		switch (normKey) {
-		case "valid-with-sig":
-			targetFileName = "37 CFR Valid inputs with signature.zip";
-			break;
-		case "valid-no-sig":
-			targetFileName = "37 CFR Valid inputs without signature.zip";
-			break;
-		case "mixed-with-sig":
-			targetFileName = "37 CFR Mixed inputs with signature.zip";
-			break;
-		case "mixed-no-sig":
-			targetFileName = "37 CFR Mixed inputs without signature.zip";
-			break;
-		case "poa-with-gpoa-146-no-with-sig":
-			targetFileName = "37 CFR POA With GPOA Attachment (1.46 = No, With Signature).zip";
-			break;
-		case "poa-with-gpoa-146-no-no-sig":
-			targetFileName = "37 CFR POA With GPOA Attachment (1.46 = No, Without Signature).zip";
-			break;
-		case "poa-with-gpoa-146-yes-with-sig":
-			targetFileName = "37 CFR POA With GPOA Attachment (1.46 = Yes, With Signature).zip";
-			break;
-		case "poa-with-gpoa-146-yes-no-sig":
-			targetFileName = "37 CFR POA With GPOA Attachment (1.46 = Yes, Without Signature).zip";
-			break;
-		case "poa-without-gpoa-146-no-with-sig":
-			targetFileName = "37 CFR POA Generate Without GPOA (1.46 = No, With Signature).zip";
-			break;
-		case "poa-without-gpoa-146-no-no-sig":
-			targetFileName = "37 CFR POA Generate Without GPOA (1.46 = No, Without Signature).zip";
-			break;
-		case "poa-without-gpoa-146-yes-with-sig":
-			targetFileName = "37 CFR POA Generate Without GPOA (1.46 = Yes, With Signature).zip";
-			break;
-		case "poa-without-gpoa-146-yes-no-sig":
-			targetFileName = "37 CFR POA Generate Without GPOA (1.46 = Yes, Without Signature).zip";
-			break;
-		default:
-			break;
+		if ("rcetransmittal".equalsIgnoreCase(workflowKey) || "rce".equalsIgnoreCase(workflowKey) || normKey.contains("rce")) {
+			switch (normKey) {
+			case "valid-with-sig":
+				targetFileName = "RCE Transmittal Valid inputs with signature.zip";
+				break;
+			case "valid-no-sig":
+				targetFileName = "RCE Transmittal Valid inputs without signature.zip";
+				break;
+			case "mixed-with-sig":
+				targetFileName = "RCE Transmittal Mixed inputs with signature.zip";
+				break;
+			case "mixed-no-sig":
+				targetFileName = "RCE Transmittal Mixed inputs without signature.zip";
+				break;
+			default:
+				break;
+			}
+		} else if ("updateapplicantname146".equalsIgnoreCase(workflowKey) || "updateapplicantname".equalsIgnoreCase(workflowKey) || normKey.contains("applicant")) {
+			switch (normKey) {
+			case "valid-with-sig":
+				targetFileName = "Correct or Update Applicant Name Valid inputs with signature.zip";
+				break;
+			case "valid-no-sig":
+				targetFileName = "Correct or Update Applicant Name Valid inputs without signature.zip";
+				break;
+			case "mixed-with-sig":
+				targetFileName = "Correct or Update Applicant Name Mixed inputs with signature.zip";
+				break;
+			case "mixed-no-sig":
+				targetFileName = "Correct or Update Applicant Name Mixed inputs without signature.zip";
+				break;
+			default:
+				break;
+			}
+		} else if ("changeofaddress".equalsIgnoreCase(workflowKey) || "changeofaddresspatent".equalsIgnoreCase(workflowKey) || normKey.startsWith("change-") || normKey.contains("correspondence")) {
+			switch (normKey) {
+			case "valid-with-sig":
+				targetFileName = "Change of Correspondence Address Valid inputs with signature.zip";
+				break;
+			case "valid-no-sig":
+				targetFileName = "Change of Correspondence Address Valid inputs without signature.zip";
+				break;
+			case "mixed-with-sig":
+				targetFileName = "Change of Correspondence Address Mixed inputs with signature.zip";
+				break;
+			case "mixed-no-sig":
+				targetFileName = "Change of Correspondence Address Mixed inputs without signature.zip";
+				break;
+			default:
+				break;
+			}
+		} else {
+			switch (normKey) {
+			case "valid-default-sig":
+			case "valid-with-sig":
+			case "sig-37-yes":
+				targetFileName = "37 CFR Valid inputs with signature.zip";
+				break;
+			case "valid-no-sig":
+			case "sig-none-no-sig":
+				targetFileName = "37 CFR Valid inputs without signature.zip";
+				break;
+			case "mixed-default-sig":
+			case "mixed-with-sig":
+				targetFileName = "37 CFR Mixed inputs with signature.zip";
+				break;
+			case "mixed-no-sig":
+				targetFileName = "37 CFR Mixed inputs without signature.zip";
+				break;
+			case "sig-file-with-gpoa":
+			case "poa-with-gpoa-146-no-with-sig":
+				targetFileName = "37 CFR POA With GPOA Attachment (1.46 = No, With Signature).zip";
+				break;
+			case "poa-with-gpoa-146-no-no-sig":
+				targetFileName = "37 CFR POA With GPOA Attachment (1.46 = No, Without Signature).zip";
+				break;
+			case "sig-file-146-with-gpoa":
+			case "poa-with-gpoa-146-yes-with-sig":
+				targetFileName = "37 CFR POA With GPOA Attachment (1.46 = Yes, With Signature).zip";
+				break;
+			case "poa-with-gpoa-146-yes-no-sig":
+				targetFileName = "37 CFR POA With GPOA Attachment (1.46 = Yes, Without Signature).zip";
+				break;
+			case "sig-file-without-gpoa":
+			case "poa-without-gpoa-146-no-with-sig":
+				targetFileName = "37 CFR POA Generate Without GPOA (1.46 = No, With Signature).zip";
+				break;
+			case "poa-without-gpoa-146-no-no-sig":
+				targetFileName = "37 CFR POA Generate Without GPOA (1.46 = No, Without Signature).zip";
+				break;
+			case "sig-file-146-without-gpoa":
+			case "poa-without-gpoa-146-yes-with-sig":
+				targetFileName = "37 CFR POA Generate Without GPOA (1.46 = Yes, With Signature).zip";
+				break;
+			case "poa-without-gpoa-146-yes-no-sig":
+				targetFileName = "37 CFR POA Generate Without GPOA (1.46 = Yes, Without Signature).zip";
+				break;
+			default:
+				break;
+			}
 		}
 
 		List<Path> candidateDirs = new ArrayList<>();
 		if (workflowSourceDir != null && Files.isDirectory(workflowSourceDir)) candidateDirs.add(workflowSourceDir);
+		Path rceDir = resolveSourceRoot(config).resolve("Document Generation").resolve("RCE Transmittal");
+		if (Files.isDirectory(rceDir) && !candidateDirs.contains(rceDir)) candidateDirs.add(rceDir);
+		Path changeAddrDir = resolveSourceRoot(config).resolve("Document Generation").resolve("Change of correspondence address");
+		if (Files.isDirectory(changeAddrDir) && !candidateDirs.contains(changeAddrDir)) candidateDirs.add(changeAddrDir);
 		Path cfrDir = resolveSourceRoot(config).resolve("Document Generation").resolve("37 CFR");
 		if (Files.isDirectory(cfrDir) && !candidateDirs.contains(cfrDir)) candidateDirs.add(cfrDir);
 		Path docGenDir = resolveSourceRoot(config).resolve("Document Generation");
@@ -723,6 +812,100 @@ public class OutputFileWorkflowManager {
 		}
 
 		return null;
+	}
+
+	public static String resolveScenarioTitle(String workflowKey, String scenarioKey) {
+		if ("poagpoa".equalsIgnoreCase(workflowKey) || "poa".equalsIgnoreCase(workflowKey) || workflowKey.contains("poa") || workflowKey.contains("gpoa")) {
+			return resolvePoaGpoaScenarioTitle(scenarioKey);
+		}
+		if ("rcetransmittal".equalsIgnoreCase(workflowKey) || "rce".equalsIgnoreCase(workflowKey) || workflowKey.contains("rce")) {
+			return resolveRceTransmittalScenarioTitle(scenarioKey);
+		}
+		if ("updateapplicantname146".equalsIgnoreCase(workflowKey) || "updateapplicantname".equalsIgnoreCase(workflowKey) || workflowKey.contains("applicant")) {
+			return resolveUpdateApplicantName146ScenarioTitle(scenarioKey);
+		}
+		if ("changeofaddresspatent".equalsIgnoreCase(workflowKey)) {
+			return resolveChangeOfAddressPatentScenarioTitle(scenarioKey);
+		}
+		if ("changeofaddress".equalsIgnoreCase(workflowKey)) {
+			return resolveChangeOfAddressScenarioTitle(scenarioKey);
+		}
+		return resolveCfrScenarioTitle(scenarioKey);
+	}
+
+	public static String resolvePoaGpoaScenarioTitle(String scenarioKey) {
+		String normKey = sanitizePathSegment(scenarioKey);
+		switch (normKey) {
+		case "max-limit-validation": return "POA / GPOA: Maximum input limit validation (501 inputs)";
+		case "length-validation": return "POA / GPOA: Incorrect application number length validation";
+		case "valid-default-sig": return "POA / GPOA: Valid App# with Default UI + Signature checked";
+		case "invalid-inputs": return "POA / GPOA: Invalid application number validation";
+		case "mixed-default-sig": return "POA / GPOA: Valid & Invalid App# with Default UI + Signature checked";
+		case "request-cancelled": return "POA / GPOA: Request cancelled via modal close (X icon)";
+		case "sig-37-yes": return "POA / GPOA: 37 CFR = Yes, POA = No, 1.46 = No (With Signature)";
+		case "sig-none-no-sig": return "POA / GPOA: 37 CFR = No, POA = No, 1.46 = No (Without Signature)";
+		case "sig-file-without-gpoa": return "POA / GPOA: Signature + File: 37 CFR = Yes, POA = Yes + Without GPOA, 1.46 = No";
+		case "sig-file-with-gpoa": return "POA / GPOA: Signature + File: 37 CFR = Yes, POA = Yes + With GPOA Attachment, 1.46 = No";
+		case "sig-file-146-without-gpoa": return "POA / GPOA: Signature + File + 1.46: 37 CFR = Yes, POA = Yes + Without GPOA, 1.46 = Yes";
+		case "sig-file-146-with-gpoa": return "POA / GPOA: Signature + File + 1.46: 37 CFR = Yes, POA = Yes + With GPOA Attachment, 1.46 = Yes";
+		default: return "POA / GPOA Scenario " + scenarioKey;
+		}
+	}
+
+	public static String resolveRceTransmittalScenarioTitle(String scenarioKey) {
+		String normKey = sanitizePathSegment(scenarioKey);
+		switch (normKey) {
+		case "max-limit-validation": return "RCE Transmittal: Maximum input limit validation (501 inputs)";
+		case "length-validation": return "RCE Transmittal: Incorrect application number length validation";
+		case "valid-with-sig": return "RCE Transmittal: Valid inputs with signature";
+		case "invalid-inputs": return "RCE Transmittal: Invalid application number validation";
+		case "mixed-with-sig": return "RCE Transmittal: Mixed inputs with signature";
+		case "valid-no-sig": return "RCE Transmittal: Valid inputs without signature";
+		case "mixed-no-sig": return "RCE Transmittal: Mixed inputs without signature";
+		default: return "RCE Transmittal Scenario " + scenarioKey;
+		}
+	}
+
+	public static String resolveUpdateApplicantName146ScenarioTitle(String scenarioKey) {
+		String normKey = sanitizePathSegment(scenarioKey);
+		switch (normKey) {
+		case "max-limit-validation": return "Correct or Update Applicant Name (1.46): Maximum input limit validation (501 inputs)";
+		case "length-validation": return "Correct or Update Applicant Name (1.46): Incorrect application number length validation";
+		case "valid-with-sig": return "Correct or Update Applicant Name (1.46): Valid inputs with signature";
+		case "invalid-inputs": return "Correct or Update Applicant Name (1.46): Invalid application number validation";
+		case "mixed-with-sig": return "Correct or Update Applicant Name (1.46): Mixed inputs with signature";
+		case "valid-no-sig": return "Correct or Update Applicant Name (1.46): Valid inputs without signature";
+		case "mixed-no-sig": return "Correct or Update Applicant Name (1.46): Mixed inputs without signature";
+		default: return "Correct or Update Applicant Name (1.46) Scenario " + scenarioKey;
+		}
+	}
+
+	public static String resolveChangeOfAddressPatentScenarioTitle(String scenarioKey) {
+		String normKey = sanitizePathSegment(scenarioKey);
+		switch (normKey) {
+		case "max-limit-validation": return "Change of Correspondence Address (Patent): Maximum input limit validation (501 inputs)";
+		case "length-validation": return "Change of Correspondence Address (Patent): Incorrect patent/application number length validation";
+		case "valid-with-sig": return "Change of Correspondence Address (Patent): Valid inputs with signature";
+		case "invalid-inputs": return "Change of Correspondence Address (Patent): Invalid patent/application number validation";
+		case "mixed-with-sig": return "Change of Correspondence Address (Patent): Mixed inputs with signature";
+		case "valid-no-sig": return "Change of Correspondence Address (Patent): Valid inputs without signature";
+		case "mixed-no-sig": return "Change of Correspondence Address (Patent): Mixed inputs without signature";
+		default: return "Change of Correspondence Address (Patent) Scenario " + scenarioKey;
+		}
+	}
+
+	public static String resolveChangeOfAddressScenarioTitle(String scenarioKey) {
+		String normKey = sanitizePathSegment(scenarioKey);
+		switch (normKey) {
+		case "max-limit-validation": return "Change of Correspondence Address (Application): Maximum input limit validation (501 inputs)";
+		case "length-validation": return "Change of Correspondence Address (Application): Incorrect application number length validation";
+		case "valid-with-sig": return "Change of Correspondence Address (Application): Valid inputs with signature";
+		case "invalid-inputs": return "Change of Correspondence Address (Application): Invalid application number validation";
+		case "mixed-with-sig": return "Change of Correspondence Address (Application): Mixed inputs with signature";
+		case "valid-no-sig": return "Change of Correspondence Address (Application): Valid inputs without signature";
+		case "mixed-no-sig": return "Change of Correspondence Address (Application): Mixed inputs without signature";
+		default: return "Change of Correspondence Address (Application) Scenario " + scenarioKey;
+		}
 	}
 
 	public static String resolveCfrScenarioTitle(String scenarioKey) {
@@ -881,10 +1064,32 @@ public class OutputFileWorkflowManager {
 		}
 
 		switch (workflowKey) {
+		case "poarevocationaddresschange":
+		case "poarevocation":
+		case "revocationofpoa":
+			return "PoA_Revocation_Of_PoA_Correspondence_Add_Change";
+		case "poagpoa":
+		case "poa_gpoa":
+		case "poa":
+		case "gpoa":
+			return "POA_GPOA";
+		case "correctorupdateapplicantname146":
+		case "correctorupdateapplicantname":
+		case "updateapplicantname146":
+		case "updateapplicantname":
+		case "applicantname146":
+			return "Correct_Or_Update_Applicant_Name_1_46";
 		case "cfrdocgen":
 		case "cfr37":
 		case "37cfr":
 			return "37_CFR";
+		case "attorneywithdrawal":
+			return "Attorney_Withdrawal_And_Address_Change_Request";
+		case "changeofaddresspatent":
+			return "Change_Of_Correspondence_Address_Patent";
+		case "changeofaddress":
+		case "correspondenceaddress":
+			return "Change_Of_Correspondence_Address_Application";
 		case "uspatent":
 			return "US_Patent";
 		case "ustrademark":
