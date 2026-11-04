@@ -3,7 +3,7 @@ package test.ids;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
-import pages.IDSPage.idsPage;
+import pages.IDSPage.IdsPage;
 import test.AbstractWorkflowTest;
 
 import java.nio.file.Path;
@@ -29,7 +29,7 @@ public class Downloader1449And892Test extends AbstractWorkflowTest {
     private static final List<String> APP_MIXED_INVALID = List.of("22222111", "99999999");
     private static final String APP_MIXED_BATCH = APP_MIXED_VALID + "," + String.join(",", APP_MIXED_INVALID);
 
-    private idsPage idsDownloaderPage;
+    private IdsPage idsDownloaderPage;
 
     @Override
     protected String getWorkflowTag() {
@@ -44,7 +44,7 @@ public class Downloader1449And892Test extends AbstractWorkflowTest {
     @BeforeClass(alwaysRun = true)
     public void setUpIdsDownloaderPage() {
         performLogin();
-        idsDownloaderPage = new idsPage(getDriver());
+        idsDownloaderPage = new IdsPage(getDriver());
     }
 
     @Test(description = "Open June chat, open the IDS dropdown, select '1449 and 892 Downloader', and verify it's selected", groups = "documentDownloader")

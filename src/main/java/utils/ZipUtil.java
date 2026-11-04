@@ -25,13 +25,7 @@ public class ZipUtil {
 					try (FileInputStream fis = new FileInputStream(file)) {
 						ZipEntry zipEntry = new ZipEntry(file.getName());
 						zos.putNextEntry(zipEntry);
-
-						byte[] buffer = new byte[1024];
-						int length;
-						while ((length = fis.read(buffer)) > 0) {
-							zos.write(buffer, 0, length);
-						}
-
+						fis.transferTo(zos);
 						zos.closeEntry();
 					}
 				}
@@ -74,14 +68,10 @@ public class ZipUtil {
 				}
 			}
 		} else {
-			byte[] buffer = new byte[1024];
 			String relativePath = rootDir.toURI().relativize(file.toURI()).getPath();
 			try (FileInputStream fis = new FileInputStream(file)) {
 				zos.putNextEntry(new ZipEntry(relativePath));
-				int length;
-				while ((length = fis.read(buffer)) > 0) {
-					zos.write(buffer, 0, length);
-				}
+				fis.transferTo(zos);
 				zos.closeEntry();
 			}
 		}

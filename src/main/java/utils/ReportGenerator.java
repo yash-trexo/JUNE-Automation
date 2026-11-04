@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -90,19 +91,19 @@ public class ReportGenerator {
                 totalScenarios += structuralFailures;
             }
 
-            // Render Extent Report HTML
+            // Render Primary Extent Report HTML (Maintaining the exact Primary Extent Report UI)
             String extentTemplate = readResourceFile("templates/extent_report_template.html");
             String extentReportHtml = renderExtentReport(extentTemplate, intents, totalScenarios, passedScenarios, failedScenarios, skippedScenarios, durationStr, execDateStr, execTimeRange, osName, browserName, qaEnv);
             
             Path reportPath = Paths.get("test-output", "ExtentReport.html");
             Files.writeString(reportPath, extentReportHtml, StandardCharsets.UTF_8);
-            Log.info("[ReportGenerator] Successfully generated Extent Report at: " + reportPath.toAbsolutePath());
+            Log.info("[ReportGenerator] Successfully generated Primary Extent Report at: " + reportPath.toAbsolutePath());
 
             // Save run-specific report copy if enabled
             if (ExecutionRunManager.isRunSpecificEnabled()) {
                 Path runSpecificReportPath = ExecutionRunManager.getRunRoot().resolve("ExtentReport.html");
                 Files.writeString(runSpecificReportPath, extentReportHtml, StandardCharsets.UTF_8);
-                Log.info("[ReportGenerator] Copied Extent Report to run-specific directory: " + runSpecificReportPath);
+                Log.info("[ReportGenerator] Copied Primary Extent Report to run-specific directory: " + runSpecificReportPath);
             }
 
             // Render Email Report HTML
@@ -127,7 +128,8 @@ public class ReportGenerator {
 
         // 1. Data (Excel) Comparisons (ignore PDF and Image intents to prevent duplicate validation count)
         for (DataComparisonReportStore.ScenarioComparisonReport r : DataComparisonReportStore.getResults()) {
-            if (isPdfWorkflowKey(r.getWorkflowKey()) || "ustmimagedownload".equalsIgnoreCase(r.getWorkflowKey())) {
+            if (isPdfWorkflowKey(r.getWorkflowKey()) || "ustmimagedownload".equalsIgnoreCase(r.getWorkflowKey())
+                    || (r.getWorkflowKey() != null && r.getWorkflowKey().toLowerCase().contains("api"))) {
                 continue;
             }
             IntentData intent = mappedIntents.computeIfAbsent(r.getWorkflowKey(), k -> createIntentData(r.getWorkflowKey(), r.getIntentName()));
@@ -231,6 +233,30 @@ public class ReportGenerator {
                     ? r.getIntentName()
                     : WorkflowRegistry.resolveIntentName(wfKey, "Document Generation");
 
+            // Exclude non-API PDF comparisons where live API comparison is in use
+            String lowerWf = wfKey != null ? wfKey.toLowerCase() : "";
+            String lowerIntent = r.getIntentName() != null ? r.getIntentName().toLowerCase() : "";
+            if (lowerWf.contains("attorneywithdrawal")
+                    || lowerIntent.contains("attorney_withdrawal") || lowerIntent.contains("attorney withdrawal")
+                    || lowerWf.contains("changeofaddresspatent")
+                    || lowerIntent.contains("change of correspondence address (patent)")
+                    || lowerIntent.contains("change_of_correspondence_address_patent")
+                    || lowerIntent.contains("change of address (patent)")
+                    || lowerWf.contains("changeofaddress")
+                    || lowerIntent.contains("change of correspondence address")
+                    || lowerIntent.contains("change_of_correspondence_address")
+                    || lowerIntent.contains("change of address (application)")
+                    || lowerWf.contains("applicantname") || lowerWf.contains("correctorupdateapplicantname146")
+                    || lowerIntent.contains("applicant name") || lowerIntent.contains("correct_or_update_applicant_name")
+                    || lowerWf.contains("poagpoa")
+                    || lowerIntent.contains("poa / gpoa") || lowerIntent.contains("poa_gpoa")
+                    || lowerWf.contains("poarevocation")
+                    || lowerIntent.contains("revocation") || lowerIntent.contains("poa_revocation")
+                    || lowerWf.contains("rcetransmittal")
+                    || lowerIntent.contains("rce transmittal") || lowerIntent.contains("rce_transmittal")) {
+                continue;
+            }
+
             IntentData intent = mappedIntents.computeIfAbsent(wfKey, k -> createIntentData(wfKey, intentTitle));
             intent.scenariosRun++;
             if (r.isMatch()) {
@@ -281,6 +307,35 @@ public class ReportGenerator {
                 }
                 sd.pdfFiles.add(fd);
             }
+            intent.scenarios.add(sd);
+        }
+
+        // 4. Live API Authority Comparisons
+        for (ApiComparisonReportStore.ApiScenarioReport r : ApiComparisonReportStore.getResults()) {
+            IntentData intent = mappedIntents.computeIfAbsent(r.getWorkflowKey() + "_api", k -> createIntentData(r.getWorkflowKey() + "_api", r.getIntentName() + " (Live API)"));
+            intent.scenariosRun++;
+            if (r.isMatch()) {
+                intent.passedCount++;
+            } else {
+                intent.failedCount++;
+                intent.status = "Failed";
+            }
+            double pct = r.getMatchPercentage();
+            intent.dataMatchSum += pct;
+            intent.dataScenariosCount++;
+
+            ScenarioData sd = new ScenarioData();
+            sd.scenarioName = r.getScenarioName();
+            sd.requestId = "Live Authority API";
+            sd.status = r.isMatch() ? "Passed" : "Failed";
+            sd.matchPct = pct;
+            sd.type = "Live API";
+            sd.actualFile = r.getTargetFile();
+            sd.reportFile = r.getReportPath();
+            sd.totalPlaceholders = r.getTotalEvaluated();
+            sd.matchedPlaceholders = r.getTotalMatched();
+            sd.mismatchedPlaceholders = r.getTotalMismatches();
+            sd.discrepancies.addAll(r.getDiscrepancies());
             intent.scenarios.add(sd);
         }
 
@@ -1437,20 +1492,89 @@ public class ReportGenerator {
         }
         html = html.replace("{{FAILED_SCENARIOS_DEEP_DIVES_SECTION}}", deepDive.toString());
 
-        // Attachment items
-        StringBuilder attachments = new StringBuilder();
-        attachments.append("          <li><strong>ExtentReport.html</strong> (Full interactive test report)</li>\n");
-        for (IntentData intent : intents) {
-            ScenarioData.AttachmentInfo info = getAttachmentExcelFile(intent);
-            if (info != null) {
-                attachments.append("          <li><strong>").append(info.fileName).append("</strong> (Data discrepancies sheet)</li>\n");
+        // Build Centralized Comparison Reports & Live API Validation Summaries Section for Email
+        StringBuilder compSection = new StringBuilder();
+        List<DataComparisonReportStore.ScenarioComparisonReport> docReports = DataComparisonReportStore.getResults();
+        List<PdfComparisonReportStore.PdfScenarioResult> pdfReports = PdfComparisonReportStore.getResults();
+        List<ApiComparisonReportStore.ApiScenarioReport> apiReports = ApiComparisonReportStore.getResults();
+
+        if (!docReports.isEmpty() || !pdfReports.isEmpty() || !apiReports.isEmpty()) {
+            compSection.append("      <div class=\"section-title\">Centralized Validation &amp; Comparison Summaries</div>\n");
+
+            // 1. Live API Data Validation Summary Table
+            if (!apiReports.isEmpty()) {
+                compSection.append("      <div style=\"margin-bottom: 16px;\">\n")
+                        .append("        <strong style=\"font-size: 13px; color: #0f172a;\">🔍 Live API Authority Data Validations (api.uspto.gov)</strong>\n")
+                        .append("        <table class=\"grid-table\" style=\"margin-top: 8px;\">\n")
+                        .append("          <thead><tr><th>Intent / Scenario</th><th>Authority Source</th><th>Matched Fields</th><th>Match %</th><th>Status</th><th>Report File</th></tr></thead>\n")
+                        .append("          <tbody>\n");
+                for (ApiComparisonReportStore.ApiScenarioReport r : apiReports) {
+                    String badge = r.isMatch() ? "<span class=\"grid-badge pass\">Passed</span>" : "<span class=\"grid-badge fail\">Failed</span>";
+                    String repName = r.getReportPath() != null ? r.getReportPath().getFileName().toString() : "-";
+                    compSection.append("            <tr>\n")
+                            .append("              <td><strong>").append(r.getIntentName()).append("</strong><br><small style=\"color:#64748b;\">").append(r.getScenarioName()).append("</small></td>\n")
+                            .append("              <td>USPTO REST API</td>\n")
+                            .append("              <td>").append(r.getTotalMatched()).append(" / ").append(r.getTotalEvaluated()).append("</td>\n")
+                            .append("              <td><strong>").append(String.format("%.1f%%", r.getMatchPercentage())).append("</strong></td>\n")
+                            .append("              <td>").append(badge).append("</td>\n")
+                            .append("              <td><code>").append(repName).append("</code></td>\n")
+                            .append("            </tr>\n");
+                }
+                compSection.append("          </tbody></table>\n      </div>\n");
+            }
+
+            // 2. Document / Baseline Comparison Summary Table
+            if (!docReports.isEmpty() || !pdfReports.isEmpty()) {
+                compSection.append("      <div style=\"margin-bottom: 16px;\">\n")
+                        .append("        <strong style=\"font-size: 13px; color: #0f172a;\">📄 Document / Baseline Data Comparisons</strong>\n")
+                        .append("        <table class=\"grid-table\" style=\"margin-top: 8px;\">\n")
+                        .append("          <thead><tr><th>Intent / Scenario</th><th>Type</th><th>Matched</th><th>Mismatches</th><th>Match %</th><th>Status</th><th>Report File</th></tr></thead>\n")
+                        .append("          <tbody>\n");
+                for (DataComparisonReportStore.ScenarioComparisonReport r : docReports) {
+                    if (r.getWorkflowKey() != null && r.getWorkflowKey().toLowerCase().contains("api")) continue;
+                    String badge = r.isMatch() ? "<span class=\"grid-badge pass\">Passed</span>" : "<span class=\"grid-badge fail\">Failed</span>";
+                    String repName = r.getReportPath() != null ? r.getReportPath().getFileName().toString() : "-";
+                    compSection.append("            <tr>\n")
+                            .append("              <td><strong>").append(r.getIntentName()).append("</strong><br><small style=\"color:#64748b;\">").append(r.getScenarioKey()).append("</small></td>\n")
+                            .append("              <td>Excel</td>\n")
+                            .append("              <td>").append(r.getTotalMatched()).append("</td>\n")
+                            .append("              <td>").append(r.getTotalMismatches()).append("</td>\n")
+                            .append("              <td><strong>").append(String.format("%.1f%%", r.getMatchPercentage())).append("</strong></td>\n")
+                            .append("              <td>").append(badge).append("</td>\n")
+                            .append("              <td><code>").append(repName).append("</code></td>\n")
+                            .append("            </tr>\n");
+                }
+                for (PdfComparisonReportStore.PdfScenarioResult r : pdfReports) {
+                    String badge = r.isMatch() ? "<span class=\"grid-badge pass\">Passed</span>" : "<span class=\"grid-badge fail\">Failed</span>";
+                    String repName = r.getReportPath() != null ? r.getReportPath().getFileName().toString() : "-";
+                    double pct = r.getTotalPlaceholders() > 0 ? (r.getMatchedPlaceholders() * 100.0) / r.getTotalPlaceholders() : (r.isMatch() ? 100.0 : 0.0);
+                    compSection.append("            <tr>\n")
+                            .append("              <td><strong>").append(r.getIntentName()).append("</strong><br><small style=\"color:#64748b;\">").append(r.getScenarioName()).append("</small></td>\n")
+                            .append("              <td>PDF</td>\n")
+                            .append("              <td>").append(r.getMatchedPlaceholders()).append("</td>\n")
+                            .append("              <td>").append(r.getMismatchedPlaceholders()).append("</td>\n")
+                            .append("              <td><strong>").append(String.format("%.1f%%", pct)).append("</strong></td>\n")
+                            .append("              <td>").append(badge).append("</td>\n")
+                            .append("              <td><code>").append(repName).append("</code></td>\n")
+                            .append("            </tr>\n");
+                }
+                compSection.append("          </tbody></table>\n      </div>\n");
             }
         }
-        if (ImageComparisonReportStore.hasFailures()) {
-            for (ScenarioData sc : intents.stream().filter(i -> i.workflowKey.equals("ustmimagedownload")).flatMap(i -> i.scenarios.stream()).collect(java.util.stream.Collectors.toList())) {
-                if (sc.status.equals("Failed") && sc.diffFile != null) {
-                    attachments.append("          <li><strong>").append(sc.diffFile.getFileName().toString()).append("</strong> (Visual diff map)</li>\n");
-                }
+        html = html.replace("{{COMPARISON_SUMMARIES_SECTION}}", compSection.toString());
+
+        // Email Attachments List
+        StringBuilder attachments = new StringBuilder();
+        attachments.append("          <li><strong>ExtentReport.html</strong> (Primary Interactive Test Execution Report)</li>\n");
+
+        for (Path p : DataComparisonReportStore.getComparisonReports()) {
+            if (p != null && Files.exists(p)) {
+                attachments.append("          <li><strong>").append(p.getFileName().toString()).append("</strong> (Document Comparison Report)</li>\n");
+            }
+        }
+        for (Path p : ApiComparisonReportStore.getApiComparisonReports()) {
+            if (p != null && Files.exists(p)) {
+                attachments.append("          <li><strong>").append(p.getFileName().toString()).append("</strong> (Live API Authority Comparison Report)</li>\n");
             }
         }
         if (retryZipPath != null && new File(retryZipPath).exists()) {

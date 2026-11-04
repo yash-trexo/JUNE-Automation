@@ -29,7 +29,42 @@ public class UsptoPatentApiClient {
 	private final String apiKey;
 
 	public UsptoPatentApiClient() {
-		this(null);
+		this(resolveDefaultApiKey());
+	}
+
+	private static String resolveDefaultApiKey() {
+		try {
+			// 1. Try ClassLoader
+			try (java.io.InputStream is = UsptoPatentApiClient.class.getClassLoader().getResourceAsStream("api-config.properties")) {
+				if (is != null) {
+					java.util.Properties props = new java.util.Properties();
+					props.load(is);
+					String token = props.getProperty("api.auth.token");
+					if (token != null && !token.isBlank()) {
+						return token.trim();
+					}
+				}
+			} catch (Exception ignored) {}
+
+			// 2. Try file system relative paths
+			java.nio.file.Path[] candidates = new java.nio.file.Path[] {
+					java.nio.file.Paths.get("src", "test", "resources", "api-config.properties"),
+					java.nio.file.Paths.get("PROD_JUNE", "src", "test", "resources", "api-config.properties")
+			};
+			for (java.nio.file.Path p : candidates) {
+				if (java.nio.file.Files.exists(p)) {
+					java.util.Properties props = new java.util.Properties();
+					try (java.io.InputStream is = java.nio.file.Files.newInputStream(p)) {
+						props.load(is);
+						String token = props.getProperty("api.auth.token");
+						if (token != null && !token.isBlank()) {
+							return token.trim();
+						}
+					}
+				}
+			}
+		} catch (Exception ignored) {}
+		return "";
 	}
 
 	public UsptoPatentApiClient(String apiKey) {
@@ -43,14 +78,26 @@ public class UsptoPatentApiClient {
 		}
 	}
 
+	private static final java.util.concurrent.ConcurrentHashMap<String, Map<String, Object>> METADATA_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
+	public static void clearCache() {
+		METADATA_CACHE.clear();
+	}
+
 	/**
 	 * Fetches patent metadata for a given application number text.
+	 * Results are cached in-memory by application number to prevent duplicate network calls across scenarios.
 	 *
 	 * @param applicationNumberText e.g. "16520775" or "15/834863" (non-digits are sanitized)
 	 * @return Parsed Map of flattened bibliographic metadata fields
 	 */
 	public Map<String, Object> fetchApplicationMetadata(String applicationNumberText) throws IOException, InterruptedException {
 		String cleanAppNumber = sanitizeApplicationNumber(applicationNumberText);
+		if (METADATA_CACHE.containsKey(cleanAppNumber)) {
+			Log.info(String.format("[USPTO Client] Cache hit for application: %s", cleanAppNumber));
+			return METADATA_CACHE.get(cleanAppNumber);
+		}
+
 		String endpoint = String.format(METADATA_ENDPOINT_TEMPLATE, cleanAppNumber);
 
 		Log.info(String.format("[USPTO Client] Fetching metadata for application: %s from %s%s",
@@ -65,7 +112,16 @@ public class UsptoPatentApiClient {
 			throw new IOException(errorMsg);
 		}
 
-		return extractMetadataFields(response.getBody());
+		Map<String, Object> extracted = extractMetadataFields(response.getBody());
+		Object returnedAppNum = extracted.get("applicationNumberText");
+		if (returnedAppNum != null && !cleanAppNumber.isEmpty() && !cleanAppNumber.equals(returnedAppNum.toString())) {
+			String errorMsg = String.format("[USPTO Client] Requested application %s but USPTO matched different application %s",
+					cleanAppNumber, returnedAppNum);
+			Log.warn(errorMsg);
+			throw new IOException(errorMsg);
+		}
+		METADATA_CACHE.put(cleanAppNumber, extracted);
+		return extracted;
 	}
 
 	/**
@@ -85,8 +141,21 @@ public class UsptoPatentApiClient {
 		JsonObject rootObj = rootElement.getAsJsonObject();
 		JsonObject targetObj = rootObj;
 
-		// The response might be root-level or nested under "patentData", "recordList", or "applicationMetaData"
-		if (rootObj.has("patentData") && rootObj.get("patentData").isJsonObject()) {
+		// The response might be root-level or nested under "patentFileWrapperDataBag", "patentData", "recordList", or "applicationMetaData"
+		if (rootObj.has("patentFileWrapperDataBag") && rootObj.get("patentFileWrapperDataBag").isJsonArray()) {
+			JsonArray bag = rootObj.getAsJsonArray("patentFileWrapperDataBag");
+			if (bag.size() > 0 && bag.get(0).isJsonObject()) {
+				JsonObject wrapper = bag.get(0).getAsJsonObject();
+				if (wrapper.has("applicationNumberText") && !wrapper.get("applicationNumberText").isJsonNull()) {
+					extracted.put("applicationNumberText", wrapper.get("applicationNumberText").getAsString());
+				}
+				if (wrapper.has("applicationMetaData") && wrapper.get("applicationMetaData").isJsonObject()) {
+					targetObj = wrapper.getAsJsonObject("applicationMetaData");
+				} else {
+					targetObj = wrapper;
+				}
+			}
+		} else if (rootObj.has("patentData") && rootObj.get("patentData").isJsonObject()) {
 			targetObj = rootObj.getAsJsonObject("patentData");
 		} else if (rootObj.has("applicationMetaData") && rootObj.get("applicationMetaData").isJsonObject()) {
 			targetObj = rootObj.getAsJsonObject("applicationMetaData");
@@ -100,36 +169,86 @@ public class UsptoPatentApiClient {
 		// Extract primary scalar attributes
 		extractScalar(targetObj, extracted, "applicationNumberText", "applicationNumberText");
 		extractScalar(targetObj, extracted, "filingDate", "filingDate");
+		extractScalar(targetObj, extracted, "docketNumber", "docketNumber");
+		extractScalar(targetObj, extracted, "applicationTypeLabelName", "applicationTypeLabelName");
 		extractScalar(targetObj, extracted, "inventionTitle", "inventionTitle");
-		extractScalar(targetObj, extracted, "applicationStatusDescription", "applicationStatusDescription");
+		extractScalar(targetObj, extracted, "applicationStatusDescriptionText", "applicationStatusDescriptionText");
+		extractScalar(targetObj, extracted, "applicationStatusDescription", "applicationStatusDescriptionText");
 		extractScalar(targetObj, extracted, "applicationStatusDate", "applicationStatusDate");
-		extractScalar(targetObj, extracted, "grantDocumentIdentifier", "grantDocumentIdentifier");
+		extractScalar(targetObj, extracted, "grantDocumentIdentifier", "patentNumber");
 		extractScalar(targetObj, extracted, "grantDate", "grantDate");
 		extractScalar(targetObj, extracted, "patentNumber", "patentNumber");
 		extractScalar(targetObj, extracted, "customerNumber", "customerNumber");
-		extractScalar(targetObj, extracted, "entityStatusDescription", "entityStatusDescription");
+		extractScalar(targetObj, extracted, "entityStatusDescription", "businessEntityStatusCategory");
 		extractScalar(targetObj, extracted, "groupArtUnitNumber", "groupArtUnitNumber");
 		extractScalar(targetObj, extracted, "examinerNameText", "examinerNameText");
-		extractScalar(targetObj, extracted, "confirmationNumber", "confirmationNumber");
+		extractScalar(targetObj, extracted, "applicationConfirmationNumber", "applicationConfirmationNumber");
+		extractScalar(targetObj, extracted, "confirmationNumber", "applicationConfirmationNumber");
+		extractScalar(targetObj, extracted, "earliestPublicationNumber", "earliestPublicationNumber");
+		extractScalar(targetObj, extracted, "earliestPublicationDate", "earliestPublicationDate");
 		extractScalar(targetObj, extracted, "firstApplicantName", "firstApplicantName");
 		extractScalar(targetObj, extracted, "firstInventorName", "firstInventorName");
 
-		// Extract nested entities (e.g. inventors, applicants, attorneys)
-		if (targetObj.has("inventorNameArrayText") && targetObj.get("inventorNameArrayText").isJsonArray()) {
-			List<String> inventors = new ArrayList<>();
+		// Entity size extraction from entityStatusData
+		if (targetObj.has("entityStatusData") && targetObj.get("entityStatusData").isJsonObject()) {
+			JsonObject ent = targetObj.getAsJsonObject("entityStatusData");
+			if (ent.has("businessEntityStatusCategory") && !ent.get("businessEntityStatusCategory").isJsonNull()) {
+				extracted.put("businessEntityStatusCategory", ent.get("businessEntityStatusCategory").getAsString());
+			}
+		}
+
+		// Extract nested inventors
+		List<String> inventors = new ArrayList<>();
+		if (targetObj.has("inventorBag")) {
+			JsonElement invElem = targetObj.get("inventorBag");
+			if (invElem.isJsonArray()) {
+				for (JsonElement e : invElem.getAsJsonArray()) {
+					if (e.isJsonObject() && e.getAsJsonObject().has("inventorNameText")) {
+						inventors.add(e.getAsJsonObject().get("inventorNameText").getAsString());
+					}
+				}
+			} else if (invElem.isJsonObject() && invElem.getAsJsonObject().has("inventorNameText")) {
+				inventors.add(invElem.getAsJsonObject().get("inventorNameText").getAsString());
+			}
+		}
+		if (inventors.isEmpty() && targetObj.has("inventorNameArrayText") && targetObj.get("inventorNameArrayText").isJsonArray()) {
 			for (JsonElement inv : targetObj.getAsJsonArray("inventorNameArrayText")) {
 				inventors.add(inv.getAsString());
 			}
-			extracted.put("inventors", String.join("; ", inventors));
+		}
+		if (!inventors.isEmpty()) {
+			extracted.put("inventors", String.join("\n", inventors));
+		} else if (extracted.containsKey("firstInventorName")) {
+			extracted.put("inventors", extracted.get("firstInventorName"));
 		}
 
-		if (targetObj.has("applicantNameArrayText") && targetObj.get("applicantNameArrayText").isJsonArray()) {
-			List<String> applicants = new ArrayList<>();
+		// Extract nested applicants
+		List<String> applicants = new ArrayList<>();
+		if (targetObj.has("applicantBag")) {
+			JsonElement appElem = targetObj.get("applicantBag");
+			if (appElem.isJsonArray()) {
+				for (JsonElement e : appElem.getAsJsonArray()) {
+					if (e.isJsonObject() && e.getAsJsonObject().has("applicantNameText")) {
+						applicants.add(e.getAsJsonObject().get("applicantNameText").getAsString());
+					}
+				}
+			} else if (appElem.isJsonObject() && appElem.getAsJsonObject().has("applicantNameText")) {
+				applicants.add(appElem.getAsJsonObject().get("applicantNameText").getAsString());
+			}
+		}
+		if (applicants.isEmpty() && targetObj.has("applicantNameArrayText") && targetObj.get("applicantNameArrayText").isJsonArray()) {
 			for (JsonElement app : targetObj.getAsJsonArray("applicantNameArrayText")) {
 				applicants.add(app.getAsString());
 			}
-			extracted.put("applicants", String.join("; ", applicants));
 		}
+		if (!applicants.isEmpty()) {
+			extracted.put("applicants", String.join("\n", applicants));
+		} else if (extracted.containsKey("firstApplicantName")) {
+			extracted.put("applicants", extracted.get("firstApplicantName"));
+		}
+
+		extractScalar(targetObj, extracted, "patentAssigneeName", "patentAssigneeName");
+		extracted.put("statusMessage", "Successful");
 
 		// Also preserve all other top-level keys
 		for (Map.Entry<String, JsonElement> entry : targetObj.entrySet()) {
@@ -148,18 +267,23 @@ public class UsptoPatentApiClient {
 		Map<String, String> map = new LinkedHashMap<>();
 		map.put("applicationNumberText", "Application Number");
 		map.put("filingDate", "Application Filing Date");
-		map.put("inventionTitle", "Title");
-		map.put("applicationStatusDescription", "Status");
-		map.put("grantDocumentIdentifier", "Patent Number");
+		map.put("docketNumber", "App Attr Dock Number");
+		map.put("applicationTypeLabelName", "Application Type");
 		map.put("patentNumber", "Patent Number");
 		map.put("grantDate", "Patent Issue Date");
-		map.put("entityStatusDescription", "Entity Status");
-		map.put("customerNumber", "Customer Number");
-		map.put("groupArtUnitNumber", "Group Art Unit");
-		map.put("confirmationNumber", "Confirmation Number");
+		map.put("applicationStatusDescriptionText", "Application Status");
+		map.put("applicationStatusDate", "Application Status Date");
+		map.put("applicationConfirmationNumber", "Confirmation Number");
+		map.put("groupArtUnitNumber", "Group Art Number");
+		map.put("earliestPublicationNumber", "Early Publication Number");
+		map.put("earliestPublicationDate", "Early Publication Date");
 		map.put("examinerNameText", "Examiner Name");
-		map.put("inventors", "Inventors");
-		map.put("applicants", "Applicant / Assignee");
+		map.put("inventionTitle", "Patent Title");
+		map.put("customerNumber", "Correspondence Customer Number");
+		map.put("businessEntityStatusCategory", "Entity Size");
+		map.put("inventors", "Inventor Names");
+		map.put("applicants", "Applicant Names");
+		map.put("statusMessage", "Status Message");
 		return map;
 	}
 

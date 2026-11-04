@@ -3,7 +3,7 @@ package test.ids;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
-import pages.IDSPage.idsPage;
+import pages.IDSPage.IdsPage;
 import test.AbstractWorkflowTest;
 
 import java.util.HashSet;
@@ -15,7 +15,7 @@ public class ReferenceCountTest extends AbstractWorkflowTest {
     private static final String REF_COUNT_BATCH_A = "18139333";
     private static final String REF_COUNT_BATCH_B = "16999215";
 
-    private idsPage idsDownloaderPage;
+    private IdsPage idsDownloaderPage;
 
     @Override
     protected String getWorkflowTag() { return "ReferenceCount"; }
@@ -26,7 +26,7 @@ public class ReferenceCountTest extends AbstractWorkflowTest {
     @BeforeClass(alwaysRun = true)
     public void setUpIdsDownloaderPage() {
         performLogin();
-        idsDownloaderPage = new idsPage(getDriver());
+        idsDownloaderPage = new IdsPage(getDriver());
     }
 
     @Test(description = "Open June chat, open the IDS dropdown, select 'Reference Count', and verify it's selected", groups = "referenceCount")

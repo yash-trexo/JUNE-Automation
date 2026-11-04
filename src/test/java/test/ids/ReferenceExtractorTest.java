@@ -3,7 +3,7 @@ package test.ids;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
-import pages.IDSPage.idsPage;
+import pages.IDSPage.IdsPage;
 import test.AbstractWorkflowTest;
 
 import java.util.HashSet;
@@ -12,7 +12,7 @@ import java.util.List;
 // Disabled: kept as-is from the original idsPageTest.java, relocated for structure only.
 public class ReferenceExtractorTest extends AbstractWorkflowTest {
 
-    private idsPage idsDownloaderPage;
+    private IdsPage idsDownloaderPage;
 
     @Override
     protected String getWorkflowTag() { return "ReferenceExtractor"; }
@@ -23,7 +23,7 @@ public class ReferenceExtractorTest extends AbstractWorkflowTest {
     @BeforeClass(alwaysRun = true)
     public void setUpIdsDownloaderPage() {
         performLogin();
-        idsDownloaderPage = new idsPage(getDriver());
+        idsDownloaderPage = new IdsPage(getDriver());
     }
 
     @Test(description = "Open June chat, open the IDS dropdown, select 'Reference Extractor', and verify it's selected", groups = "referenceExtractor")

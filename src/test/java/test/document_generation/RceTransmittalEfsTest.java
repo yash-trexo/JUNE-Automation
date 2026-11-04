@@ -2,6 +2,7 @@ package test.document_generation;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -107,11 +108,14 @@ public class RceTransmittalEfsTest extends AbstractWorkflowTest {
 			Log.info("[RceTransmittalEfsTest] Executing Scenario 1: Maximum Input Limit (501 inputs)");
 			runMaxInputValidation(page, softAssert);
 
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for RCE Transmittal (EFS)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "RCE Transmittal (EFS)"),
 					"rce-efs-max-limit", "RCE Transmittal (EFS): Maximum input limit validation (501 inputs)",
 					null, null, null, true, 0, 0, 0, 0, 0, null,
 					"NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -137,11 +141,14 @@ public class RceTransmittalEfsTest extends AbstractWorkflowTest {
 			Log.info("[RceTransmittalEfsTest] Executing Scenario 2: Application Number Length Validation ('123456789')");
 			runLengthValidation(page, softAssert);
 
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for RCE Transmittal (EFS)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "RCE Transmittal (EFS)"),
 					"rce-efs-length-validation", "RCE Transmittal (EFS): Incorrect application number length validation",
 					null, null, null, true, 0, 0, 0, 0, 0, null,
 					"NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -218,11 +225,14 @@ public class RceTransmittalEfsTest extends AbstractWorkflowTest {
 				}
 			}
 
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for RCE Transmittal (EFS)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "RCE Transmittal (EFS)"),
 					"rce-efs-invalid-input", "RCE Transmittal (EFS): Invalid application number validation",
 					null, null, null, true, 0, 0, 0, 0, 0, null,
 					"NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -457,11 +467,14 @@ public class RceTransmittalEfsTest extends AbstractWorkflowTest {
 			softAssert.assertTrue(page.isModalClosed(), "Modal dialog should be closed after clicking X icon.");
 			Log.info("[RceTransmittalEfsTest] Verified modal closed successfully upon clicking close button.");
 
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for RCE Transmittal (EFS)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "RCE Transmittal (EFS)"),
 					"rce-efs-request-cancellation", "RCE Transmittal (EFS): Request cancellation via modal close (X icon)",
 					null, null, null, true, 0, 0, 0, 0, 0, null,
 					"NOT APPLIED (Modal Closed / No submission file)", null));
+			*/
 
 		} finally {
 			if (loggedIn && page != null) {
@@ -509,16 +522,31 @@ public class RceTransmittalEfsTest extends AbstractWorkflowTest {
 				softAssert.assertTrue(downloadedFile.toFile().length() > 0, "Downloaded file is empty (0 bytes).");
 				Log.info("[RceTransmittalEfsTest] Successfully captured downloaded file: " + downloadedFile);
 
-				utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
-						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "RCE Transmittal (EFS)"),
-						scenarioKey, resolveScenarioTitle(scenarioKey), requestId, null, downloadedFile, true, 1, 1, 0, 0, 0, null,
-						"", null));
+				// Live USPTO API Data Verification
+				Log.info("[RceTransmittalEfsTest] Initiating Live USPTO API Data Verification for scenario: " + scenarioKey);
+				try {
+					utils.api.intents.RceTransmittalEfsApiComparator apiComparator = new utils.api.intents.RceTransmittalEfsApiComparator();
+					utils.api.intents.RceTransmittalEfsApiComparator.RceTransmittalEfsResult apiResult = 
+							apiComparator.verifyScenario("rcetransmittalefs", "RCE Transmittal (EFS)",
+									scenarioKey, resolveScenarioTitle(scenarioKey), downloadedFile);
+					if (!apiResult.isPassed()) {
+						Log.warn("[RceTransmittalEfsTest] Live API verification recorded discrepancies for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+						softAssert.fail("RCE Transmittal (EFS) Live API verification failed for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+					} else {
+						Log.info(String.format("[RceTransmittalEfsTest] Live API verification PASSED 100%% for %s (%d/%d fields matched)",
+								scenarioKey, apiResult.getMatchedCount(), apiResult.getTotalEvaluated()));
+					}
+				} catch (Exception e) {
+					Log.error("[RceTransmittalEfsTest] Live API verification error for " + scenarioKey + ": " + e.getMessage(), e);
+					softAssert.fail("RCE Transmittal (EFS) Live API verification threw exception for " + scenarioKey + ": " + e.getMessage());
+				}
 			}
 		} else {
-			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
-					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "RCE Transmittal (EFS)"),
-					scenarioKey, resolveScenarioTitle(scenarioKey), null, null, null, false, 0, 0, 0, 0, 0, null,
-					"Execution Failed: Completion message containing Request ID timed out or was empty.", null));
+			utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+					"rcetransmittalefs", "RCE Transmittal (EFS)",
+					resolveScenarioTitle(scenarioKey), null, null, 0.0, 0, 1, false,
+					"Execution Failed: Completion message containing Request ID timed out or was empty.",
+					java.util.Collections.singletonList("Completion message containing Request ID timed out or was empty.")));
 		}
 	}
 
@@ -540,6 +568,76 @@ public class RceTransmittalEfsTest extends AbstractWorkflowTest {
 			return "RCE Transmittal (EFS): Request cancellation via modal close (X icon)";
 		default:
 			return "RCE Transmittal (EFS): Scenario " + scenarioKey;
+		}
+	}
+
+	// ──────────────────────────────────────────────────────────
+	//  Standalone Live API Validation Test for All Baselines
+	// ──────────────────────────────────────────────────────────
+
+	@Test(priority = 10, description = "RCE Transmittal (EFS): Standalone Live USPTO API Data Validation for All Baseline Scenarios")
+	public void testRceTransmittalEfs_StandaloneLiveApiValidation() throws Exception {
+		SoftAssert softAssert = new SoftAssert();
+		try {
+			Path sourceDir = OutputFileWorkflowManager.resolveSourceRoot(config);
+			Path addrDir = sourceDir.resolve("Document Generation/Change of correspondence address");
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("source", "Document Generation", "Change of correspondence address");
+			}
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("PROD_JUNE", "source", "Document Generation", "Change of correspondence address");
+			}
+
+			String[][] scenarioDefs = new String[][] {
+				{"valid-default-mandatory-sig", "RCE Transmittal (EFS): Valid App# with Default UI, Mandatory (*) fields & Signature checked", "Change of Correspondence Address Valid inputs with signature.zip"},
+				{"mixed-default-mandatory-sig", "RCE Transmittal (EFS): Mixed valid and invalid App# with Default UI, Mandatory (*) fields & Signature checked", "Change of Correspondence Address Mixed inputs with signature.zip"}
+			};
+
+			utils.api.intents.RceTransmittalEfsApiComparator apiComparator = new utils.api.intents.RceTransmittalEfsApiComparator();
+			Log.info(String.format("[RceTransmittalEfsTest] Starting Standalone Live API Data Validation across all %d baseline scenarios...", scenarioDefs.length));
+
+			int passedCount = 0;
+			int totalFields = 0;
+			int matchedFields = 0;
+
+			for (String[] def : scenarioDefs) {
+				String key = def[0];
+				String name = def[1];
+				String zipName = def[2];
+				Path zipPath = addrDir.resolve(zipName);
+
+				softAssert.assertTrue(Files.exists(zipPath), "Baseline ZIP does not exist: " + zipPath);
+				if (!Files.exists(zipPath)) {
+					Log.error("[RceTransmittalEfsTest] Missing baseline ZIP for scenario: " + name + " -> " + zipPath);
+					continue;
+				}
+
+				utils.api.intents.RceTransmittalEfsApiComparator.RceTransmittalEfsResult result = 
+						apiComparator.verifyScenario("rcetransmittalefs", "RCE Transmittal (EFS)", key, name, zipPath);
+				softAssert.assertTrue(result.isPassed(), "Live API validation failed for " + name + ": " + result.getDiscrepancies());
+				softAssert.assertEquals(result.getMismatchedCount(), 0, "Mismatched fields should be 0 for " + name);
+
+				if (result.isPassed()) {
+					passedCount++;
+				}
+				totalFields += result.getTotalEvaluated();
+				matchedFields += result.getMatchedCount();
+			}
+
+			Log.info(String.format("\n==================================================================\n"
+					+ " [RceTransmittalEfsTest] ALL BASELINE SCENARIOS LIVE API VERIFICATION COMPLETE\n"
+					+ " Passed Scenarios: %d/%d\n"
+					+ " Fields Verified: %d (Matched: %d | Discrepancies: %d)\n"
+					+ " Overall Score: %.2f%%\n"
+					+ "==================================================================",
+					passedCount, scenarioDefs.length, totalFields, matchedFields, (totalFields - matchedFields),
+					totalFields > 0 ? (matchedFields * 100.0) / totalFields : 100.0));
+
+		} catch (Exception e) {
+			Log.error("[RceTransmittalEfsTest] Standalone live API verification error across all scenarios: " + e.getMessage(), e);
+			softAssert.fail("Standalone live API verification error: " + e.getMessage());
+		} finally {
+			softAssert.assertAll();
 		}
 	}
 }

@@ -1407,6 +1407,19 @@ public class OutputFileWorkflowManager {
 		       filename.contains(normalizedIntent3);
 	}
 
+	public Path getLatestDownloadedFile(String scenarioKey) {
+		ScenarioVerification sv = scenarios.get(scenarioKey);
+		if (sv != null && !sv.getDownloadedFiles().isEmpty()) {
+			return sv.getDownloadedFiles().get(sv.getDownloadedFiles().size() - 1);
+		}
+		return null;
+	}
+
+	public String getRequestId(String scenarioKey) {
+		ScenarioVerification sv = scenarios.get(scenarioKey);
+		return sv != null ? sv.getRequestId() : null;
+	}
+
 	private org.openqa.selenium.WebDriver getActiveDriver() {
 		try {
 			Class<?> baseTestClass = Class.forName("base.BaseTest");

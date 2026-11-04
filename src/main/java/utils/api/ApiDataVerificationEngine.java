@@ -1,5 +1,6 @@
 package utils.api;
 
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -14,6 +15,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import org.apache.poi.ss.usermodel.BorderStyle;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.FillPatternType;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.IndexedColors;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
 import utils.DataComparisonReportStore;
 import utils.Log;
 
@@ -26,7 +38,7 @@ import utils.Log;
  */
 public class ApiDataVerificationEngine {
 
-	private static final Path DEFAULT_REPORT_DIR = Paths.get("output", "comparison", "api");
+	private static final Path DEFAULT_REPORT_DIR = Paths.get("output", "API_Comparision");
 
 	/**
 	 * Executes full verification of API response records against an output file.
@@ -73,6 +85,7 @@ public class ApiDataVerificationEngine {
 
 		// 3. Evaluate each API record against corresponding file row
 		int maxIterations = Math.max(apiRecords.size(), fileRows.size());
+		List<EvaluatedField> evaluatedFields = new ArrayList<>();
 
 		for (int i = 0; i < apiRecords.size(); i++) {
 			Map<String, Object> apiRecord = apiRecords.get(i);
@@ -101,6 +114,7 @@ public class ApiDataVerificationEngine {
 				discrepancies.add(new ApiVerificationResult.Discrepancy(
 						recordIdentifier, "RECORD_EXISTS", "Present in API", "MISSING in Output File",
 						"API record had no matching row in output file"));
+				evaluatedFields.add(new EvaluatedField(recordIdentifier, "RECORD_EXISTS", "N/A", "Present in API", "MISSING", false, "API record had no matching row in output file"));
 				continue;
 			}
 
@@ -124,6 +138,7 @@ public class ApiDataVerificationEngine {
 						discrepancies.add(new ApiVerificationResult.Discrepancy(
 								recordIdentifier, apiField, apiValueStr, "COLUMN_NOT_FOUND",
 								"Field from API not found as column header in file"));
+						evaluatedFields.add(new EvaluatedField(recordIdentifier, apiField, "N/A", apiValueStr, "NOT_FOUND", false, "Field not found in file"));
 					}
 					continue;
 				}
@@ -133,11 +148,13 @@ public class ApiDataVerificationEngine {
 
 				if (valuesMatch(apiValueStr, fileValueStr, request.isCaseSensitive(), request.isTrimWhitespace())) {
 					matchedCount++;
+					evaluatedFields.add(new EvaluatedField(recordIdentifier, apiField, matchingFileHeader, apiValueStr, fileValueStr, true, "Matched"));
 				} else {
 					mismatchedCount++;
 					discrepancies.add(new ApiVerificationResult.Discrepancy(
 							recordIdentifier, apiField + " (" + matchingFileHeader + ")",
 							apiValueStr, fileValueStr, "Value mismatch between API and Output File"));
+					evaluatedFields.add(new EvaluatedField(recordIdentifier, apiField, matchingFileHeader, apiValueStr, fileValueStr, false, "Value mismatch"));
 				}
 			}
 		}
@@ -152,19 +169,23 @@ public class ApiDataVerificationEngine {
 					"API has " + apiRecords.size() + " records",
 					"File has " + fileRows.size() + " rows",
 					"Output file contains extra rows not returned by API"));
+			evaluatedFields.add(new EvaluatedField("FILE_ROW_COUNT", "ROW_COUNT_MISMATCH", "N/A", "API: " + apiRecords.size(), "File: " + fileRows.size(), false, "Output file contains extra rows not returned by API"));
 		}
 
 		double matchPercentage = totalEvaluated == 0 ? 100.0 : (matchedCount * 100.0) / totalEvaluated;
 		boolean passed = matchPercentage >= request.getPassThresholdPercent() && discrepancies.isEmpty();
 
-		// 4. Generate HTML Report
+		// 4. Generate HTML & Excel Reports
 		Path reportPath = generateHtmlReport(request, apiRecords.size(), fileRows.size(),
 				totalEvaluated, matchedCount, mismatchedCount, matchPercentage, passed, discrepancies);
+
+		Path excelReportPath = generateExcelReport(request, apiRecords.size(), fileRows.size(),
+				totalEvaluated, matchedCount, mismatchedCount, matchPercentage, passed, evaluatedFields);
 
 		ApiVerificationResult result = new ApiVerificationResult(
 				request.getWorkflowName(), request.getScenarioName(), request.getOutputFilePath(),
 				apiRecords.size(), fileRows.size(), totalEvaluated, matchedCount, mismatchedCount,
-				matchPercentage, passed, discrepancies, reportPath);
+				matchPercentage, passed, discrepancies, reportPath, excelReportPath);
 
 		// 5. Integrate with Centralized DataComparisonReportStore
 		try {
@@ -381,5 +402,223 @@ public class ApiDataVerificationEngine {
 	private static String escapeHtml(String text) {
 		if (text == null) return "";
 		return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+	}
+
+	// ── Excel Report Generator ──────────────────────────────────────────
+
+	private static Path generateExcelReport(ApiVerificationRequest request, int apiCount, int fileCount,
+			int totalFields, int matchedFields, int mismatchedFields, double matchPct,
+			boolean passed, List<EvaluatedField> evaluatedFields) {
+		try {
+			Files.createDirectories(DEFAULT_REPORT_DIR);
+			String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
+			String sanitizedWorkflow = request.getWorkflowName().replaceAll("[^a-zA-Z0-9_-]", "_");
+			String sanitizedScenario = request.getScenarioName().replaceAll("[^a-zA-Z0-9_-]", "_");
+			Path reportFile = DEFAULT_REPORT_DIR.resolve(String.format("ApiVerification_%s_%s_%s.xlsx",
+					sanitizedWorkflow, sanitizedScenario, timestamp));
+
+			try (XSSFWorkbook workbook = new XSSFWorkbook()) {
+				// Fonts
+				Font boldFont = workbook.createFont();
+				boldFont.setFontName("Segoe UI");
+				boldFont.setBold(true);
+
+				Font regularFont = workbook.createFont();
+				regularFont.setFontName("Segoe UI");
+
+				// Header Style
+				CellStyle headerStyle = workbook.createCellStyle();
+				headerStyle.setFillForegroundColor(IndexedColors.ROYAL_BLUE.getIndex());
+				headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+				Font headerFont = workbook.createFont();
+				headerFont.setFontName("Segoe UI");
+				headerFont.setBold(true);
+				headerFont.setColor(IndexedColors.WHITE.getIndex());
+				headerStyle.setFont(headerFont);
+				headerStyle.setBorderBottom(BorderStyle.THIN);
+				headerStyle.setBorderTop(BorderStyle.THIN);
+				headerStyle.setBorderLeft(BorderStyle.THIN);
+				headerStyle.setBorderRight(BorderStyle.THIN);
+				headerStyle.setAlignment(HorizontalAlignment.LEFT);
+
+				// Pass Style
+				CellStyle passStyle = workbook.createCellStyle();
+				passStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
+				passStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+				Font passFont = workbook.createFont();
+				passFont.setFontName("Segoe UI");
+				passFont.setBold(true);
+				passFont.setColor(IndexedColors.DARK_GREEN.getIndex());
+				passStyle.setFont(passFont);
+				passStyle.setBorderBottom(BorderStyle.THIN);
+				passStyle.setBorderTop(BorderStyle.THIN);
+				passStyle.setBorderLeft(BorderStyle.THIN);
+				passStyle.setBorderRight(BorderStyle.THIN);
+
+				// Fail Style
+				CellStyle failStyle = workbook.createCellStyle();
+				failStyle.setFillForegroundColor(IndexedColors.ROSE.getIndex());
+				failStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+				Font failFont = workbook.createFont();
+				failFont.setFontName("Segoe UI");
+				failFont.setBold(true);
+				failFont.setColor(IndexedColors.DARK_RED.getIndex());
+				failStyle.setFont(failFont);
+				failStyle.setBorderBottom(BorderStyle.THIN);
+				failStyle.setBorderTop(BorderStyle.THIN);
+				failStyle.setBorderLeft(BorderStyle.THIN);
+				failStyle.setBorderRight(BorderStyle.THIN);
+
+				// Standard Data Cell Style
+				CellStyle borderDataStyle = workbook.createCellStyle();
+				borderDataStyle.setFont(regularFont);
+				borderDataStyle.setBorderBottom(BorderStyle.THIN);
+				borderDataStyle.setBorderTop(BorderStyle.THIN);
+				borderDataStyle.setBorderLeft(BorderStyle.THIN);
+				borderDataStyle.setBorderRight(BorderStyle.THIN);
+
+				// 1. Summary Sheet
+				Sheet summarySheet = workbook.createSheet("Verification Summary");
+				summarySheet.setDisplayGridlines(true);
+
+				Row titleRow = summarySheet.createRow(1);
+				Cell titleCell = titleRow.createCell(1);
+				titleCell.setCellValue("API DATA INTEGRATION VERIFICATION REPORT");
+				CellStyle titleStyle = workbook.createCellStyle();
+				Font titleFont = workbook.createFont();
+				titleFont.setFontName("Segoe UI");
+				titleFont.setBold(true);
+				titleFont.setFontHeightInPoints((short) 14);
+				titleFont.setColor(IndexedColors.ROYAL_BLUE.getIndex());
+				titleStyle.setFont(titleFont);
+				titleCell.setCellStyle(titleStyle);
+
+				String[][] summaryData = {
+						{"Workflow Name", request.getWorkflowName()},
+						{"Scenario Name", request.getScenarioName()},
+						{"Target Output File", request.getOutputFilePath().getFileName().toString()},
+						{"Full Output Path", request.getOutputFilePath().toAbsolutePath().toString()},
+						{"API Authority Source", "USPTO Open Data Portal API (Live REST Endpoint)"},
+						{"Total API Records", String.valueOf(apiCount)},
+						{"Total File Records", String.valueOf(fileCount)},
+						{"Total Fields Evaluated", String.valueOf(totalFields)},
+						{"Matched Fields", String.valueOf(matchedFields)},
+						{"Mismatched Fields", String.valueOf(mismatchedFields)},
+						{"Match Percentage", String.format("%.2f%%", matchPct)},
+						{"Overall Status", passed ? "PASSED" : "FAILED"}
+				};
+
+				for (int i = 0; i < summaryData.length; i++) {
+					Row r = summarySheet.createRow(3 + i);
+					Cell lbl = r.createCell(1);
+					lbl.setCellValue(summaryData[i][0]);
+					CellStyle lblStyle = workbook.createCellStyle();
+					lblStyle.setFont(boldFont);
+					lblStyle.setBorderBottom(BorderStyle.THIN);
+					lblStyle.setBorderTop(BorderStyle.THIN);
+					lblStyle.setBorderLeft(BorderStyle.THIN);
+					lblStyle.setBorderRight(BorderStyle.THIN);
+					lbl.setCellStyle(lblStyle);
+
+					Cell val = r.createCell(2);
+					val.setCellValue(summaryData[i][1]);
+					if ("Overall Status".equals(summaryData[i][0])) {
+						val.setCellStyle(passed ? passStyle : failStyle);
+					} else {
+						val.setCellStyle(borderDataStyle);
+					}
+				}
+
+				summarySheet.autoSizeColumn(1);
+				summarySheet.autoSizeColumn(2);
+
+				// 2. Field Comparison Details Sheet
+				Sheet detailsSheet = workbook.createSheet("Field Comparison Details");
+				detailsSheet.setDisplayGridlines(true);
+
+				Row headerRow = detailsSheet.createRow(0);
+				String[] headers = {"#", "Application Number", "API Field Name", "Excel Column Header", "Live API Value", "Downloaded File Value", "Status", "Details"};
+				for (int c = 0; c < headers.length; c++) {
+					Cell hc = headerRow.createCell(c);
+					hc.setCellValue(headers[c]);
+					hc.setCellStyle(headerStyle);
+				}
+
+				int rowIdx = 1;
+				for (EvaluatedField ef : evaluatedFields) {
+					Row row = detailsSheet.createRow(rowIdx);
+					Cell c0 = row.createCell(0); c0.setCellValue(rowIdx); c0.setCellStyle(borderDataStyle);
+					Cell c1 = row.createCell(1); c1.setCellValue(ef.getRecordId()); c1.setCellStyle(borderDataStyle);
+					Cell c2 = row.createCell(2); c2.setCellValue(ef.getApiField()); c2.setCellStyle(borderDataStyle);
+					Cell c3 = row.createCell(3); c3.setCellValue(ef.getFileHeader()); c3.setCellStyle(borderDataStyle);
+					Cell c4 = row.createCell(4); c4.setCellValue(ef.getApiValue()); c4.setCellStyle(borderDataStyle);
+					Cell c5 = row.createCell(5); c5.setCellValue(ef.getFileValue()); c5.setCellStyle(borderDataStyle);
+					Cell c6 = row.createCell(6); c6.setCellValue(ef.isMatched() ? "MATCH" : "MISMATCH");
+					c6.setCellStyle(ef.isMatched() ? passStyle : failStyle);
+					Cell c7 = row.createCell(7); c7.setCellValue(ef.getDetails()); c7.setCellStyle(borderDataStyle);
+					rowIdx++;
+				}
+
+				for (int c = 0; c < headers.length; c++) {
+					detailsSheet.autoSizeColumn(c);
+				}
+
+				try (FileOutputStream fos = new FileOutputStream(reportFile.toFile())) {
+					workbook.write(fos);
+				}
+
+				// Save to active run API_Comparision directory if available
+				try {
+					Path runApiDir = utils.ExecutionRunManager.isRunSpecificEnabled()
+							? utils.ExecutionRunManager.getApiComparisonDir()
+							: null;
+					if (runApiDir != null) {
+						Files.createDirectories(runApiDir);
+						Path runReport = runApiDir.resolve(reportFile.getFileName());
+						Files.copy(reportFile, runReport, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+						Log.info("[ApiVerificationEngine] Excel report saved to API_Comparision run directory: " + runReport.toAbsolutePath());
+						utils.ApiComparisonReportStore.recordApiComparisonReport(runReport);
+					} else {
+						utils.ApiComparisonReportStore.recordApiComparisonReport(reportFile);
+					}
+				} catch (Exception e) {
+					Log.warn("[ApiVerificationEngine] Could not copy Excel report to run directory: " + e.getMessage());
+					utils.ApiComparisonReportStore.recordApiComparisonReport(reportFile);
+				}
+			}
+			return reportFile;
+		} catch (Exception e) {
+			Log.warn("[ApiVerificationEngine] Failed to generate Excel report: " + e.getMessage());
+			return null;
+		}
+	}
+
+	public static class EvaluatedField {
+		private final String recordId;
+		private final String apiField;
+		private final String fileHeader;
+		private final String apiValue;
+		private final String fileValue;
+		private final boolean matched;
+		private final String details;
+
+		public EvaluatedField(String recordId, String apiField, String fileHeader,
+				String apiValue, String fileValue, boolean matched, String details) {
+			this.recordId = recordId;
+			this.apiField = apiField;
+			this.fileHeader = fileHeader;
+			this.apiValue = apiValue;
+			this.fileValue = fileValue;
+			this.matched = matched;
+			this.details = details;
+		}
+
+		public String getRecordId() { return recordId; }
+		public String getApiField() { return apiField; }
+		public String getFileHeader() { return fileHeader; }
+		public String getApiValue() { return apiValue; }
+		public String getFileValue() { return fileValue; }
+		public boolean isMatched() { return matched; }
+		public String getDetails() { return details; }
 	}
 }

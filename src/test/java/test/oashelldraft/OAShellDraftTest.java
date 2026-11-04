@@ -44,8 +44,9 @@ public class OAShellDraftTest extends AbstractWorkflowTest {
         Assert.assertTrue(Files.isRegularFile(CLAIMS_FIXTURE), "Claims fixture is missing: " + CLAIMS_FIXTURE);
 
         helpMenu.clickJuneIcon();
+        int before = oaShell.instructionCount();
         oaShell.selectWorkflow();
-        oaShell.verifyApplicationNumberInstruction();
+        oaShell.verifyApplicationNumberInstruction(before);
     }
 
     @Test(description = "Scenario 1: submit an application number, generate WITHOUT claims and verify the downloaded package", groups = "oaShellDraft", dependsOnMethods = "selectOAShellDraft")

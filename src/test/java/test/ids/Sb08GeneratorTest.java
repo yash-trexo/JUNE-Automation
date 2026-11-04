@@ -3,8 +3,8 @@ package test.ids;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
-import pages.IDSPage.idsPage;
-import pages.IDSPage.sb08GeneratorMenuPage.GeneratedFormat;
+import pages.IDSPage.IdsPage;
+import pages.IDSPage.Sb08GeneratorMenuPage.GeneratedFormat;
 import test.AbstractWorkflowTest;
 
 import java.util.HashSet;
@@ -17,7 +17,7 @@ public class Sb08GeneratorTest extends AbstractWorkflowTest {
     private static final List<String> APP_NUMBER_ROUND_REFERENCES = List.of("WO2008089627", "US20180066055A1");
     private static final List<String> NO_APP_NUMBER_ROUND_REFERENCES = List.of("US20180066055A1", "WO2006101187");
 
-    private idsPage idsDownloaderPage;
+    private IdsPage idsDownloaderPage;
 
     @Override
     protected String getWorkflowTag() { return "Sb08Generator"; }
@@ -28,7 +28,7 @@ public class Sb08GeneratorTest extends AbstractWorkflowTest {
     @BeforeClass(alwaysRun = true)
     public void setUpIdsDownloaderPage() {
         performLogin();
-        idsDownloaderPage = new idsPage(getDriver());
+        idsDownloaderPage = new IdsPage(getDriver());
     }
 
     @Test(description = "Open June chat, open the IDS dropdown, select 'SB-08 Generator', and verify it's selected", groups = "sb08Generator")

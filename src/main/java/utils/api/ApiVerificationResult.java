@@ -24,11 +24,21 @@ public class ApiVerificationResult {
 	private final boolean passed;
 	private final List<Discrepancy> discrepancies;
 	private final Path reportPath;
+	private final Path excelReportPath;
 
 	public ApiVerificationResult(String workflowName, String scenarioName, Path outputFilePath,
 			int totalApiRecords, int totalFileRecords, int totalFieldsEvaluated, int matchedFieldCount,
 			int mismatchedFieldCount, double matchPercentage, boolean passed,
 			List<Discrepancy> discrepancies, Path reportPath) {
+		this(workflowName, scenarioName, outputFilePath, totalApiRecords, totalFileRecords,
+				totalFieldsEvaluated, matchedFieldCount, mismatchedFieldCount, matchPercentage,
+				passed, discrepancies, reportPath, null);
+	}
+
+	public ApiVerificationResult(String workflowName, String scenarioName, Path outputFilePath,
+			int totalApiRecords, int totalFileRecords, int totalFieldsEvaluated, int matchedFieldCount,
+			int mismatchedFieldCount, double matchPercentage, boolean passed,
+			List<Discrepancy> discrepancies, Path reportPath, Path excelReportPath) {
 		this.workflowName = workflowName;
 		this.scenarioName = scenarioName;
 		this.outputFilePath = outputFilePath;
@@ -41,6 +51,7 @@ public class ApiVerificationResult {
 		this.passed = passed;
 		this.discrepancies = discrepancies != null ? new ArrayList<>(discrepancies) : Collections.emptyList();
 		this.reportPath = reportPath;
+		this.excelReportPath = excelReportPath;
 	}
 
 	public String getWorkflowName() {
@@ -91,6 +102,10 @@ public class ApiVerificationResult {
 		return reportPath;
 	}
 
+	public Path getExcelReportPath() {
+		return excelReportPath;
+	}
+
 	public String getFormattedSummary() {
 		StringBuilder sb = new StringBuilder();
 		sb.append(String.format("====================================================================\n"));
@@ -100,14 +115,14 @@ public class ApiVerificationResult {
 		sb.append(String.format(" Scenario       : %s\n", scenarioName));
 		sb.append(String.format(" Output File    : %s\n", outputFilePath != null ? outputFilePath.getFileName() : "N/A"));
 		sb.append(String.format(" API Records    : %d | File Records: %d\n", totalApiRecords, totalFileRecords));
-		sb.append(String.format(" Fields Evaluated: %d (Matched: %d | Mismatched: %d)\n",
-				totalFieldsEvaluated, matchedFieldCount, mismatchedFieldCount));
+		sb.append(String.format(" Fields Evaluated: %d (Matched: %d | Mismatched: %d)\n", totalFieldsEvaluated, matchedFieldCount, mismatchedFieldCount));
 		sb.append(String.format(" Match Score    : %.2f%%\n", matchPercentage));
-
 		if (reportPath != null) {
 			sb.append(String.format(" HTML Report    : %s\n", reportPath.toAbsolutePath()));
 		}
-
+		if (excelReportPath != null) {
+			sb.append(String.format(" Excel Report   : %s\n", excelReportPath.toAbsolutePath()));
+		}
 		if (!discrepancies.isEmpty()) {
 			sb.append("--------------------------------------------------------------------\n");
 			sb.append(String.format(" Discrepancies (%d):\n", discrepancies.size()));
@@ -122,7 +137,7 @@ public class ApiVerificationResult {
 				}
 			}
 		}
-		sb.append("====================================================================");
+		sb.append(String.format("===================================================================="));
 		return sb.toString();
 	}
 

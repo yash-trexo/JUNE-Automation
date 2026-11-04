@@ -3,7 +3,7 @@ package test.ids;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
-import pages.IDSPage.idsPage;
+import pages.IDSPage.IdsPage;
 import test.AbstractWorkflowTest;
 
 import java.util.HashSet;
@@ -11,7 +11,7 @@ import java.util.List;
 
 public class RemoveEmbeddedFontsTest extends AbstractWorkflowTest {
 
-    private idsPage idsDownloaderPage;
+    private IdsPage idsDownloaderPage;
 
     @Override
     protected String getWorkflowTag() { return "RemoveEmbeddedFonts"; }
@@ -22,7 +22,7 @@ public class RemoveEmbeddedFontsTest extends AbstractWorkflowTest {
     @BeforeClass(alwaysRun = true)
     public void setUpIdsDownloaderPage() {
         performLogin();
-        idsDownloaderPage = new idsPage(getDriver());
+        idsDownloaderPage = new IdsPage(getDriver());
     }
 
     @Test(description = "Select 'Remove Embedded Fonts' from the IDS dropdown", groups = "removeEmbeddedFonts")

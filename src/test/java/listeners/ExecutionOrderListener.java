@@ -45,26 +45,13 @@ public class ExecutionOrderListener implements IMethodInterceptor {
     }
 
     private int getIntentPriority(Class<?> clazz) {
-        if (clazz.isAnnotationPresent(IntentPriority.class)) {
-            return clazz.getAnnotation(IntentPriority.class).value();
+        Class<?> current = clazz;
+        while (current != null && current != Object.class) {
+            if (current.isAnnotationPresent(IntentPriority.class)) {
+                return current.getAnnotation(IntentPriority.class).value();
+            }
+            current = current.getSuperclass();
         }
-        // Fallback static mapping
-        String className = clazz.getName();
-        if (className.contains("LoginTest")) return 1;
-        if (className.contains("USPatentAllScenariosTest")) return 2;
-        if (className.contains("USTrademarkAllScenariosTest")) return 3;
-        if (className.contains("USTMImageDownloadTest")) return 4;
-        if (className.contains("AUPatentAllScenariosTest")) return 5;
-        if (className.contains("AUTrademarkAllScenariosTest")) return 6;
-        if (className.contains("EPPatentAllScenariosTest")) return 7;
-        if (className.contains("GlobalPatentAllScenariosTest")) return 8;
-        if (className.contains("Cfr37Test")) return 9;
-        if (className.contains("AttorneyWithdrawalTest")) return 10;
-        if (className.contains("ChangeOfCorrespondenceAddressTest")) return 11;
-        if (className.contains("ChangeOfAddressPatentTest")) return 12;
-        if (className.contains("CorrectOrUpdateApplicantName146Test") || className.contains("UpdateApplicantName146Test")) return 13;
-        if (className.contains("LogoutTest")) return 99;
-
-        return 100;
+        return 100; // Default priority if no @IntentPriority is declared
     }
 }

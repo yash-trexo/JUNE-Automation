@@ -2,6 +2,7 @@ package test.document_generation;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.charset.StandardCharsets;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -92,6 +93,10 @@ public class Cfr37Test extends AbstractWorkflowTest {
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "37 CFR Document Generation"),
 					"max-limit-validation", "37 CFR: Maximum input limit validation", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
+			utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+					"cfrdocgen", "37 CFR Document Generation", "37 CFR: Maximum input limit validation",
+					null, null, 100.0, 0, 0, true, "NOT APPLIED (Validation / No output file to compare)",
+					java.util.Collections.emptyList()));
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -120,6 +125,10 @@ public class Cfr37Test extends AbstractWorkflowTest {
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "37 CFR Document Generation"),
 					"length-validation", "37 CFR: Incorrect application number length validation", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
+			utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+					"cfrdocgen", "37 CFR Document Generation", "37 CFR: Incorrect application number length validation",
+					null, null, 100.0, 0, 0, true, "NOT APPLIED (Validation / No output file to compare)",
+					java.util.Collections.emptyList()));
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -282,6 +291,10 @@ public class Cfr37Test extends AbstractWorkflowTest {
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "37 CFR Document Generation"),
 						scenarioKey, utils.OutputFileWorkflowManager.resolveCfrScenarioTitle(scenarioKey), null, null, null, true, 0, 0, 0, 0, 0,
 						null, "NOT APPLIED (Validation / No output file to compare)", null));
+				utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+						"cfrdocgen", "37 CFR Document Generation", utils.OutputFileWorkflowManager.resolveCfrScenarioTitle(scenarioKey),
+						null, null, 100.0, 0, 0, true, "NOT APPLIED (Validation / No output file to compare)",
+						java.util.Collections.emptyList()));
 				// Return early to skip signature and completion verification
 				return;
 			}
@@ -371,6 +384,25 @@ public class Cfr37Test extends AbstractWorkflowTest {
 						Log.error("[Cfr37Test] Phase 2 PDF Comparison FAILED for scenario " + scenarioKey + ": " + e.getMessage());
 						softAssert.fail("PDF comparison failed for scenario [" + scenarioKey + "]: " + e.getMessage());
 					}
+
+					// Phase 3: Live USPTO API Data Verification for All Scenarios
+					Log.info("[Cfr37Test] Initiating Phase 3 Live USPTO API Data Verification for scenario: " + scenarioKey);
+					try {
+						utils.api.intents.Cfr37ApiComparator apiComparator = new utils.api.intents.Cfr37ApiComparator();
+						String fullScenarioTitle = utils.OutputFileWorkflowManager.resolveCfrScenarioTitle(scenarioKey);
+						utils.api.intents.Cfr37ApiComparator.Cfr37ApiResult apiResult = apiComparator.verifyScenario(
+								scenarioKey, fullScenarioTitle, downloadedFile);
+						if (!apiResult.isPassed()) {
+							Log.warn("[Cfr37Test] Live API verification recorded discrepancies for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+							softAssert.fail("37 CFR Live API verification failed for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+						} else {
+							Log.info(String.format("[Cfr37Test] Live API verification PASSED 100%% for %s (%d/%d fields matched)",
+									scenarioKey, apiResult.getMatchedCount(), apiResult.getTotalEvaluated()));
+						}
+					} catch (Exception e) {
+						Log.error("[Cfr37Test] Phase 3 Live USPTO API Data Verification error for " + scenarioKey + ": " + e.getMessage(), e);
+						softAssert.fail("37 CFR Live API verification threw exception for " + scenarioKey + ": " + e.getMessage());
+					}
 				}
 			}
 
@@ -409,4 +441,106 @@ public class Cfr37Test extends AbstractWorkflowTest {
 			Log.warn("[Cfr37Test] Could not ensure GPOA.pdf exists: " + e.getMessage());
 		}
 	}
+
+	@Test(priority = 16, description = "37 CFR: Standalone Live USPTO API Data Validation for Scenario 1")
+	public void test37CFR_Scenario1_LiveApiValidationOnly() throws Exception {
+		SoftAssert softAssert = new SoftAssert();
+		try {
+			Path sourceDir = OutputFileWorkflowManager.resolveSourceRoot(config);
+			Path sampleZip = sourceDir.resolve("Document Generation/37 CFR/37 CFR Valid inputs with signature.zip");
+			if (!Files.exists(sampleZip)) {
+				sampleZip = Paths.get("source", "Document Generation", "37 CFR", "37 CFR Valid inputs with signature.zip");
+			}
+			Log.info("[Cfr37Test] Running standalone live API validation on file: " + sampleZip.toAbsolutePath());
+			softAssert.assertTrue(Files.exists(sampleZip), "Sample ZIP file not found for standalone verification: " + sampleZip);
+			
+			utils.api.intents.Cfr37ApiComparator apiComparator = new utils.api.intents.Cfr37ApiComparator();
+			utils.api.intents.Cfr37ApiComparator.Cfr37ApiResult result = apiComparator.verifyScenario1("Scenario 1 (Valid with Signature)", sampleZip);
+			
+			softAssert.assertTrue(result.isPassed(), "Live API validation failed with discrepancies: " + result.getDiscrepancies());
+			softAssert.assertEquals(result.getMismatchedCount(), 0, "Mismatched count should be 0");
+			softAssert.assertTrue(result.getMatchedCount() > 0, "Matched count should be > 0");
+		} catch (Exception e) {
+			Log.error("[Cfr37Test] Standalone live API verification error: " + e.getMessage(), e);
+			softAssert.fail("Standalone live API verification error: " + e.getMessage());
+		} finally {
+			softAssert.assertAll();
+		}
+	}
+
+	@Test(priority = 17, description = "37 CFR: Standalone Live USPTO API Data Validation for All Scenarios")
+	public void test37CFR_AllScenarios_LiveApiValidationOnly() throws Exception {
+		SoftAssert softAssert = new SoftAssert();
+		try {
+			Path sourceDir = OutputFileWorkflowManager.resolveSourceRoot(config);
+			Path cfrDir = sourceDir.resolve("Document Generation/37 CFR");
+			if (!Files.exists(cfrDir)) {
+				cfrDir = Paths.get("source", "Document Generation", "37 CFR");
+			}
+			if (!Files.exists(cfrDir)) {
+				cfrDir = Paths.get("PROD_JUNE", "source", "Document Generation", "37 CFR");
+			}
+
+			String[][] scenarioDefs = new String[][] {
+				{"valid-with-sig", "37 CFR Valid inputs with signature", "37 CFR Valid inputs with signature.zip"},
+				{"valid-no-sig", "37 CFR Valid inputs without signature", "37 CFR Valid inputs without signature.zip"},
+				{"mixed-with-sig", "37 CFR Mixed inputs with signature", "37 CFR Mixed inputs with signature.zip"},
+				{"mixed-no-sig", "37 CFR Mixed inputs without signature", "37 CFR Mixed inputs without signature.zip"},
+				{"poa-with-gpoa-146-no-with-sig", "37 CFR POA With GPOA Attachment (1.46 = No, With Signature)", "37 CFR POA With GPOA Attachment (1.46 = No, With Signature).zip"},
+				{"poa-with-gpoa-146-no-no-sig", "37 CFR POA With GPOA Attachment (1.46 = No, Without Signature)", "37 CFR POA With GPOA Attachment (1.46 = No, Without Signature).zip"},
+				{"poa-with-gpoa-146-yes-with-sig", "37 CFR POA With GPOA Attachment (1.46 = Yes, With Signature)", "37 CFR POA With GPOA Attachment (1.46 = Yes, With Signature).zip"},
+				{"poa-with-gpoa-146-yes-no-sig", "37 CFR POA With GPOA Attachment (1.46 = Yes, Without Signature)", "37 CFR POA With GPOA Attachment (1.46 = Yes, Without Signature).zip"},
+				{"poa-without-gpoa-146-no-with-sig", "37 CFR POA Generate Without GPOA (1.46 = No, With Signature)", "37 CFR POA Generate Without GPOA (1.46 = No, With Signature).zip"},
+				{"poa-without-gpoa-146-no-no-sig", "37 CFR POA Generate Without GPOA (1.46 = No, Without Signature)", "37 CFR POA Generate Without GPOA (1.46 = No, Without Signature).zip"},
+				{"poa-without-gpoa-146-yes-with-sig", "37 CFR POA Generate Without GPOA (1.46 = Yes, With Signature)", "37 CFR POA Generate Without GPOA (1.46 = Yes, With Signature).zip"},
+				{"poa-without-gpoa-146-yes-no-sig", "37 CFR POA Generate Without GPOA (1.46 = Yes, Without Signature)", "37 CFR POA Generate Without GPOA (1.46 = Yes, Without Signature).zip"}
+			};
+
+			utils.api.intents.Cfr37ApiComparator apiComparator = new utils.api.intents.Cfr37ApiComparator();
+			Log.info(String.format("[Cfr37Test] Starting Standalone Live API Data Validation across all %d scenarios...", scenarioDefs.length));
+
+			int passedScenarios = 0;
+			int totalFields = 0;
+			int matchedFields = 0;
+
+			for (String[] def : scenarioDefs) {
+				String key = def[0];
+				String name = def[1];
+				String zipName = def[2];
+				Path zipPath = cfrDir.resolve(zipName);
+
+				softAssert.assertTrue(Files.exists(zipPath), "Baseline ZIP does not exist: " + zipPath);
+				if (!Files.exists(zipPath)) {
+					Log.error("[Cfr37Test] Missing baseline ZIP for scenario: " + name + " -> " + zipPath);
+					continue;
+				}
+
+				utils.api.intents.Cfr37ApiComparator.Cfr37ApiResult result = apiComparator.verifyScenario(key, name, zipPath);
+				softAssert.assertTrue(result.isPassed(), "Live API validation failed for " + name + ": " + result.getDiscrepancies());
+				softAssert.assertEquals(result.getMismatchedCount(), 0, "Mismatched fields should be 0 for " + name);
+
+				if (result.isPassed()) {
+					passedScenarios++;
+				}
+				totalFields += result.getTotalEvaluated();
+				matchedFields += result.getMatchedCount();
+			}
+
+			Log.info(String.format("\n==================================================================\n"
+					+ " [Cfr37Test] ALL 12 SCENARIOS LIVE API VERIFICATION COMPLETE\n"
+					+ " Passed Scenarios: %d/%d\n"
+					+ " Fields Verified: %d (Matched: %d | Discrepancies: %d)\n"
+					+ " Overall Score: %.2f%%\n"
+					+ "==================================================================",
+					passedScenarios, scenarioDefs.length, totalFields, matchedFields, (totalFields - matchedFields),
+					totalFields > 0 ? (matchedFields * 100.0) / totalFields : 100.0));
+
+		} catch (Exception e) {
+			Log.error("[Cfr37Test] Standalone live API verification error across all scenarios: " + e.getMessage(), e);
+			softAssert.fail("Standalone live API verification error: " + e.getMessage());
+		} finally {
+			softAssert.assertAll();
+		}
+	}
+
 }

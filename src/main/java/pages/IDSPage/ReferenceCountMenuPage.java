@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class referenceCountMenuPage extends BasePage {
+public class ReferenceCountMenuPage extends BasePage {
 
 
     private static final Duration UI_TIMEOUT = Duration.ofSeconds(30);
@@ -96,7 +96,7 @@ public class referenceCountMenuPage extends BasePage {
     private final StatusPagePoller statusPagePoller;
     private final StepLog log = new StepLog();
 
-    public referenceCountMenuPage(WebDriver driver) {
+    public ReferenceCountMenuPage(WebDriver driver) {
         super(driver);
         this.dropdown = new IdsDropdownHelper(driver);
         this.queryInput = new QueryInputHelper(driver);

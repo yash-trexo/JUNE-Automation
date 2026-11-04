@@ -285,22 +285,27 @@ public class FAQsPage extends BasePage {
         expandDropdown(appGen);
         System.out.println("Clicked AppGen");
 
-        // AppGen is now split by filing type, and every filing type is still "Coming Soon".
-        // When real FAQs are published, switch a subcategory to runSubcategoryFAQs(...) with its
-        // own data array (AppGenFAQData.APP_GEN holds the previous flat list of questions).
-        By[] subcategories = {
-                appGenNonProvisionalSub, appGenProvisionalSub, appGenContinuationInPartSub,
-                appGen371Sub, appGenBypassContinuationSub, appGenDivisionalSub, appGenContinuationSub
-        };
-        String[] subcategoryNames = {
-                "Non Provisional", "Provisional", "Continuation In Part",
-                "371 application", "Bypass Continuation", "Divisional", "Continuation"
-        };
-        verifySubcategories(subcategories, subcategoryNames);
-        System.out.println("  All " + subcategories.length + " AppGen subcategories verified");
+        if (!driver.findElements(appGenNonProvisionalSub).isEmpty()) {
+            By[] subcategories = {
+                    appGenNonProvisionalSub, appGenProvisionalSub, appGenContinuationInPartSub,
+                    appGen371Sub, appGenBypassContinuationSub, appGenDivisionalSub, appGenContinuationSub
+            };
+            String[] subcategoryNames = {
+                    "Non Provisional", "Provisional", "Continuation In Part",
+                    "371 application", "Bypass Continuation", "Divisional", "Continuation"
+            };
+            verifySubcategories(subcategories, subcategoryNames);
+            System.out.println("  All " + subcategories.length + " AppGen subcategories verified");
 
-        for (int i = 0; i < subcategories.length; i++) {
-            runComingSoon(subcategories[i], "AppGen - " + subcategoryNames[i]);
+            for (int i = 0; i < subcategories.length; i++) {
+                runComingSoon(subcategories[i], "AppGen - " + subcategoryNames[i]);
+            }
+        } else {
+            FAQEntry[] faqs = AppGenFAQData.APP_GEN;
+            System.out.println("Verifying AppGen direct FAQs: " + faqs.length + " questions");
+            for (int i = 0; i < faqs.length; i++) {
+                verifyAccordionSoft(faqs[i], "AppGen");
+            }
         }
     }
 

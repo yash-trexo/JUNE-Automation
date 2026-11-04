@@ -31,7 +31,7 @@ import java.util.zip.ZipFile;
  * {@code pages.IDSPage.helpers}; this class only owns what's specific to this
  * workflow - the download-link wait, and the zip/PDF/API validation.
  */
-public class documentDownloaderMenuPage extends BasePage {
+public class DocumentDownloaderMenuPage extends BasePage {
 
 
     private static final Duration UI_TIMEOUT = Duration.ofSeconds(28);
@@ -147,7 +147,7 @@ public class documentDownloaderMenuPage extends BasePage {
     private final StatusPagePoller statusPagePoller;
     private final StepLog log = new StepLog();
 
-    public documentDownloaderMenuPage(WebDriver driver) {
+    public DocumentDownloaderMenuPage(WebDriver driver) {
         super(driver);
         this.dropdown = new IdsDropdownHelper(driver);
         this.queryInput = new QueryInputHelper(driver);

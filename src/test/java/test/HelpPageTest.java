@@ -9,25 +9,43 @@ import pages.help.HelpPage;
 import utils.WaitUtils;
 
 @IntentPriority(90)
-public class helpPageTest extends BaseTest {
+public class HelpPageTest extends BaseTest {
 
     private HelpPage helpPage;
 
     @BeforeClass
     public void setUpHelpPage() {
+        login();
+        helpPage = new HelpPage(getDriver());
+        helpPage.verifyLoggedIn();
+        helpPage.clickJuneIcon();
+    }
+
+    @org.testng.annotations.BeforeMethod
+    public void ensureLoggedIn() {
+        try {
+            if (getDriver().getCurrentUrl().contains("/login")) {
+                login();
+                helpPage.clickJuneIcon();
+                WaitUtils.waitForPageToLoadCompletely(getDriver(), 5);
+            } else if (!getDriver().findElements(org.openqa.selenium.By.xpath("//img[@alt='JUNE']")).isEmpty()) {
+                helpPage.clickJuneIcon();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void login() {
+        getDriver().get(config.getProperty("url"));
         LoginPage loginPage = new LoginPage(getDriver());
         loginPage.enterUsername(config.getProperty("username"));
         loginPage.enterPassword(config.getProperty("password"));
         loginPage.clickSignin();
         WaitUtils.waitForPageToLoadCompletely(getDriver(), 10);
-        helpPage = new HelpPage(getDriver());
-        helpPage.verifyLoggedIn();
     }
 
     @Test(priority = 1, description = "Verify all Help menu options are displayed")
     public void testHelpPage() {
         System.out.println("Starting test case 1 for helpPage");
-        helpPage.clickJuneIcon();
         helpPage.clickHelpIcon();
         helpPage.checkHelpMenuOptions();
     }

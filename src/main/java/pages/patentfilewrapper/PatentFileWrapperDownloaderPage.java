@@ -337,25 +337,21 @@ public class PatentFileWrapperDownloaderPage extends BasePage {
         currentStep = description;
         failLineLogged = false;
         resultLineLogged = false;
-        Log.info("STEP: {}", description);
     }
 
     private void failReported(String reason) {
-        Log.info("  FAIL: {}", reason);
+        Log.error("  FAIL: {}", reason);
         failLineLogged = true;
     }
 
-    // Logs Expected / Actual on two short lines, then asserts (ignoring stray whitespace).
+    // Asserts expected vs actual ignoring stray whitespace; logs only upon failure.
     private void checkText(String what, String expected, String actual) {
         String expectedText = expected.replaceAll("\\s+", " ").trim();
         String actualText = actual.replaceAll("\\s+", " ").trim();
-        Log.info("  Expected: {}", expectedText);
-        Log.info("  Actual:   {}", actualText);
         if (!actualText.equals(expectedText)) {
-            failReported(what + " text does not match");
+            failReported(what + " text does not match. Expected='" + expectedText + "', Actual='" + actualText + "'");
         }
         Assert.assertEquals(actualText, expectedText, what + " - text does not match");
-        Log.info("  PASS: {} text matches", what);
     }
 
     // Any failure inside a step gets a FAIL line (unless a check already wrote one) and one RESULT line, then

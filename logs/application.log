@@ -1,12 +1,419 @@
-2026-08-27 10:06:44 INFO  ExecutionRetentionManager - Execution Retention Started
-2026-08-27 10:06:44 INFO  ExecutionRetentionManager - Total Runs Found: 6
-2026-08-27 10:06:44 INFO  ExecutionRetentionManager - Retention Limit: 5
-2026-08-27 10:06:44 INFO  ExecutionRetentionManager - Runs Retained: 5
-2026-08-27 10:06:44 INFO  ExecutionRetentionManager - Runs Deleted: 1
-2026-08-27 10:06:44 INFO  ExecutionRetentionManager - Execution Retention Completed Successfully
-2026-08-27 10:06:44 WARN  BaseTest - No browser parameter provided, defaulting to Chrome
-2026-08-27 10:06:44 INFO  BaseTest - Starting browser: chrome
-2026-08-27 10:06:59 INFO  BaseTest - Closing browser
-2026-08-27 10:06:59 WARN  BaseTest - No browser parameter provided, defaulting to Chrome
-2026-08-27 10:06:59 INFO  BaseTest - Starting browser: chrome
-2026-08-27 10:07:19 INFO  BaseTest - Closing browser
+2026-11-03 16:02:42 INFO  Automation - [PoaRevocationAddressChangeApiComparator] Copied report to run directory: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Automation\PROD_JUNE\ExecutionResults\Run_20261103_143350\API_Comparision\PoA_Revocation_Address_Change_API_Comparison_Report.xlsx
+2026-11-03 16:02:42 INFO  Automation - 
+====================================================================
+ POA / REVOCATION OF POA / ADDRESS CHANGE LIVE API DATA VERIFICATION: PASSED [✓]
+====================================================================
+ Scenario       : PoA / Revocation of PoA: Mixed valid and invalid application numbers with default UI + mandatory fields + signature
+ Target File    : Change of Correspondence Address Mixed inputs with signature.zip
+ PDF Documents  : 2
+ Fields Checked : 10 (Matched: 10 | Mismatched: 0)
+ Match Score    : 100.00%
+ Excel Report   : C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Automation\PROD_JUNE\ExecutionResults\Run_20261103_143350\API_Comparision\PoA_Revocation_Address_Change_API_Comparison_Report.xlsx
+====================================================================
+2026-11-03 16:02:42 INFO  Automation - 
+==================================================================
+ [PoaRevocationAddressChangeTest] ALL BASELINE SCENARIOS LIVE API VERIFICATION COMPLETE
+ Passed Scenarios: 2/2
+ Fields Verified: 25 (Matched: 25 | Discrepancies: 0)
+ Overall Score: 100.00%
+==================================================================
+2026-11-03 16:02:42 INFO  Automation - [PoaRevocationAddressChangeTest] Browser not on dashboard. Performing standard login.
+2026-11-03 16:02:42 INFO  Automation - [PoaRevocationAddressChangeTest] Logging in.
+2026-11-03 16:02:54 INFO  Automation - [PlatformRetry] Spinner/loader disappeared.
+2026-11-03 16:02:58 INFO  Automation - [PlatformRetry] Spinner/loader disappeared.
+2026-11-03 16:02:58 INFO  Automation - [PoaRevocationAddressChangeTest] Executing Scenario 10: Request Cancellation
+2026-11-03 16:02:59 INFO  Automation - [PlatformRetry] Spinner/loader disappeared.
+2026-11-03 16:03:02 INFO  Automation - [JuneChatPage] Textarea is not empty, retrying submit click via JS...
+2026-11-03 16:03:04 INFO  Automation - [PlatformRetry] Spinner/loader disappeared.
+2026-11-03 16:03:06 INFO  Automation - [PlatformRetry] Spinner/loader disappeared.
+2026-11-03 16:03:06 INFO  Automation - [PoaRevocationAddressChangeTest] Verified modal closed successfully: true
+2026-11-03 16:03:06 INFO  Automation - [PoaRevocationAddressChangeTest] Logging out.
+2026-11-03 16:03:08 INFO  Automation - Closing browser
+2026-11-03 16:03:09 WARN  Automation - No browser parameter provided, defaulting to Chrome
+2026-11-03 16:03:09 INFO  Automation - Starting browser: chrome
+2026-11-03 16:07:50 INFO  Automation - Closing browser
+2026-11-03 16:07:50 WARN  Automation - No browser parameter provided, defaulting to Chrome
+2026-11-03 16:07:50 INFO  Automation - Starting browser: chrome
+2026-11-03 16:08:02 INFO  Automation - [DocumentDownloader] Logging in.
+2026-11-03 16:08:11 INFO  Automation - Opened the IDS dropdown
+2026-11-03 16:08:14 INFO  Automation - Submitted the query
+2026-11-03 16:08:14 INFO  Automation - RESULT: empty submit was rejected, as expected
+2026-11-03 16:08:14 INFO  Automation - Entered query (1 line(s)):    
+2026-11-03 16:08:15 INFO  Automation - Submitted the query
+2026-11-03 16:08:15 INFO  Automation - RESULT: whitespace-only submit was rejected, as expected
+2026-11-03 16:08:16 INFO  Automation - Entered query (1 line(s)): dasdsafsafeqa
+2026-11-03 16:08:16 INFO  Automation - Submitted the query
+2026-11-03 16:08:16 INFO  Automation - RESULT: invalid application number 'dasdsafsafeqa' was rejected, as expected
+2026-11-03 16:08:17 INFO  Automation - Entered query (1 line(s)): 123456789012345
+2026-11-03 16:08:17 INFO  Automation - Submitted the query
+2026-11-03 16:08:17 INFO  Automation - RESULT: invalid application number '123456789012345' was rejected, as expected
+2026-11-03 16:08:17 INFO  Automation - Entered query (1 line(s)): 1111@111111
+2026-11-03 16:08:17 INFO  Automation - Submitted the query
+2026-11-03 16:08:17 INFO  Automation - RESULT: invalid application number '1111@111111' was rejected, as expected
+2026-11-03 16:08:18 INFO  Automation - Entered query (1 line(s)): 99999999
+2026-11-03 16:08:18 INFO  Automation - Submitted the query
+2026-11-03 16:08:19 INFO  Automation - RESULT: '99999999' was reported as not available, as expected
+2026-11-03 16:08:19 INFO  Automation - Clicked YES to continue with '1449 and 892 Downloader'
+2026-11-03 16:08:19 INFO  Automation - RESULT: chat is ready for the next request
+2026-11-03 16:08:20 INFO  Automation - Entered query (1 line(s)): 16999215
+2026-11-03 16:08:20 INFO  Automation - Submitted the query
+2026-11-03 16:08:31 INFO  Automation - RESULT: downloaded 1793702300533_1449&892_03-Nov-2026.zip (692 KB)
+2026-11-03 16:08:33 INFO  Automation - USPTO API — application 16999215: HTTP 200
+2026-11-03 16:08:33 INFO  Automation - USPTO API — application 16999215: 60 document entries found
+2026-11-03 16:08:33 INFO  Automation - Application 16999215: number of 1449 in zip is 1 and 892 in zip is 2
+2026-11-03 16:08:33 INFO  Automation - Application 16999215: number of 1449 in API is 1 and 892 in API is 2
+2026-11-03 16:08:33 INFO  Automation - RESULT: zip contents are valid for 16999215
+2026-11-03 16:08:34 INFO  Automation - Clicked YES to continue with '1449 and 892 Downloader'
+2026-11-03 16:08:34 INFO  Automation - RESULT: chat is ready for the next request
+2026-11-03 16:08:35 INFO  Automation - Entered query (2 line(s)): 17954142 | 18139333
+2026-11-03 16:08:35 INFO  Automation - Submitted the query
+2026-11-03 16:08:48 INFO  Automation - RESULT: downloaded 1793702315731_1449&892_03-Nov-2026.zip (491 KB)
+2026-11-03 16:08:49 INFO  Automation - USPTO API — application 17954142: HTTP 200
+2026-11-03 16:08:49 INFO  Automation - USPTO API — application 17954142: 35 document entries found
+2026-11-03 16:08:49 INFO  Automation - Application 17954142: number of 1449 in zip is 1 and 892 in zip is 1
+2026-11-03 16:08:49 INFO  Automation - Application 17954142: number of 1449 in API is 1 and 892 in API is 1
+2026-11-03 16:08:50 INFO  Automation - USPTO API — application 18139333: HTTP 200
+2026-11-03 16:08:50 INFO  Automation - USPTO API — application 18139333: 26 document entries found
+2026-11-03 16:08:50 INFO  Automation - Application 18139333: number of 1449 in zip is 1 and 892 in zip is 1
+2026-11-03 16:08:50 INFO  Automation - Application 18139333: number of 1449 in API is 1 and 892 in API is 1
+2026-11-03 16:08:50 INFO  Automation - RESULT: zip contents are valid for 17954142, 18139333
+2026-11-03 16:08:50 INFO  Automation - Clicked YES to continue with '1449 and 892 Downloader'
+2026-11-03 16:08:50 INFO  Automation - RESULT: chat is ready for the next request
+2026-11-03 16:08:52 INFO  Automation - Entered query (1 line(s)): 16999215,16999215,16999215
+2026-11-03 16:08:52 INFO  Automation - Submitted the query
+2026-11-03 16:08:59 INFO  Automation - Clicked the 'Download' link for Request ID 1793702332417
+2026-11-03 16:09:02 INFO  Automation - RESULT: Request ID 1793702332417 - batch was accepted without error
+2026-11-03 16:09:03 INFO  Automation - Clicked YES to continue with '1449 and 892 Downloader'
+2026-11-03 16:09:03 INFO  Automation - RESULT: chat is ready for the next request
+2026-11-03 16:09:04 INFO  Automation - Entered query (1 line(s)): 17742516,22222111,99999999
+2026-11-03 16:09:04 INFO  Automation - Submitted the query
+2026-11-03 16:09:37 INFO  Automation - Clicked 'click here' - navigating to the status page for Request ID 1793702344879
+2026-11-03 16:09:39 INFO  Automation - Clicked refresh - waiting for the status list to reload
+2026-11-03 16:09:45 INFO  Automation - Request ID 1793702344879 is 'Pending' - refreshing and re-checking before reading its errors
+2026-11-03 16:09:51 INFO  Automation - Clicked 'View More Errors' for Request ID 1793702344879
+2026-11-03 16:09:53 INFO  Automation - RESULT: Request ID 1793702344879 - 2 error line(s) reported: [22222111 : The input application number is not available, 99999999 : The input application number is not available]
+2026-11-03 16:09:53 INFO  Automation - Clicked NO - exiting the '1449 and 892 Downloader' workflow
+2026-11-03 16:09:53 INFO  Automation - RESULT: workflow exited, the chat is back at its default prompt
+2026-11-03 16:09:53 INFO  Automation - Entered intent as query: 1449 and 892 Downloader
+2026-11-03 16:09:53 INFO  Automation - Submitted the query
+2026-11-03 16:09:55 INFO  Automation - Entered query (1 line(s)): 18210779
+2026-11-03 16:09:55 INFO  Automation - Submitted the query
+2026-11-03 16:10:03 INFO  Automation - RESULT: downloaded 1793702395330_1449&892_03-Nov-2026.zip (189 KB)
+2026-11-03 16:10:04 INFO  Automation - USPTO API — application 18210779: HTTP 200
+2026-11-03 16:10:04 INFO  Automation - USPTO API — application 18210779: 71 document entries found
+2026-11-03 16:10:04 INFO  Automation - Application 18210779: number of 1449 in zip is 1 and 892 in zip is 1
+2026-11-03 16:10:04 INFO  Automation - Application 18210779: number of 1449 in API is 1 and 892 in API is 1
+2026-11-03 16:10:04 INFO  Automation - RESULT: zip contents are valid for 18210779
+2026-11-03 16:10:05 INFO  Automation - Clicked NO - exiting the '1449 and 892 Downloader' workflow
+2026-11-03 16:10:05 INFO  Automation - RESULT: workflow exited, the chat is back at its default prompt
+2026-11-03 16:10:05 INFO  Automation - Closing browser
+2026-11-03 16:10:06 WARN  Automation - No browser parameter provided, defaulting to Chrome
+2026-11-03 16:10:06 INFO  Automation - Starting browser: chrome
+2026-11-03 16:10:15 INFO  Automation - [ReferenceCount] Logging in.
+2026-11-03 16:10:25 INFO  Automation - Opened the IDS dropdown
+2026-11-03 16:10:30 INFO  Automation - Entered query (1 line(s)): 17954142
+2026-11-03 16:10:30 INFO  Automation - Submitted the query
+2026-11-03 16:10:34 INFO  Automation - Clicked the 'Download' link for Request ID 1793702430308
+2026-11-03 16:10:36 INFO  Automation - RESULT: Request ID 1793702430308 acknowledged (completed in the chat)
+2026-11-03 16:10:36 INFO  Automation - Clicked YES to continue with 'Reference Count'
+2026-11-03 16:10:37 INFO  Automation - RESULT: chat is ready for the next request
+2026-11-03 16:10:37 INFO  Automation - Entered query (2 line(s)): 18139333 | 16999215
+2026-11-03 16:10:38 INFO  Automation - Submitted the query
+2026-11-03 16:10:41 INFO  Automation - Clicked the 'Download' link for Request ID 1793702438145
+2026-11-03 16:10:42 INFO  Automation - RESULT: Request ID 1793702438145 acknowledged (completed in the chat)
+2026-11-03 16:10:43 INFO  Automation - Clicked NO - exiting the 'Reference Count' workflow
+2026-11-03 16:10:43 INFO  Automation - RESULT: workflow exited, the chat is back at its default prompt
+2026-11-03 16:10:43 INFO  Automation - Closing browser
+2026-11-03 16:10:43 WARN  Automation - No browser parameter provided, defaulting to Chrome
+2026-11-03 16:10:43 INFO  Automation - Starting browser: chrome
+2026-11-03 16:10:53 INFO  Automation - [ReferenceDownloader] Logging in.
+2026-11-03 16:11:05 INFO  Automation - Opened the IDS dropdown
+2026-11-03 16:11:09 INFO  Automation - Entered query (1 line(s)): US1234567A
+2026-11-03 16:11:09 INFO  Automation - Submitted the query
+2026-11-03 16:11:15 INFO  Automation - RESULT: Request ID 1793702469373 - downloaded Ref.D_1793702469373.zip (305 KB)
+2026-11-03 16:11:15 INFO  Automation - Clicked YES to continue with 'Reference Downloader'
+2026-11-03 16:11:17 INFO  Automation - RESULT: chat is ready for the next request
+2026-11-03 16:11:17 INFO  Automation - Entered query (3 line(s)): US4683202A | DE102015013053A1 | AU2010219336A1
+2026-11-03 16:11:18 INFO  Automation - Submitted the query
+2026-11-03 16:11:19 INFO  Automation - RESULT: Request ID 1793702478048 acknowledged (async) - queued for later delivery; actual completion is verified separately, not here
+2026-11-03 16:11:19 INFO  Automation - Clicked NO - exiting the 'Reference Downloader' workflow
+2026-11-03 16:11:19 INFO  Automation - RESULT: workflow exited
+2026-11-03 16:11:19 INFO  Automation - Closing browser
+2026-11-03 16:11:19 WARN  Automation - No browser parameter provided, defaulting to Chrome
+2026-11-03 16:11:19 INFO  Automation - Starting browser: chrome
+2026-11-03 16:11:30 INFO  Automation - [ReferenceExtractor] Logging in.
+2026-11-03 16:11:40 INFO  Automation - Opened the IDS dropdown
+2026-11-03 16:11:46 INFO  Automation - Clicked 'click here' - navigating to the status page for Request ID 1793702505725
+2026-11-03 16:11:49 INFO  Automation - Clicked refresh - waiting for the status list to reload
+2026-11-03 16:11:55 INFO  Automation - Request ID 1793702505725 is 'Pending' - refreshing once and re-checking
+2026-11-03 16:12:01 INFO  Automation - Clicked the download icon for Request ID 1793702505725
+2026-11-03 16:12:03 INFO  Automation - RESULT: Request ID 1793702505725 acknowledged and checked on the status page
+2026-11-03 16:12:03 INFO  Automation - Clicked YES to continue with 'Reference Extractor'
+2026-11-03 16:12:03 INFO  Automation - RESULT: chat is ready for the next file
+2026-11-03 16:12:07 INFO  Automation - Clicked 'click here' - navigating to the status page for Request ID 1793702525912
+2026-11-03 16:12:09 INFO  Automation - Clicked refresh - waiting for the status list to reload
+2026-11-03 16:12:15 INFO  Automation - Request ID 1793702525912 is 'Pending' - refreshing once and re-checking
+2026-11-03 16:12:21 INFO  Automation - Clicked the download icon for Request ID 1793702525912
+2026-11-03 16:12:22 INFO  Automation - RESULT: Request ID 1793702525912 acknowledged and checked on the status page
+2026-11-03 16:12:22 INFO  Automation - Clicked NO - exiting the 'Reference Extractor' workflow
+2026-11-03 16:12:22 INFO  Automation - RESULT: workflow exited
+2026-11-03 16:12:22 INFO  Automation - Closing browser
+2026-11-03 16:12:23 WARN  Automation - No browser parameter provided, defaulting to Chrome
+2026-11-03 16:12:23 INFO  Automation - Starting browser: chrome
+2026-11-03 16:12:33 INFO  Automation - [RemoveEmbeddedFonts] Logging in.
+2026-11-03 16:12:43 INFO  Automation - Opened the IDS dropdown
+2026-11-03 16:12:54 INFO  Automation - RESULT: Request ID 1793702568524 - downloaded processed_1793702568524.pdf (16 KB)
+2026-11-03 16:12:54 INFO  Automation - Clicked YES to continue with 'Embedded Fonts Removal'
+2026-11-03 16:12:54 INFO  Automation - RESULT: chat is ready for the next file
+2026-11-03 16:12:59 INFO  Automation - RESULT: Request ID 1793702576828 - downloaded processed_1793702576828.pdf (16 KB)
+2026-11-03 16:12:59 INFO  Automation - Clicked NO - exiting the 'Embedded Fonts Removal' workflow
+2026-11-03 16:12:59 INFO  Automation - RESULT: workflow exited
+2026-11-03 16:12:59 INFO  Automation - Closing browser
+2026-11-03 16:12:59 WARN  Automation - No browser parameter provided, defaulting to Chrome
+2026-11-03 16:12:59 INFO  Automation - Starting browser: chrome
+2026-11-03 16:13:11 INFO  Automation - [Sb08Generator] Logging in.
+2026-11-03 16:13:20 INFO  Automation - Opened the IDS dropdown
+2026-11-03 16:13:25 INFO  Automation - Entered query (1 line(s)): 11111111
+2026-11-03 16:13:25 INFO  Automation - Submitted the query
+2026-11-03 16:13:26 INFO  Automation - Entered query (1 line(s)): WO2008089627
+2026-11-03 16:13:26 INFO  Automation - Submitted the query
+2026-11-03 16:13:31 INFO  Automation - RESULT: Request ID 1793702607666 - downloaded 10050032-1_IDS_1793702608098.zip (25 KB), DOCX format
+2026-11-03 16:13:31 INFO  Automation - Clicked YES to continue with 'SB-08 Generator'
+2026-11-03 16:13:32 INFO  Automation - RESULT: chat is ready for the next round
+2026-11-03 16:13:33 INFO  Automation - Entered query (1 line(s)): 11111111
+2026-11-03 16:13:33 INFO  Automation - Submitted the query
+2026-11-03 16:13:34 INFO  Automation - Entered query (1 line(s)): WO2008089627,US20180066055A1
+2026-11-03 16:13:34 INFO  Automation - Submitted the query
+2026-11-03 16:13:40 INFO  Automation - RESULT: Request ID 1793702616128 - downloaded 10050032-1_IDS_1793702616474.zip (1096 KB), PDF format
+2026-11-03 16:13:40 INFO  Automation - Clicked YES to continue with 'SB-08 Generator'
+2026-11-03 16:13:41 INFO  Automation - RESULT: chat is ready for the next round
+2026-11-03 16:13:42 INFO  Automation - Entered query (1 line(s)): US20180066055A1,WO2006101187
+2026-11-03 16:13:42 INFO  Automation - Submitted the query
+2026-11-03 16:13:48 INFO  Automation - RESULT: Request ID 1793702624195 - downloaded SB-08_IDS_1793702624480.zip (1096 KB), PDF format
+2026-11-03 16:13:50 INFO  Automation - Clicked NO - exiting the 'SB-08 Generator' workflow
+2026-11-03 16:13:50 INFO  Automation - RESULT: workflow exited, the chat is back at its default prompt
+2026-11-03 16:13:50 INFO  Automation - Closing browser
+2026-11-03 16:13:51 WARN  Automation - No browser parameter provided, defaulting to Chrome
+2026-11-03 16:13:51 INFO  Automation - Starting browser: chrome
+2026-11-03 16:14:03 INFO  Automation - [OathDecAdsDownloader] Logging in.
+2026-11-03 16:14:14 INFO  Automation -   Clicked the menu item
+2026-11-03 16:14:16 INFO  Automation - Submitted the query
+2026-11-03 16:14:17 INFO  Automation -   PASS: the chat did not move on
+2026-11-03 16:14:17 INFO  Automation - RESULT: empty submit was rejected, as expected
+2026-11-03 16:14:17 INFO  Automation - Entered query (1 line(s)):    
+2026-11-03 16:14:19 INFO  Automation - Submitted the query
+2026-11-03 16:14:19 INFO  Automation -   PASS: the chat did not move on
+2026-11-03 16:14:19 INFO  Automation - RESULT: whitespace-only submit was rejected, as expected
+2026-11-03 16:14:19 INFO  Automation - Entered query (1 line(s)): dasdsafsafeqa
+2026-11-03 16:14:19 INFO  Automation - Submitted the query
+2026-11-03 16:14:20 INFO  Automation -   PASS: the chat did not move on
+2026-11-03 16:14:20 INFO  Automation - RESULT: invalid application number 'dasdsafsafeqa' was rejected, as expected
+2026-11-03 16:14:20 INFO  Automation - Entered query (1 line(s)): 123456789012345
+2026-11-03 16:14:20 INFO  Automation - Submitted the query
+2026-11-03 16:14:20 INFO  Automation -   PASS: the chat did not move on
+2026-11-03 16:14:20 INFO  Automation - RESULT: invalid application number '123456789012345' was rejected, as expected
+2026-11-03 16:14:21 INFO  Automation - Entered query (1 line(s)): 1111@111111
+2026-11-03 16:14:21 INFO  Automation - Submitted the query
+2026-11-03 16:14:21 INFO  Automation -   PASS: the chat did not move on
+2026-11-03 16:14:21 INFO  Automation - RESULT: invalid application number '1111@111111' was rejected, as expected
+2026-11-03 16:14:24 INFO  Automation - Entered query (11 line(s)): 18377725 | 18364994 | 18207141 | 18192032 | 18191267 | 18185580 | 18168188 | 18159933 | 18159894 | 18158038 | 18205011
+2026-11-03 16:14:25 INFO  Automation - Submitted the query
+2026-11-03 16:14:25 INFO  Automation -   PASS: the chat did not move on
+2026-11-03 16:14:25 INFO  Automation - RESULT: more than 10 application numbers was rejected, as expected
+2026-11-03 16:14:25 INFO  Automation - Entered query (1 line(s)): 18205011
+2026-11-03 16:14:26 INFO  Automation - Submitted the query
+2026-11-03 16:14:26 INFO  Automation -   Submitted the query
+2026-11-03 16:14:31 INFO  Automation -   PASS: request completed - Request ID 1793702666260
+2026-11-03 16:14:32 INFO  Automation -   Clicked the Download link for Request ID 1793702666260
+2026-11-03 16:14:34 INFO  Automation - RESULT: Request ID 1793702666260 - downloaded 1793702666260_Oath_ADSfiles 03-NOV-2026.zip (1246 KB)
+2026-11-03 16:14:35 INFO  Automation - Clicked YES to continue with 'Oath/Dec & ADS Downloader'
+2026-11-03 16:14:35 INFO  Automation - RESULT: chat is ready for the next request
+2026-11-03 16:14:37 INFO  Automation - Entered query (3 line(s)): 17718052 | 18450994 | 18377738
+2026-11-03 16:14:37 INFO  Automation - Submitted the query
+2026-11-03 16:14:37 INFO  Automation -   Submitted the query
+2026-11-03 16:14:51 INFO  Automation -   PASS: request completed - Request ID 1793702677325
+2026-11-03 16:14:52 INFO  Automation -   Clicked the Download link for Request ID 1793702677325
+2026-11-03 16:14:53 INFO  Automation - RESULT: Request ID 1793702677325 - downloaded 1793702677325_Oath_ADSfiles 03-NOV-2026.zip (2483 KB)
+2026-11-03 16:14:54 INFO  Automation - Clicked YES to continue with 'Oath/Dec & ADS Downloader'
+2026-11-03 16:14:54 INFO  Automation - RESULT: chat is ready for the next request
+2026-11-03 16:14:58 INFO  Automation - Entered query (10 line(s)): 18377725 | 18364994 | 18207141 | 18192032 | 18191267 | 18185580 | 18168188 | 18159933 | 18159894 | 18158038
+2026-11-03 16:14:58 INFO  Automation - Submitted the query
+2026-11-03 16:14:58 INFO  Automation -   Submitted the query
+2026-11-03 16:15:27 INFO  Automation -   PASS: request completed - Request ID 1793702698787
+2026-11-03 16:15:28 INFO  Automation -   Clicked the Download link for Request ID 1793702698787
+2026-11-03 16:15:31 INFO  Automation - RESULT: Request ID 1793702698787 - downloaded 1793702698787_Oath_ADSfiles 03-NOV-2026.zip (5366 KB)
+2026-11-03 16:15:31 INFO  Automation - Clicked NO - exiting the 'Oath/Dec & ADS Downloader' workflow
+2026-11-03 16:15:31 INFO  Automation - RESULT: workflow exited, the chat is back at its default prompt
+2026-11-03 16:15:31 INFO  Automation -   Clicked the menu item
+2026-11-03 16:15:32 INFO  Automation - Closing browser
+2026-11-03 16:15:32 WARN  Automation - No browser parameter provided, defaulting to Chrome
+2026-11-03 16:15:32 INFO  Automation - Starting browser: chrome
+2026-11-03 16:15:44 INFO  Automation - [OAShellDraft] Logging in.
+2026-11-03 16:15:57 INFO  Automation -   Clicked the menu item
+2026-11-03 16:15:58 INFO  Automation - Entered query (1 line(s)): 18205011
+2026-11-03 16:15:58 INFO  Automation - Submitted the query
+2026-11-03 16:15:58 INFO  Automation -   Submitted the query
+2026-11-03 16:16:02 INFO  Automation -   PASS: GENERATE WITHOUT CLAIMS is active on the claims prompt
+2026-11-03 16:16:02 INFO  Automation -   Clicked 'GENERATE WITHOUT CLAIMS'
+2026-11-03 16:16:33 INFO  Automation -   Backend acknowledged the request - Request ID 1793702762936 (async, result is on the status page)
+2026-11-03 16:16:33 INFO  Automation - Clicked 'click here' - navigating to the status page for Request ID 1793702762936
+2026-11-03 16:16:35 INFO  Automation - Clicked refresh - waiting for the status list to reload
+2026-11-03 16:16:42 INFO  Automation - Request ID 1793702762936 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:16:48 INFO  Automation - Request ID 1793702762936 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:16:54 INFO  Automation - Clicked the download icon for Request ID 1793702762936
+2026-11-03 16:17:00 INFO  Automation - RESULT: Request ID 1793702762936 - downloaded 18205011_Office_Action_Documents-1793702762936.zip (23447 KB)
+2026-11-03 16:17:00 INFO  Automation - Package content OK for 18205011: shell=[C002 1540USCP1.C2_Shell Response to NFOA_2024-03-28.docx], rejection pdf=[Non-Final Rejection.pdf], 11 reference PDF(s)
+2026-11-03 16:17:01 INFO  Automation -   PASS: package contents match the no-claims expectations
+2026-11-03 16:17:01 INFO  Automation - Clicked YES to continue with 'OA Shell Draft'
+2026-11-03 16:17:02 INFO  Automation - RESULT: chat is ready for the next application number
+2026-11-03 16:17:02 INFO  Automation - Entered query (1 line(s)): 18192032
+2026-11-03 16:17:02 INFO  Automation - Submitted the query
+2026-11-03 16:17:02 INFO  Automation -   Submitted the query
+2026-11-03 16:17:07 INFO  Automation -   PASS: GENERATE WITHOUT CLAIMS is active on the claims prompt
+2026-11-03 16:17:07 INFO  Automation -   Attached claims file: claims.docx
+2026-11-03 16:17:08 INFO  Automation - Submitted the query
+2026-11-03 16:17:08 INFO  Automation -   Submitted the query
+2026-11-03 16:17:08 INFO  Automation -   PASS: 'claims.docx' attached and shown in the chat
+2026-11-03 16:17:39 INFO  Automation -   Backend acknowledged the request - Request ID 1793702828048 (async, result is on the status page)
+2026-11-03 16:17:39 INFO  Automation - Clicked 'click here' - navigating to the status page for Request ID 1793702828048
+2026-11-03 16:17:41 INFO  Automation - Clicked refresh - waiting for the status list to reload
+2026-11-03 16:17:49 INFO  Automation - Clicked the download icon for Request ID 1793702828048
+2026-11-03 16:17:51 INFO  Automation - RESULT: Request ID 1793702828048 - downloaded 18192032_Office_Action_Documents-1793702828048.zip (13832 KB)
+2026-11-03 16:17:51 INFO  Automation - Package content OK for 18192032: shell=[210167.2349.4 (P2162)_Shell Response to NFOA_2024-05-21.docx], rejection pdf=[Non-Final Rejection.pdf], 7 reference PDF(s)
+2026-11-03 16:17:51 INFO  Automation -   PASS: package contents match the with-claims expectations
+2026-11-03 16:17:52 INFO  Automation - Clicked NO - exiting the 'OA Shell Draft' workflow
+2026-11-03 16:17:52 INFO  Automation - RESULT: workflow exited, the chat is back at its default prompt
+2026-11-03 16:17:52 INFO  Automation - Closing browser
+2026-11-03 16:17:54 WARN  Automation - No browser parameter provided, defaulting to Chrome
+2026-11-03 16:17:54 INFO  Automation - Starting browser: chrome
+2026-11-03 16:18:06 INFO  Automation - [ClaimsFormatter] Logging in.
+2026-11-03 16:18:19 INFO  Automation -   Clicked the menu item
+2026-11-03 16:18:20 INFO  Automation -   Attached 2 files in one selection
+2026-11-03 16:18:20 INFO  Automation - Submitted the query
+2026-11-03 16:18:20 INFO  Automation -   Submitted the query
+2026-11-03 16:18:21 INFO  Automation -   PASS: no request was created for the rejected submission
+2026-11-03 16:18:26 INFO  Automation -   Error pop-up has no button - waiting for it to close on its own
+2026-11-03 16:18:26 INFO  Automation -   PASS: error pop-up closed
+2026-11-03 16:18:26 INFO  Automation -   Removed 2 leftover attached-file chip(s) from the composer
+2026-11-03 16:18:26 INFO  Automation - RESULT: 2 files were rejected, as expected
+2026-11-03 16:18:27 INFO  Automation -   Attached file: claims_annotations.docx
+2026-11-03 16:18:27 INFO  Automation - Submitted the query
+2026-11-03 16:18:27 INFO  Automation -   Submitted the query
+2026-11-03 16:18:27 INFO  Automation -   PASS: 'claims_annotations.docx' attached and shown in the chat
+2026-11-03 16:18:28 INFO  Automation -   Backend completed the request in 1s
+2026-11-03 16:18:30 INFO  Automation -   Clicked the Download link for Request ID 1793702907915
+2026-11-03 16:18:32 INFO  Automation - RESULT: Request ID 1793702907915 - downloaded cleaned_claims-1793702907915.docx (3 KB) for claims_annotations.docx
+2026-11-03 16:18:32 INFO  Automation - Clicked YES to continue with 'Claims Formatter'
+2026-11-03 16:18:34 INFO  Automation - RESULT: chat is ready for the next file
+2026-11-03 16:18:34 INFO  Automation -   Attached file: claims_standard_checks.docx
+2026-11-03 16:18:35 INFO  Automation - Submitted the query
+2026-11-03 16:18:35 INFO  Automation -   Submitted the query
+2026-11-03 16:18:35 INFO  Automation -   PASS: 'claims_standard_checks.docx' attached and shown in the chat
+2026-11-03 16:18:37 INFO  Automation -   Backend completed the request in 1s
+2026-11-03 16:18:38 INFO  Automation -   Clicked the Download link for Request ID 1793702915929
+2026-11-03 16:18:39 INFO  Automation - RESULT: Request ID 1793702915929 - downloaded cleaned_claims-1793702915929.docx (25 KB) for claims_standard_checks.docx
+2026-11-03 16:18:39 INFO  Automation - Clicked NO - exiting the 'Claims Formatter' workflow
+2026-11-03 16:18:39 INFO  Automation - RESULT: workflow exited, the chat is back at its default prompt
+2026-11-03 16:18:39 INFO  Automation - Closing browser
+2026-11-03 16:18:40 WARN  Automation - No browser parameter provided, defaulting to Chrome
+2026-11-03 16:18:40 INFO  Automation - Starting browser: chrome
+2026-11-03 16:18:55 INFO  Automation - [PatentFileWrapperDownloader] Logging in.
+2026-11-03 16:19:10 INFO  Automation -   Clicked the menu item
+2026-11-03 16:19:11 INFO  Automation - Entered query (1 line(s)): 17188771
+2026-11-03 16:19:12 INFO  Automation - Submitted the query
+2026-11-03 16:19:13 INFO  Automation -   Clicked 'Collated file'
+2026-11-03 16:19:44 INFO  Automation - Clicked 'click here' - navigating to the status page for Request ID 1793702953345
+2026-11-03 16:19:46 INFO  Automation - Clicked refresh - waiting for the status list to reload
+2026-11-03 16:19:52 INFO  Automation - Request ID 1793702953345 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:19:58 INFO  Automation - Request ID 1793702953345 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:20:03 INFO  Automation - Request ID 1793702953345 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:20:08 INFO  Automation - Request ID 1793702953345 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:20:14 INFO  Automation - Request ID 1793702953345 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:20:19 INFO  Automation - Request ID 1793702953345 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:20:24 INFO  Automation - Request ID 1793702953345 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:20:29 INFO  Automation - Request ID 1793702953345 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:20:35 INFO  Automation - Request ID 1793702953345 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:20:40 INFO  Automation - Request ID 1793702953345 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:20:45 INFO  Automation - Request ID 1793702953345 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:20:51 INFO  Automation - Request ID 1793702953345 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:20:56 INFO  Automation - Request ID 1793702953345 is still 'Pending' after timeout - logging the status and moving on without a download
+2026-11-03 16:20:56 INFO  Automation - RESULT: Request ID 1793702953345 - still Pending after one refresh, so no file was downloaded
+2026-11-03 16:20:57 INFO  Automation - Clicked YES to continue with 'Patent File Wrapper Downloader'
+2026-11-03 16:20:58 INFO  Automation - RESULT: chat is ready for the next request
+2026-11-03 16:20:58 INFO  Automation - Entered query (1 line(s)): 17/188,771
+2026-11-03 16:20:58 INFO  Automation - Submitted the query
+2026-11-03 16:20:59 INFO  Automation -   Clicked 'Individual file(s)'
+2026-11-03 16:21:30 INFO  Automation - Clicked 'click here' - navigating to the status page for Request ID 1793703059585
+2026-11-03 16:21:32 INFO  Automation - Clicked refresh - waiting for the status list to reload
+2026-11-03 16:21:38 INFO  Automation - Request ID 1793703059585 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:21:43 INFO  Automation - Request ID 1793703059585 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:21:49 INFO  Automation - Request ID 1793703059585 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:21:54 INFO  Automation - Request ID 1793703059585 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:21:59 INFO  Automation - Request ID 1793703059585 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:22:04 INFO  Automation - Request ID 1793703059585 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:22:09 INFO  Automation - Request ID 1793703059585 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:22:15 INFO  Automation - Request ID 1793703059585 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:22:20 INFO  Automation - Request ID 1793703059585 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:22:25 INFO  Automation - Request ID 1793703059585 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:22:30 INFO  Automation - Request ID 1793703059585 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:22:37 INFO  Automation - Clicked the download icon for Request ID 1793703059585
+2026-11-03 16:22:40 INFO  Automation - RESULT: Request ID 1793703059585 - file downloaded
+2026-11-03 16:22:40 INFO  Automation - Clicked YES to continue with 'Patent File Wrapper Downloader'
+2026-11-03 16:22:41 INFO  Automation - RESULT: chat is ready for the next request
+2026-11-03 16:22:44 INFO  Automation - Entered query (11 line(s)): 18/027,682 | 17/798,273 | 18/023,799 | 18/757,687 | 18/019,945 | 18/019,932 | 17/061,846 | 18/016,948 | 17/360,281 | 17/129,398 | 17/924,206
+2026-11-03 16:22:44 INFO  Automation - Submitted the query
+2026-11-03 16:22:45 INFO  Automation -   PASS: the chat did not move on to the output choice
+2026-11-03 16:22:48 INFO  Automation -   PASS: error pop-up closed
+2026-11-03 16:22:48 INFO  Automation - RESULT: 11 application numbers were rejected, as expected
+2026-11-03 16:22:50 INFO  Automation - Entered query (10 line(s)): 18/027,682 | 17/798,273 | 18/023,799 | 18/757,687 | 18/019,945 | 18/019,932 | 17/061,846 | 18/016,948 | 17/360,281 | 17/129,398
+2026-11-03 16:22:50 INFO  Automation - Submitted the query
+2026-11-03 16:22:51 INFO  Automation -   Clicked 'Collated file'
+2026-11-03 16:23:22 INFO  Automation - Clicked 'click here' - navigating to the status page for Request ID 1793703171915
+2026-11-03 16:23:24 INFO  Automation - Clicked refresh - waiting for the status list to reload
+2026-11-03 16:23:30 INFO  Automation - Request ID 1793703171915 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:23:35 INFO  Automation - Request ID 1793703171915 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:23:40 INFO  Automation - Request ID 1793703171915 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:23:46 INFO  Automation - Request ID 1793703171915 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:23:51 INFO  Automation - Request ID 1793703171915 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:23:56 INFO  Automation - Request ID 1793703171915 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:24:01 INFO  Automation - Request ID 1793703171915 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:24:06 INFO  Automation - Request ID 1793703171915 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:24:12 INFO  Automation - Request ID 1793703171915 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:24:17 INFO  Automation - Request ID 1793703171915 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:24:22 INFO  Automation - Request ID 1793703171915 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:24:27 INFO  Automation - Request ID 1793703171915 is 'Pending' - refreshing and re-checking...
+2026-11-03 16:24:32 INFO  Automation - Request ID 1793703171915 is still 'Pending' after timeout - logging the status and moving on without a download
+2026-11-03 16:24:32 INFO  Automation - RESULT: Request ID 1793703171915 - still Pending after one refresh, so no file was downloaded
+2026-11-03 16:24:33 INFO  Automation - Clicked NO - exiting the 'Patent File Wrapper Downloader' workflow
+2026-11-03 16:24:33 INFO  Automation - RESULT: workflow exited, the chat is back at its default prompt
+2026-11-03 16:24:33 INFO  Automation - Closing browser
+2026-11-03 16:24:33 WARN  Automation - No browser parameter provided, defaulting to Chrome
+2026-11-03 16:24:33 INFO  Automation - Starting browser: chrome
+2026-11-03 16:24:57 INFO  Automation - Closing browser
+2026-11-03 16:24:58 INFO  Automation - [ReportGenerator] Starting report compilation and synchronization...
+2026-11-03 16:24:58 INFO  Automation - [ReportGenerator] Successfully generated Primary Extent Report at: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Automation\PROD_JUNE\test-output\ExtentReport.html
+2026-11-03 16:24:58 INFO  Automation - [ReportGenerator] Copied Primary Extent Report to run-specific directory: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Automation\PROD_JUNE\ExecutionResults\Run_20261103_143350\ExtentReport.html
+2026-11-03 16:24:58 INFO  Automation - [ReportGenerator] Successfully compiled Email Report HTML at: C:\Users\YashShrivastava(Trex\Trexo-Automation\trexo-selenium - JUNE\JUNE Automation\PROD_JUNE\test-output\email_report.html
+2026-11-03 16:24:58 INFO  Automation - ✅ Screenshots zipped successfully
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully: US_Patent_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully: US_Trademark_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully: AU_Patent_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully: AU_Trademark_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully: EP_Patent_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully: Global_Patent_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): ApiVerification_US_Patent_Bibliographic_Live_API_Verification_Scenario_1__Valid_Patents__20261103_143709.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): ApiVerification_US_Patent_Bibliographic_Live_API_Verification_Scenario_3__Mixed_Patents__20261103_143712.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): US_Patent_API_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): US_Patent_API_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): ApiVerification_US_Patent_Bibliographic_Live_API_Verification_Scenario_1__Valid_Patents__20261103_143714.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): ApiVerification_US_Patent_Bibliographic_Live_API_Verification_Scenario_3__Mixed_Patents__20261103_143717.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): ApiVerification_US_Patent_Bibliographic_Live_API_Verification_Scenario_1__Valid_Patents__20261103_143717.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): ApiVerification_US_Patent_Bibliographic_Live_API_Verification_Scenario_3__Mixed_Patents__20261103_143720.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): 37_CFR_API_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): Attorney_Withdrawal_API_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): Change_Of_Correspondence_Address_Application_API_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): Change_Of_Correspondence_Address_Patent_API_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): Correct_Or_Update_Applicant_Name_API_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): RCE_Transmittal_API_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): POA_GPOA_API_Comparison_Report.xlsx
+2026-11-03 16:24:58 INFO  Automation - [EmailUtil] Email attachment added successfully (API Comparison): PoA_Revocation_Address_Change_API_Comparison_Report.xlsx

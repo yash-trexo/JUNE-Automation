@@ -35,10 +35,14 @@ public abstract class BasePage {
 		} catch (WebDriverException e) {
 			// Fallback: click via Javascript if click is intercepted by an overlay/backdrop
 			try {
-				((JavascriptExecutor) driver).executeScript(
-						"arguments[0].dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, view: window}));", element);
+				((JavascriptExecutor) driver).executeScript("arguments[0].click();", element);
 			} catch (Exception jsEx) {
-				throw e; // Throw original exception if fallback also fails
+				try {
+					((JavascriptExecutor) driver).executeScript(
+							"arguments[0].dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, view: window}));", element);
+				} catch (Exception ignored) {
+					throw e;
+				}
 			}
 		}
 	}
@@ -49,10 +53,14 @@ public abstract class BasePage {
 			element.click();
 		} catch (WebDriverException e) {
 			try {
-				((JavascriptExecutor) driver).executeScript(
-						"arguments[0].dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, view: window}));", element);
+				((JavascriptExecutor) driver).executeScript("arguments[0].click();", element);
 			} catch (Exception jsEx) {
-				throw e;
+				try {
+					((JavascriptExecutor) driver).executeScript(
+							"arguments[0].dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, view: window}));", element);
+				} catch (Exception ignored) {
+					throw e;
+				}
 			}
 		}
 	}

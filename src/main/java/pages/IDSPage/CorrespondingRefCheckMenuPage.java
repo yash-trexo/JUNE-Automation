@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class correspondingRefCheckMenuPage extends BasePage {
+public class CorrespondingRefCheckMenuPage extends BasePage {
 
     private static final Duration UI_TIMEOUT = Duration.ofSeconds(30);
     private static final Duration QUICK_PROBE_TIMEOUT = Duration.ofSeconds(5);
@@ -108,7 +108,7 @@ public class correspondingRefCheckMenuPage extends BasePage {
     private final ContinueDialogHelper continueDialog;
     private final StatusPagePoller statusPagePoller;
 
-    public correspondingRefCheckMenuPage(WebDriver driver) {
+    public CorrespondingRefCheckMenuPage(WebDriver driver) {
         super(driver);
         this.dropdown = new IdsDropdownHelper(driver);
         this.queryInput = new QueryInputHelper(driver);
@@ -121,8 +121,14 @@ public class correspondingRefCheckMenuPage extends BasePage {
     }
 
     public void selectCorrespondingRefCheck() {
-        Assert.assertTrue(driver.findElement(CORRESPONDING_REF_CHECK_OPTION).isDisplayed(), "The workflow option should be visible.");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(CORRESPONDING_REF_CHECK_OPTION)).click();
+        WebElement option = new WebDriverWait(driver, UI_TIMEOUT)
+                .until(ExpectedConditions.visibilityOfElementLocated(CORRESPONDING_REF_CHECK_OPTION));
+        Assert.assertTrue(option.isDisplayed(), "The workflow option should be visible.");
+        try {
+            option.click();
+        } catch (Exception e) {
+            ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].click();", option);
+        }
         Log.info("Selected '{}' from the IDS dropdown", WORKFLOW_NAME);
     }
 

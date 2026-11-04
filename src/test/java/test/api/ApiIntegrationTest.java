@@ -414,6 +414,113 @@ public class ApiIntegrationTest {
 	}
 
 	/**
+	 * Test 5b: Live USPTO API Data Verification for Scenario 1 Applications.
+	 */
+	@Test(priority = 5, description = "Live USPTO API Data Verification for US Patent Scenario 1")
+	public void testLiveUsptoScenario1Validation() throws Exception {
+		Log.info("\n--- [TEST 5b] Live USPTO API Data Verification for Scenario 1 ---");
+
+		utils.api.UsptoPatentApiClient usptoClient = new utils.api.UsptoPatentApiClient();
+		List<String> apps = List.of("16520775", "16994325", "17031417", "17096456", "17140864");
+
+		List<Map<String, Object>> apiRecords = new ArrayList<>();
+		for (String app : apps) {
+			try {
+				Map<String, Object> record = usptoClient.fetchApplicationMetadata(app);
+				apiRecords.add(record);
+				Log.info(String.format("[Test 5b] Fetched live metadata for %s: Title='%s', Patent='%s', Status='%s'",
+						app, record.get("inventionTitle"), record.get("patentNumber"), record.get("applicationStatusDescriptionText")));
+			} catch (Exception e) {
+				Log.warn("[Test 5b] Could not fetch live USPTO metadata for " + app + ": " + e.getMessage());
+			}
+		}
+
+		Assert.assertFalse(apiRecords.isEmpty(), "Expected at least 1 record fetched from live USPTO API");
+
+		Path excelFile = Paths.get("source", "Bibliographic Data Extraction", "US_Patent_Scenario_1.xlsx");
+		ApiVerificationRequest request = ApiVerificationRequest.builder()
+				.workflowName("US Patent Bibliographic Live API Verification")
+				.scenarioName("Scenario 1 (Live USPTO API)")
+				.apiRecords(apiRecords)
+				.outputFilePath(excelFile)
+				.primaryKey("applicationNumberText")
+				.fieldMappings(utils.api.UsptoPatentApiClient.getUsptoToExcelFieldMappings())
+				.ignoreMissingApiFields(true)
+				.ignoreMissingFileFields(true)
+				.passThresholdPercent(90.0)
+				.build();
+
+		ApiVerificationResult result = ApiDataVerificationEngine.verify(request);
+		Log.info("\n" + result.getFormattedSummary());
+
+		List<String> discrepancyStrings = new ArrayList<>();
+		for (ApiVerificationResult.Discrepancy d : result.getDiscrepancies()) {
+			discrepancyStrings.add(d.toString());
+		}
+
+		// Record in DataComparisonReportStore so it flows into Extent Report
+		utils.DataComparisonReportStore.record(
+				utils.DataComparisonReportStore.ScenarioComparisonReport.custom(
+						"uspatent_api",
+						"US Patent Bibliographic Extraction (Live USPTO API)",
+						"scenario-1-valid-uspto-api",
+						"1",
+						"LIVE-API-CHECK",
+						excelFile,
+						excelFile,
+						result.getMatchPercentage(),
+						discrepancyStrings,
+						result.isPassed(),
+						result.getMatchedFieldCount(),
+						result.getMismatchedFieldCount(),
+						result.getReportPath()
+				)
+		);
+	}
+
+	/**
+	 * Test 5c: Live USPTO API Data Verification for Scenario 3 (Mixed) Applications.
+	 */
+	@Test(priority = 5, description = "Live USPTO API Data Verification for US Patent Scenario 3 (Mixed)")
+	public void testLiveUsptoScenario3Validation() throws Exception {
+		Log.info("\n--- [TEST 5c] Live USPTO API Data Verification for Scenario 3 (Mixed) ---");
+
+		utils.api.UsptoPatentApiClient usptoClient = new utils.api.UsptoPatentApiClient();
+		List<String> validApps = List.of("17159723", "17164950", "12341234", "12345678");
+
+		List<Map<String, Object>> apiRecords = new ArrayList<>();
+		for (String app : validApps) {
+			try {
+				Map<String, Object> record = usptoClient.fetchApplicationMetadata(app);
+				apiRecords.add(record);
+				Log.info(String.format("[Test 5c] Fetched live metadata for %s: Title='%s', Status='%s'",
+						app, record.get("inventionTitle"), record.get("applicationStatusDescriptionText")));
+			} catch (Exception e) {
+				Log.warn("[Test 5c] Could not fetch live USPTO metadata for " + app + ": " + e.getMessage());
+			}
+		}
+
+		Assert.assertFalse(apiRecords.isEmpty(), "Expected at least 1 record fetched from live USPTO API");
+
+		Path excelFile = Paths.get("source", "Bibliographic Data Extraction", "US_Patent_Scenario_3.xlsx");
+		ApiVerificationRequest request = ApiVerificationRequest.builder()
+				.workflowName("US Patent Bibliographic Live API Verification")
+				.scenarioName("Scenario 3 (Mixed Patents)")
+				.apiRecords(apiRecords)
+				.outputFilePath(excelFile)
+				.primaryKey("applicationNumberText")
+				.fieldMappings(utils.api.UsptoPatentApiClient.getUsptoToExcelFieldMappings())
+				.ignoreMissingApiFields(true)
+				.ignoreMissingFileFields(true)
+				.passThresholdPercent(90.0)
+				.build();
+
+		ApiVerificationResult result = ApiDataVerificationEngine.verify(request);
+		Log.info("\n" + result.getFormattedSummary());
+		Assert.assertTrue(result.isPassed(), "Scenario 3 API validation should pass for valid application rows");
+	}
+
+	/**
 	 * Test 6: Fully Dynamic Bibliographic Verification across Arbitrary/Dropped/Added Headers.
 	 */
 	@Test(priority = 6, description = "Dynamic schema validation iterating over active Excel headers without hardcoded indices")

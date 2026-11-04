@@ -49,9 +49,20 @@ public class QueryInputHelper extends BasePage {
     }
 
     private WebElement focusAndClearQueryBox() {
+        try {
+            ((JavascriptExecutor) driver).executeScript(
+                "document.querySelectorAll('.MuiBackdrop-invisible, .MuiBackdrop-root').forEach(b => b.remove());"
+            );
+        } catch (Exception ignored) {}
         WebElement input = new WebDriverWait(driver, UI_TIMEOUT)
                 .until(ExpectedConditions.elementToBeClickable(QUERY_INPUT));
-        input.click();
+        try {
+            input.click();
+        } catch (WebDriverException e) {
+            try {
+                ((JavascriptExecutor) driver).executeScript("arguments[0].focus(); arguments[0].click();", input);
+            } catch (Exception ignored) {}
+        }
         input.sendKeys(Keys.chord(selectAllModifier(), "a"), Keys.BACK_SPACE);
         return input;
     }

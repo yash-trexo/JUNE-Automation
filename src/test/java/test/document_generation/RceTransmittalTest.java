@@ -2,6 +2,7 @@ package test.document_generation;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -82,10 +83,13 @@ public class RceTransmittalTest extends AbstractWorkflowTest {
 			page.selectDropdownOptionByLabel("Document Generation", "RCE Transmittal");
 			page.waitForPrompt("application numbers");
 			runMaxInputValidation(page, softAssert);
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for RCE Transmittal
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "RCE_Transmittal"),
 					"max-limit-validation", "RCE Transmittal: Maximum input limit validation (501 inputs)", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -110,10 +114,13 @@ public class RceTransmittalTest extends AbstractWorkflowTest {
 			page.selectDropdownOptionByLabel("Document Generation", "RCE Transmittal");
 			page.waitForPrompt("application numbers");
 			runLengthValidation(page, softAssert);
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for RCE Transmittal
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "RCE_Transmittal"),
 					"length-validation", "RCE Transmittal: Incorrect application number length validation", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -214,10 +221,13 @@ public class RceTransmittalTest extends AbstractWorkflowTest {
 				// Dismiss the popup
 				page.dismissAlertPopup();
 
+				/*
+				// [COMMENTED] Non-API PDF comparison logic not in use for RCE Transmittal
 				utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "RCE_Transmittal"),
 						scenarioKey, resolveScenarioTitle(scenarioKey), null, null, null, true, 0, 0, 0, 0, 0,
 						null, "NOT APPLIED (Validation / No output file to compare)", null));
+				*/
 				// Return early to skip signature and completion verification
 				return;
 			}
@@ -274,17 +284,38 @@ public class RceTransmittalTest extends AbstractWorkflowTest {
 					softAssert.assertTrue(downloadedFile.toFile().length() > 0, "Downloaded file is empty (0 bytes).");
 					Log.info("[RceTransmittalTest] Successfully verified downloaded file: " + downloadedFile + " (Size: " + downloadedFile.toFile().length() + " bytes)");
 
-					// Record successful download output
-					utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
-							getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "RCE_Transmittal"),
-							scenarioKey, resolveScenarioTitle(scenarioKey), requestId, null, downloadedFile, true, 1, 1, 0, 0, 0, null,
-							"", null));
+					// Live USPTO API Data Verification
+					Log.info("[RceTransmittalTest] Initiating Live USPTO API Data Verification for scenario: " + scenarioKey);
+					try {
+						utils.api.intents.RceTransmittalApiComparator apiComparator = new utils.api.intents.RceTransmittalApiComparator();
+						utils.api.intents.RceTransmittalApiComparator.RceTransmittalResult apiResult = 
+								apiComparator.verifyScenario("rcetransmittal", "RCE Transmittal",
+										scenarioKey, resolveScenarioTitle(scenarioKey), downloadedFile);
+						if (!apiResult.isPassed()) {
+							Log.warn("[RceTransmittalTest] Live API verification recorded discrepancies for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+							softAssert.fail("RCE Transmittal Live API verification failed for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+						} else {
+							Log.info(String.format("[RceTransmittalTest] Live API verification PASSED 100%% for %s (%d/%d fields matched)",
+									scenarioKey, apiResult.getMatchedCount(), apiResult.getTotalEvaluated()));
+						}
+					} catch (Exception e) {
+						Log.error("[RceTransmittalTest] Live API verification error for " + scenarioKey + ": " + e.getMessage(), e);
+						softAssert.fail("RCE Transmittal Live API verification threw exception for " + scenarioKey + ": " + e.getMessage());
+					}
 				}
 			} else {
+				/*
+				// [COMMENTED] File/PDF comparison logic not in use for RCE Transmittal
 				utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "RCE_Transmittal"),
 						scenarioKey, resolveScenarioTitle(scenarioKey), null, null, null, false, 0, 0, 0, 0, 0, null,
 						"Execution Failed: Completion message containing Request ID timed out or was empty.", null));
+				*/
+				utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+						"rcetransmittal", "RCE Transmittal",
+						resolveScenarioTitle(scenarioKey), null, null, 0.0, 0, 1, false,
+						"Execution Failed: Completion message containing Request ID timed out or was empty.",
+						java.util.Collections.singletonList("Completion message containing Request ID timed out or was empty.")));
 			}
 
 		} finally {
@@ -323,6 +354,78 @@ public class RceTransmittalTest extends AbstractWorkflowTest {
 			return "RCE Transmittal: Mixed inputs without signature";
 		default:
 			return "RCE Transmittal: Scenario " + scenarioKey;
+		}
+	}
+
+	// ──────────────────────────────────────────────────────────
+	//  Standalone Live API Validation Test for All Baselines
+	// ──────────────────────────────────────────────────────────
+
+	@Test(priority = 8, description = "RCE Transmittal: Standalone Live USPTO API Data Validation for All Baseline Scenarios")
+	public void testRceTransmittal_StandaloneLiveApiValidation() throws Exception {
+		SoftAssert softAssert = new SoftAssert();
+		try {
+			Path sourceDir = OutputFileWorkflowManager.resolveSourceRoot(config);
+			Path addrDir = sourceDir.resolve("Document Generation/Change of correspondence address");
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("source", "Document Generation", "Change of correspondence address");
+			}
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("PROD_JUNE", "source", "Document Generation", "Change of correspondence address");
+			}
+
+			String[][] scenarioDefs = new String[][] {
+				{"valid-with-sig", "RCE Transmittal: Valid inputs with signature", "Change of Correspondence Address Valid inputs with signature.zip"},
+				{"valid-no-sig", "RCE Transmittal: Valid inputs without signature", "Change of Correspondence Address Valid inputs without signature.zip"},
+				{"mixed-with-sig", "RCE Transmittal: Mixed inputs with signature", "Change of Correspondence Address Mixed inputs with signature.zip"},
+				{"mixed-no-sig", "RCE Transmittal: Mixed inputs without signature", "Change of Correspondence Address Mixed inputs without signature.zip"}
+			};
+
+			utils.api.intents.RceTransmittalApiComparator apiComparator = new utils.api.intents.RceTransmittalApiComparator();
+			Log.info(String.format("[RceTransmittalTest] Starting Standalone Live API Data Validation across all %d baseline scenarios...", scenarioDefs.length));
+
+			int passedCount = 0;
+			int totalFields = 0;
+			int matchedFields = 0;
+
+			for (String[] def : scenarioDefs) {
+				String key = def[0];
+				String name = def[1];
+				String zipName = def[2];
+				Path zipPath = addrDir.resolve(zipName);
+
+				softAssert.assertTrue(Files.exists(zipPath), "Baseline ZIP does not exist: " + zipPath);
+				if (!Files.exists(zipPath)) {
+					Log.error("[RceTransmittalTest] Missing baseline ZIP for scenario: " + name + " -> " + zipPath);
+					continue;
+				}
+
+				utils.api.intents.RceTransmittalApiComparator.RceTransmittalResult result = 
+						apiComparator.verifyScenario("rcetransmittal", "RCE Transmittal", key, name, zipPath);
+				softAssert.assertTrue(result.isPassed(), "Live API validation failed for " + name + ": " + result.getDiscrepancies());
+				softAssert.assertEquals(result.getMismatchedCount(), 0, "Mismatched fields should be 0 for " + name);
+
+				if (result.isPassed()) {
+					passedCount++;
+				}
+				totalFields += result.getTotalEvaluated();
+				matchedFields += result.getMatchedCount();
+			}
+
+			Log.info(String.format("\n==================================================================\n"
+					+ " [RceTransmittalTest] ALL BASELINE SCENARIOS LIVE API VERIFICATION COMPLETE\n"
+					+ " Passed Scenarios: %d/%d\n"
+					+ " Fields Verified: %d (Matched: %d | Discrepancies: %d)\n"
+					+ " Overall Score: %.2f%%\n"
+					+ "==================================================================",
+					passedCount, scenarioDefs.length, totalFields, matchedFields, (totalFields - matchedFields),
+					totalFields > 0 ? (matchedFields * 100.0) / totalFields : 100.0));
+
+		} catch (Exception e) {
+			Log.error("[RceTransmittalTest] Standalone live API verification error across all scenarios: " + e.getMessage(), e);
+			softAssert.fail("Standalone live API verification error: " + e.getMessage());
+		} finally {
+			softAssert.assertAll();
 		}
 	}
 }

@@ -2,6 +2,7 @@ package test.document_generation;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Duration;
 import java.util.List;
 import org.openqa.selenium.By;
@@ -83,10 +84,20 @@ public class ChangeOfCorrespondenceAddressTest extends AbstractWorkflowTest {
 			page.selectDropdownOptionByLabel("Document Generation", "Change of correspondence address (Application)");
 			page.waitForPrompt("application numbers");
 			runMaxInputValidation(page, softAssert);
+
+			/*
+			// [COMMENTED] Comparison logic not in use for Change of Correspondence Address (Application) where API is not in use (Validation only)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Change of Correspondence Address (Application)"),
 					"max-limit-validation", "Change of Correspondence Address (Application): Maximum input limit validation (501 inputs)", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
+			utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+					"changeofaddress", "Change of Correspondence Address (Application)",
+					"Change of Correspondence Address (Application): Maximum input limit validation (501 inputs)",
+					null, null, 100.0, 0, 0, true,
+					"NOT APPLIED (Validation / No output file to compare)",
+					java.util.Collections.emptyList()));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -111,10 +122,20 @@ public class ChangeOfCorrespondenceAddressTest extends AbstractWorkflowTest {
 			page.selectDropdownOptionByLabel("Document Generation", "Change of correspondence address (Application)");
 			page.waitForPrompt("application numbers");
 			runLengthValidation(page, softAssert);
+
+			/*
+			// [COMMENTED] Comparison logic not in use for Change of Correspondence Address (Application) where API is not in use (Validation only)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Change of Correspondence Address (Application)"),
 					"length-validation", "Change of Correspondence Address (Application): Incorrect application number length validation", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
+			utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+					"changeofaddress", "Change of Correspondence Address (Application)",
+					"Change of Correspondence Address (Application): Incorrect application number length validation",
+					null, null, 100.0, 0, 0, true,
+					"NOT APPLIED (Validation / No output file to compare)",
+					java.util.Collections.emptyList()));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -214,10 +235,18 @@ public class ChangeOfCorrespondenceAddressTest extends AbstractWorkflowTest {
 				// Dismiss the popup
 				page.dismissAlertPopup();
 
+				/*
+				// [COMMENTED] Comparison logic not in use for Change of Correspondence Address (Application) where API is not in use (Validation only)
 				utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Change of Correspondence Address (Application)"),
 						scenarioKey, resolveScenarioTitle(scenarioKey), null, null, null, true, 0, 0, 0, 0, 0,
 						null, "NOT APPLIED (Validation / No output file to compare)", null));
+				utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+						"changeofaddress", "Change of Correspondence Address (Application)",
+						resolveScenarioTitle(scenarioKey), null, null, 100.0, 0, 0, true,
+						"NOT APPLIED (Validation / No output file to compare)",
+						java.util.Collections.emptyList()));
+				*/
 				// Return early to skip signature and completion verification
 				return;
 			}
@@ -272,7 +301,8 @@ public class ChangeOfCorrespondenceAddressTest extends AbstractWorkflowTest {
 					softAssert.assertTrue(downloadedFile.toFile().length() > 0, "Downloaded file is empty (0 bytes).");
 					Log.info("[ChangeOfCorrespondenceAddressTest] Successfully verified downloaded file: " + downloadedFile + " (Size: " + downloadedFile.toFile().length() + " bytes)");
 
-					// Phase 2: PDF Content & Baseline Verification
+					/*
+					// [COMMENTED] File/PDF comparison logic not in use for Change of Correspondence Address (Application) (API data verification is used exclusively)
 					try {
 						Path expectedZip = workflowManager.findExpectedDocGenZip(scenarioKey);
 						if (expectedZip != null && Files.exists(expectedZip)) {
@@ -290,12 +320,40 @@ public class ChangeOfCorrespondenceAddressTest extends AbstractWorkflowTest {
 						Log.error("[ChangeOfCorrespondenceAddressTest] Phase 2 PDF Comparison FAILED for scenario " + scenarioKey + ": " + e.getMessage());
 						softAssert.fail("PDF comparison failed for scenario [" + scenarioKey + "]: " + e.getMessage());
 					}
+					*/
+
+					// Phase 3: Live USPTO API Data Verification
+					Log.info("[ChangeOfCorrespondenceAddressTest] Initiating Live USPTO API Data Verification for scenario: " + scenarioKey);
+					try {
+						utils.api.intents.ChangeOfAddressApplicationApiComparator apiComparator = new utils.api.intents.ChangeOfAddressApplicationApiComparator();
+						utils.api.intents.ChangeOfAddressApplicationApiComparator.ChangeOfAddressAppResult apiResult = 
+								apiComparator.verifyScenario("changeofaddress", "Change of Correspondence Address (Application)",
+										scenarioKey, resolveScenarioTitle(scenarioKey), downloadedFile);
+						if (!apiResult.isPassed()) {
+							Log.warn("[ChangeOfCorrespondenceAddressTest] Live API verification recorded discrepancies for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+							softAssert.fail("Change of Correspondence Address Live API verification failed for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+						} else {
+							Log.info(String.format("[ChangeOfCorrespondenceAddressTest] Live API verification PASSED 100%% for %s (%d/%d fields matched)",
+									scenarioKey, apiResult.getMatchedCount(), apiResult.getTotalEvaluated()));
+						}
+					} catch (Exception e) {
+						Log.error("[ChangeOfCorrespondenceAddressTest] Live API verification error for " + scenarioKey + ": " + e.getMessage(), e);
+						softAssert.fail("Change of Correspondence Address Live API verification threw exception for " + scenarioKey + ": " + e.getMessage());
+					}
 				}
 			} else {
+				/*
+				// [COMMENTED] File/PDF comparison logic not in use for Change of Correspondence Address (Application)
 				utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Change of Correspondence Address (Application)"),
 						scenarioKey, resolveScenarioTitle(scenarioKey), null, null, null, false, 0, 0, 0, 0, 0, null,
 						"Execution Failed: Completion message containing Request ID timed out or was empty.", null));
+				*/
+				utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+						"changeofaddress", "Change of Correspondence Address (Application)",
+						resolveScenarioTitle(scenarioKey), null, null, 0.0, 0, 1, false,
+						"Execution Failed: Completion message containing Request ID timed out or was empty.",
+						java.util.Collections.singletonList("Completion message containing Request ID timed out or was empty.")));
 			}
 
 		} finally {
@@ -334,6 +392,78 @@ public class ChangeOfCorrespondenceAddressTest extends AbstractWorkflowTest {
 			return "Change of Correspondence Address (Application): Mixed inputs without signature";
 		default:
 			return "Change of Correspondence Address (Application): Scenario " + scenarioKey;
+		}
+	}
+
+	// ──────────────────────────────────────────────────────────
+	//  Standalone Live API Validation Test for All Baselines
+	// ──────────────────────────────────────────────────────────
+
+	@Test(priority = 8, description = "Change of Correspondence Address: Standalone Live USPTO API Data Validation for All Baseline Scenarios")
+	public void testChangeOfCorrespondenceAddress_AllScenarios_LiveApiValidationOnly() throws Exception {
+		SoftAssert softAssert = new SoftAssert();
+		try {
+			Path sourceDir = OutputFileWorkflowManager.resolveSourceRoot(config);
+			Path addrDir = sourceDir.resolve("Document Generation/Change of correspondence address");
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("source", "Document Generation", "Change of correspondence address");
+			}
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("PROD_JUNE", "source", "Document Generation", "Change of correspondence address");
+			}
+
+			String[][] scenarioDefs = new String[][] {
+				{"valid-with-sig", "Change of Correspondence Address: Valid inputs with signature", "Change of Correspondence Address Valid inputs with signature.zip"},
+				{"valid-no-sig", "Change of Correspondence Address: Valid inputs without signature", "Change of Correspondence Address Valid inputs without signature.zip"},
+				{"mixed-with-sig", "Change of Correspondence Address: Mixed inputs with signature", "Change of Correspondence Address Mixed inputs with signature.zip"},
+				{"mixed-no-sig", "Change of Correspondence Address: Mixed inputs without signature", "Change of Correspondence Address Mixed inputs without signature.zip"}
+			};
+
+			utils.api.intents.ChangeOfAddressApplicationApiComparator apiComparator = new utils.api.intents.ChangeOfAddressApplicationApiComparator();
+			Log.info(String.format("[ChangeOfCorrespondenceAddressTest] Starting Standalone Live API Data Validation across all %d baseline scenarios...", scenarioDefs.length));
+
+			int passedCount = 0;
+			int totalFields = 0;
+			int matchedFields = 0;
+
+			for (String[] def : scenarioDefs) {
+				String key = def[0];
+				String name = def[1];
+				String zipName = def[2];
+				Path zipPath = addrDir.resolve(zipName);
+
+				softAssert.assertTrue(Files.exists(zipPath), "Baseline ZIP does not exist: " + zipPath);
+				if (!Files.exists(zipPath)) {
+					Log.error("[ChangeOfCorrespondenceAddressTest] Missing baseline ZIP for scenario: " + name + " -> " + zipPath);
+					continue;
+				}
+
+				utils.api.intents.ChangeOfAddressApplicationApiComparator.ChangeOfAddressAppResult result = 
+						apiComparator.verifyScenario("changeofaddress", "Change of Correspondence Address (Application)", key, name, zipPath);
+				softAssert.assertTrue(result.isPassed(), "Live API validation failed for " + name + ": " + result.getDiscrepancies());
+				softAssert.assertEquals(result.getMismatchedCount(), 0, "Mismatched fields should be 0 for " + name);
+
+				if (result.isPassed()) {
+					passedCount++;
+				}
+				totalFields += result.getTotalEvaluated();
+				matchedFields += result.getMatchedCount();
+			}
+
+			Log.info(String.format("\n==================================================================\n"
+					+ " [ChangeOfCorrespondenceAddressTest] ALL BASELINE SCENARIOS LIVE API VERIFICATION COMPLETE\n"
+					+ " Passed Scenarios: %d/%d\n"
+					+ " Fields Verified: %d (Matched: %d | Discrepancies: %d)\n"
+					+ " Overall Score: %.2f%%\n"
+					+ "==================================================================",
+					passedCount, scenarioDefs.length, totalFields, matchedFields, (totalFields - matchedFields),
+					totalFields > 0 ? (matchedFields * 100.0) / totalFields : 100.0));
+
+		} catch (Exception e) {
+			Log.error("[ChangeOfCorrespondenceAddressTest] Standalone live API verification error across all scenarios: " + e.getMessage(), e);
+			softAssert.fail("Standalone live API verification error: " + e.getMessage());
+		} finally {
+			softAssert.assertAll();
 		}
 	}
 }

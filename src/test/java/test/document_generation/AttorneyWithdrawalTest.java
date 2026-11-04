@@ -2,6 +2,7 @@ package test.document_generation;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -108,11 +109,20 @@ public class AttorneyWithdrawalTest extends AbstractWorkflowTest {
 			Log.info("[AttorneyWithdrawalTest] Executing Scenario 1: Maximum Input Limit (501 inputs)");
 			runMaxInputValidation(page, softAssert);
 
+			/*
+			// [COMMENTED] Comparison logic not in use for Attorney Withdrawal where API is not in use (Validation only)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Attorney_Withdrawal_And_Address_Change_Request"),
 					"attorney-withdrawal-max-limit", "Attorney Withdrawal: Maximum input limit validation (501 inputs)",
 					null, null, null, true, 0, 0, 0, 0, 0, null,
 					"NOT APPLIED (Validation / No output file to compare)", null));
+			utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+					"attorneywithdrawal", "Attorney Withdrawal & Address Change Request",
+					"Attorney Withdrawal: Maximum input limit validation (501 inputs)",
+					null, null, 100.0, 0, 0, true,
+					"NOT APPLIED (Validation / No output file to compare)",
+					java.util.Collections.emptyList()));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -138,11 +148,20 @@ public class AttorneyWithdrawalTest extends AbstractWorkflowTest {
 			Log.info("[AttorneyWithdrawalTest] Executing Scenario 2: Application Number Length Validation ('123456789')");
 			runLengthValidation(page, softAssert);
 
+			/*
+			// [COMMENTED] Comparison logic not in use for Attorney Withdrawal where API is not in use (Validation only)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Attorney_Withdrawal_And_Address_Change_Request"),
 					"attorney-withdrawal-length-validation", "Attorney Withdrawal: Incorrect application number length validation",
 					null, null, null, true, 0, 0, 0, 0, 0, null,
 					"NOT APPLIED (Validation / No output file to compare)", null));
+			utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+					"attorneywithdrawal", "Attorney Withdrawal & Address Change Request",
+					"Attorney Withdrawal: Incorrect application number length validation",
+					null, null, 100.0, 0, 0, true,
+					"NOT APPLIED (Validation / No output file to compare)",
+					java.util.Collections.emptyList()));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -199,11 +218,20 @@ public class AttorneyWithdrawalTest extends AbstractWorkflowTest {
 				}
 			}
 
+			/*
+			// [COMMENTED] Comparison logic not in use for Attorney Withdrawal where API is not in use (Validation only)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Attorney_Withdrawal_And_Address_Change_Request"),
 					"attorney-withdrawal-invalid-input", "Attorney Withdrawal: Invalid application number validation",
 					null, null, null, true, 0, 0, 0, 0, 0, null,
 					"NOT APPLIED (Validation / No output file to compare)", null));
+			utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+					"attorneywithdrawal", "Attorney Withdrawal & Address Change Request",
+					"Attorney Withdrawal: Invalid application number validation",
+					null, null, 100.0, 0, 0, true,
+					"NOT APPLIED (Validation / No output file to compare)",
+					java.util.Collections.emptyList()));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -412,11 +440,20 @@ public class AttorneyWithdrawalTest extends AbstractWorkflowTest {
 			softAssert.assertTrue(modalClosed, "Modal should be closed after clicking X/Close button.");
 			Log.info("[AttorneyWithdrawalTest] Verified modal closed successfully: " + modalClosed);
 
+			/*
+			// [COMMENTED] Comparison logic not in use for Attorney Withdrawal where API is not in use (Validation only)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Attorney_Withdrawal_And_Address_Change_Request"),
 					"attorney-withdrawal-cancellation", "Attorney Withdrawal: Request cancellation via close icon",
 					null, null, null, true, 0, 0, 0, 0, 0, null,
 					"NOT APPLIED (Validation / No output file to compare)", null));
+			utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+					"attorneywithdrawal", "Attorney Withdrawal & Address Change Request",
+					"Attorney Withdrawal: Request cancellation via close icon",
+					null, null, 100.0, 0, 0, true,
+					"NOT APPLIED (Validation / No output file to compare)",
+					java.util.Collections.emptyList()));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -554,16 +591,45 @@ public class AttorneyWithdrawalTest extends AbstractWorkflowTest {
 				softAssert.assertTrue(downloadedFile.toFile().length() > 0, "Downloaded file is empty (0 bytes).");
 				Log.info("[AttorneyWithdrawalTest] Successfully captured downloaded file: " + downloadedFile);
 
+				/*
+				// [COMMENTED] File/PDF comparison logic not in use for Attorney Withdrawal (API data verification is used exclusively)
 				utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Attorney_Withdrawal_And_Address_Change_Request"),
 						scenarioKey, resolveScenarioTitle(scenarioKey), requestId, null, downloadedFile, true, 1, 1, 0, 0, 0, null,
 						"", null));
+				*/
+
+				// Live USPTO API Data Verification
+				Log.info("[AttorneyWithdrawalTest] Initiating Live USPTO API Data Verification for scenario: " + scenarioKey);
+				try {
+					utils.api.intents.AttorneyWithdrawalApiComparator apiComparator = new utils.api.intents.AttorneyWithdrawalApiComparator();
+					utils.api.intents.AttorneyWithdrawalApiComparator.AttorneyWithdrawalApiResult apiResult = 
+							apiComparator.verifyScenario(scenarioKey, resolveScenarioTitle(scenarioKey), downloadedFile);
+					if (!apiResult.isPassed()) {
+						Log.warn("[AttorneyWithdrawalTest] Live API verification recorded discrepancies for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+						softAssert.fail("Attorney Withdrawal Live API verification failed for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+					} else {
+						Log.info(String.format("[AttorneyWithdrawalTest] Live API verification PASSED 100%% for %s (%d/%d fields matched)",
+								scenarioKey, apiResult.getMatchedCount(), apiResult.getTotalEvaluated()));
+					}
+				} catch (Exception e) {
+					Log.error("[AttorneyWithdrawalTest] Live API verification error for " + scenarioKey + ": " + e.getMessage(), e);
+					softAssert.fail("Attorney Withdrawal Live API verification threw exception for " + scenarioKey + ": " + e.getMessage());
+				}
 			}
 		} else {
+			/*
+			// [COMMENTED] File/PDF comparison logic not in use for Attorney Withdrawal
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Attorney_Withdrawal_And_Address_Change_Request"),
 					scenarioKey, resolveScenarioTitle(scenarioKey), null, null, null, false, 0, 0, 0, 0, 0, null,
 					"Execution Failed: Completion message containing Request ID timed out or was empty.", null));
+			*/
+			utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+					"attorneywithdrawal", "Attorney Withdrawal & Address Change Request",
+					resolveScenarioTitle(scenarioKey), null, null, 0.0, 0, 1, false,
+					"Execution Failed: Completion message containing Request ID timed out or was empty.",
+					java.util.Collections.singletonList("Completion message containing Request ID timed out or was empty.")));
 		}
 	}
 
@@ -588,6 +654,77 @@ public class AttorneyWithdrawalTest extends AbstractWorkflowTest {
 			return "Attorney Withdrawal: Change correspondence address – Second radio option (Individual Address)";
 		default:
 			return "Attorney Withdrawal: Scenario " + scenarioKey;
+		}
+	}
+
+	// ──────────────────────────────────────────────────────────
+	//  Standalone Live API Validation Test
+	// ──────────────────────────────────────────────────────────
+
+	@Test(priority = 13, description = "Attorney Withdrawal & Address Change Request: Standalone Live USPTO API Data Validation")
+	public void testAttorneyWithdrawal_StandaloneLiveApiValidation() throws Exception {
+		SoftAssert softAssert = new SoftAssert();
+		try {
+			Path sourceDir = OutputFileWorkflowManager.resolveSourceRoot(config);
+			Path addrDir = sourceDir.resolve("Document Generation/Change of correspondence address");
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("source", "Document Generation", "Change of correspondence address");
+			}
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("PROD_JUNE", "source", "Document Generation", "Change of correspondence address");
+			}
+
+			String[][] sampleScenarios = new String[][] {
+				{"valid-inputs-with-sig", "Attorney Withdrawal & Address Change: Valid inputs with signature", "Change of Correspondence Address Valid inputs with signature.zip"},
+				{"valid-inputs-no-sig", "Attorney Withdrawal & Address Change: Valid inputs without signature", "Change of Correspondence Address Valid inputs without signature.zip"},
+				{"mixed-inputs-with-sig", "Attorney Withdrawal & Address Change: Mixed inputs with signature", "Change of Correspondence Address Mixed inputs with signature.zip"},
+				{"mixed-inputs-no-sig", "Attorney Withdrawal & Address Change: Mixed inputs without signature", "Change of Correspondence Address Mixed inputs without signature.zip"}
+			};
+
+			utils.api.intents.AttorneyWithdrawalApiComparator apiComparator = new utils.api.intents.AttorneyWithdrawalApiComparator();
+			Log.info(String.format("[AttorneyWithdrawalTest] Starting Standalone Live API Data Validation across sample baseline archives..."));
+
+			int passedCount = 0;
+			int totalFields = 0;
+			int matchedFields = 0;
+
+			for (String[] def : sampleScenarios) {
+				String key = def[0];
+				String name = def[1];
+				String zipName = def[2];
+				Path zipPath = addrDir.resolve(zipName);
+
+				if (!Files.exists(zipPath)) {
+					Log.warn("[AttorneyWithdrawalTest] Sample archive not found: " + zipPath);
+					continue;
+				}
+
+				utils.api.intents.AttorneyWithdrawalApiComparator.AttorneyWithdrawalApiResult result = 
+						apiComparator.verifyScenario(key, name, zipPath);
+				softAssert.assertTrue(result.isPassed(), "Live API validation failed for " + name + ": " + result.getDiscrepancies());
+				softAssert.assertEquals(result.getMismatchedCount(), 0, "Mismatched fields should be 0 for " + name);
+
+				if (result.isPassed()) {
+					passedCount++;
+				}
+				totalFields += result.getTotalEvaluated();
+				matchedFields += result.getMatchedCount();
+			}
+
+			Log.info(String.format("\n==================================================================\n"
+					+ " [AttorneyWithdrawalTest] STANDALONE LIVE API VERIFICATION COMPLETE\n"
+					+ " Passed Scenarios: %d/%d\n"
+					+ " Fields Verified: %d (Matched: %d | Discrepancies: %d)\n"
+					+ " Overall Score: %.2f%%\n"
+					+ "==================================================================",
+					passedCount, sampleScenarios.length, totalFields, matchedFields, (totalFields - matchedFields),
+					totalFields > 0 ? (matchedFields * 100.0) / totalFields : 100.0));
+
+		} catch (Exception e) {
+			Log.error("[AttorneyWithdrawalTest] Standalone live API verification error: " + e.getMessage(), e);
+			softAssert.fail("Standalone live API verification error: " + e.getMessage());
+		} finally {
+			softAssert.assertAll();
 		}
 	}
 }

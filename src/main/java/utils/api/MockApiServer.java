@@ -24,6 +24,7 @@ import utils.Log;
 public class MockApiServer {
 
 	private HttpServer server;
+	private java.util.concurrent.ExecutorService executor;
 	private int port;
 	private final Map<String, String> endpointResponses = new ConcurrentHashMap<>();
 	private final Map<String, Integer> endpointStatusCodes = new ConcurrentHashMap<>();
@@ -42,7 +43,8 @@ public class MockApiServer {
 		}
 
 		server = HttpServer.create(new InetSocketAddress("localhost", port), 0);
-		server.setExecutor(Executors.newCachedThreadPool());
+		this.executor = Executors.newCachedThreadPool();
+		server.setExecutor(this.executor);
 		this.port = server.getAddress().getPort();
 
 		// Default catch-all handler
@@ -58,6 +60,19 @@ public class MockApiServer {
 			server.stop(0);
 			server = null;
 			Log.info("[MockApiServer] Stopped local mock API server");
+		}
+		if (executor != null && !executor.isShutdown()) {
+			executor.shutdown();
+			try {
+				if (!executor.awaitTermination(2, java.util.concurrent.TimeUnit.SECONDS)) {
+					executor.shutdownNow();
+				}
+			} catch (InterruptedException e) {
+				executor.shutdownNow();
+				Thread.currentThread().interrupt();
+			}
+			executor = null;
+			Log.info("[MockApiServer] Shut down mock API server thread pool cleanly");
 		}
 	}
 

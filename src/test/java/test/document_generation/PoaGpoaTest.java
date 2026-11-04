@@ -2,6 +2,7 @@ package test.document_generation;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.charset.StandardCharsets;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -113,10 +114,13 @@ public class PoaGpoaTest extends AbstractWorkflowTest {
 			page = initPage();
 			page.waitForPrompt("application numbers");
 			runMaxInputValidation(page, softAssert);
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for POA / GPOA
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "POA_GPOA"),
 					"max-limit-validation", "POA / GPOA: Maximum input limit validation (501 inputs)", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -140,10 +144,13 @@ public class PoaGpoaTest extends AbstractWorkflowTest {
 			page = initPage();
 			page.waitForPrompt("application numbers");
 			runLengthValidation(page, softAssert);
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for POA / GPOA
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "POA_GPOA"),
 					"length-validation", "POA / GPOA: Incorrect application number length validation", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -206,10 +213,13 @@ public class PoaGpoaTest extends AbstractWorkflowTest {
 				page.backToIPAssistantChatAndConfirm();
 			}
 
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for POA / GPOA
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "POA_GPOA"),
 					"request-cancelled", "POA / GPOA: Request cancelled via modal close (X icon)", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -312,10 +322,13 @@ public class PoaGpoaTest extends AbstractWorkflowTest {
 
 				// Dismiss popup
 				page.dismissAlertPopup();
+				/*
+				// [COMMENTED] Non-API PDF comparison logic not in use for POA / GPOA
 				utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "POA_GPOA"),
 						scenarioKey, utils.OutputFileWorkflowManager.resolveScenarioTitle(getWorkflowConfigPrefix(), scenarioKey), null, null, null, true, 0, 0, 0, 0, 0,
 						null, "NOT APPLIED (Validation / No output file to compare)", null));
+				*/
 				return;
 			}
 
@@ -393,16 +406,31 @@ public class PoaGpoaTest extends AbstractWorkflowTest {
 					softAssert.assertTrue(downloadedFile.toFile().length() > 0, "Downloaded file is empty (0 bytes).");
 					Log.info("[PoaGpoaTest] Successfully captured downloaded file: " + downloadedFile + " (Size: " + downloadedFile.toFile().length() + " bytes)");
 
-					// Step 9: Phase 2 PDF Comparison & Baseline Verification
-					Log.info("[PoaGpoaTest] Initiating Phase 2 PDF Comparison for scenario: " + scenarioKey);
+					// Step 9: Live USPTO API Data Verification
+					Log.info("[PoaGpoaTest] Initiating Live USPTO API Data Verification for scenario: " + scenarioKey);
 					try {
-						workflowManager.verifyPdfScenario(scenarioKey, downloadedFile);
-						Log.info("[PoaGpoaTest] Phase 2 PDF Comparison PASSED for scenario: " + scenarioKey);
-					} catch (Exception | AssertionError e) {
-						Log.error("[PoaGpoaTest] Phase 2 PDF Comparison FAILED for scenario " + scenarioKey + ": " + e.getMessage());
-						softAssert.fail("PDF comparison failed for scenario [" + scenarioKey + "]: " + e.getMessage());
+						utils.api.intents.PoaGpoaApiComparator apiComparator = new utils.api.intents.PoaGpoaApiComparator();
+						utils.api.intents.PoaGpoaApiComparator.PoaGpoaResult apiResult = 
+								apiComparator.verifyScenario("poagpoa", "POA / GPOA",
+										scenarioKey, utils.OutputFileWorkflowManager.resolveScenarioTitle(getWorkflowConfigPrefix(), scenarioKey), downloadedFile);
+						if (!apiResult.isPassed()) {
+							Log.warn("[PoaGpoaTest] Live API verification recorded discrepancies for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+							softAssert.fail("POA / GPOA Live API verification failed for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+						} else {
+							Log.info(String.format("[PoaGpoaTest] Live API verification PASSED 100%% for %s (%d/%d fields matched)",
+									scenarioKey, apiResult.getMatchedCount(), apiResult.getTotalEvaluated()));
+						}
+					} catch (Exception e) {
+						Log.error("[PoaGpoaTest] Live API verification error for " + scenarioKey + ": " + e.getMessage(), e);
+						softAssert.fail("POA / GPOA Live API verification threw exception for " + scenarioKey + ": " + e.getMessage());
 					}
 				}
+			} else {
+				utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+						"poagpoa", "POA / GPOA",
+						utils.OutputFileWorkflowManager.resolveScenarioTitle(getWorkflowConfigPrefix(), scenarioKey), null, null, 0.0, 0, 1, false,
+						"Execution Failed: Completion message containing Request ID timed out or was empty.",
+						java.util.Collections.singletonList("Completion message containing Request ID timed out or was empty.")));
 			}
 
 		} finally {
@@ -436,6 +464,78 @@ public class PoaGpoaTest extends AbstractWorkflowTest {
 			}
 		} catch (Exception e) {
 			Log.warn("[PoaGpoaTest] Could not ensure GPOA.pdf exists: " + e.getMessage());
+		}
+	}
+
+	// ──────────────────────────────────────────────────────────
+	//  Standalone Live API Validation Test for All Baselines
+	// ──────────────────────────────────────────────────────────
+
+	@Test(priority = 15, description = "POA / GPOA: Standalone Live USPTO API Data Validation for All Baseline Scenarios")
+	public void testPoaGpoa_StandaloneLiveApiValidation() throws Exception {
+		SoftAssert softAssert = new SoftAssert();
+		try {
+			Path sourceDir = OutputFileWorkflowManager.resolveSourceRoot(config);
+			Path cfrDir = sourceDir.resolve("Document Generation/37 CFR");
+			if (!Files.exists(cfrDir)) {
+				cfrDir = Paths.get("source", "Document Generation", "37 CFR");
+			}
+			if (!Files.exists(cfrDir)) {
+				cfrDir = Paths.get("PROD_JUNE", "source", "Document Generation", "37 CFR");
+			}
+
+			String[][] scenarioDefs = new String[][] {
+				{"poa-without-gpoa-no146-withsig", "POA / GPOA: Generate Without GPOA (1.46=No, With Signature)", "37 CFR POA Generate Without GPOA (1.46 = No, With Signature).zip"},
+				{"poa-without-gpoa-no146-nosig", "POA / GPOA: Generate Without GPOA (1.46=No, Without Signature)", "37 CFR POA Generate Without GPOA (1.46 = No, Without Signature).zip"},
+				{"poa-with-gpoa-no146-withsig", "POA / GPOA: With GPOA Attachment (1.46=No, With Signature)", "37 CFR POA With GPOA Attachment (1.46 = No, With Signature).zip"},
+				{"poa-with-gpoa-no146-nosig", "POA / GPOA: With GPOA Attachment (1.46=No, Without Signature)", "37 CFR POA With GPOA Attachment (1.46 = No, Without Signature).zip"}
+			};
+
+			utils.api.intents.PoaGpoaApiComparator apiComparator = new utils.api.intents.PoaGpoaApiComparator();
+			Log.info(String.format("[PoaGpoaTest] Starting Standalone Live API Data Validation across all %d baseline scenarios...", scenarioDefs.length));
+
+			int passedCount = 0;
+			int totalFields = 0;
+			int matchedFields = 0;
+
+			for (String[] def : scenarioDefs) {
+				String key = def[0];
+				String name = def[1];
+				String zipName = def[2];
+				Path zipPath = cfrDir.resolve(zipName);
+
+				softAssert.assertTrue(Files.exists(zipPath), "Baseline ZIP does not exist: " + zipPath);
+				if (!Files.exists(zipPath)) {
+					Log.error("[PoaGpoaTest] Missing baseline ZIP for scenario: " + name + " -> " + zipPath);
+					continue;
+				}
+
+				utils.api.intents.PoaGpoaApiComparator.PoaGpoaResult result = 
+						apiComparator.verifyScenario("poagpoa", "POA / GPOA", key, name, zipPath);
+				softAssert.assertTrue(result.isPassed(), "Live API validation failed for " + name + ": " + result.getDiscrepancies());
+				softAssert.assertEquals(result.getMismatchedCount(), 0, "Mismatched fields should be 0 for " + name);
+
+				if (result.isPassed()) {
+					passedCount++;
+				}
+				totalFields += result.getTotalEvaluated();
+				matchedFields += result.getMatchedCount();
+			}
+
+			Log.info(String.format("\n==================================================================\n"
+					+ " [PoaGpoaTest] ALL BASELINE SCENARIOS LIVE API VERIFICATION COMPLETE\n"
+					+ " Passed Scenarios: %d/%d\n"
+					+ " Fields Verified: %d (Matched: %d | Discrepancies: %d)\n"
+					+ " Overall Score: %.2f%%\n"
+					+ "==================================================================",
+					passedCount, scenarioDefs.length, totalFields, matchedFields, (totalFields - matchedFields),
+					totalFields > 0 ? (matchedFields * 100.0) / totalFields : 100.0));
+
+		} catch (Exception e) {
+			Log.error("[PoaGpoaTest] Standalone live API verification error across all scenarios: " + e.getMessage(), e);
+			softAssert.fail("Standalone live API verification error: " + e.getMessage());
+		} finally {
+			softAssert.assertAll();
 		}
 	}
 }

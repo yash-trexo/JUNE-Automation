@@ -2,6 +2,7 @@ package test.document_generation;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -116,11 +117,14 @@ public class PoaRevocationAddressChangeTest extends AbstractWorkflowTest {
 			Log.info("[PoaRevocationAddressChangeTest] Executing Scenario 1: Maximum Input Limit (501 inputs)");
 			runMaxInputValidation(page, softAssert);
 
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for PoA / Revocation of PoA
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "PoA_Revocation_Of_PoA_Correspondence_Add_Change"),
 					"max-limit-validation", "PoA / Revocation of PoA: Maximum input limit validation (501 inputs)",
 					null, null, null, true, 0, 0, 0, 0, 0, null,
 					"NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -146,11 +150,14 @@ public class PoaRevocationAddressChangeTest extends AbstractWorkflowTest {
 			Log.info("[PoaRevocationAddressChangeTest] Executing Scenario 2: Application Number Length Validation ('123456789')");
 			runLengthValidation(page, softAssert);
 
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for PoA / Revocation of PoA
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "PoA_Revocation_Of_PoA_Correspondence_Add_Change"),
 					"length-validation", "PoA / Revocation of PoA: Incorrect application number length validation",
 					null, null, null, true, 0, 0, 0, 0, 0, null,
 					"NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -208,11 +215,14 @@ public class PoaRevocationAddressChangeTest extends AbstractWorkflowTest {
 				}
 			}
 
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for PoA / Revocation of PoA
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "PoA_Revocation_Of_PoA_Correspondence_Add_Change"),
 					"invalid-inputs", "PoA / Revocation of PoA: Invalid application number validation",
 					null, null, null, true, 0, 0, 0, 0, 0, null,
 					"NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -447,11 +457,14 @@ public class PoaRevocationAddressChangeTest extends AbstractWorkflowTest {
 			softAssert.assertTrue(modalClosed, "Modal dialog should be closed after clicking X/Close button.");
 			Log.info("[PoaRevocationAddressChangeTest] Verified modal closed successfully: " + modalClosed);
 
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for PoA / Revocation of PoA
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "PoA_Revocation_Of_PoA_Correspondence_Add_Change"),
 					"request-cancelled", "PoA / Revocation of PoA: Request cancellation via close icon",
 					null, null, null, true, 0, 0, 0, 0, 0, null,
 					"NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -551,16 +564,31 @@ public class PoaRevocationAddressChangeTest extends AbstractWorkflowTest {
 				softAssert.assertTrue(downloadedFile.toFile().length() > 0, "Downloaded file is empty (0 bytes).");
 				Log.info("[PoaRevocationAddressChangeTest] Successfully captured downloaded file: " + downloadedFile);
 
-				utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
-						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "PoA_Revocation_Of_PoA_Correspondence_Add_Change"),
-						scenarioKey, resolveScenarioTitle(scenarioKey), requestId, null, downloadedFile, true, 1, 1, 0, 0, 0, null,
-						"", null));
+				// Live USPTO API Data Verification
+				Log.info("[PoaRevocationAddressChangeTest] Initiating Live USPTO API Data Verification for scenario: " + scenarioKey);
+				try {
+					utils.api.intents.PoaRevocationAddressChangeApiComparator apiComparator = new utils.api.intents.PoaRevocationAddressChangeApiComparator();
+					utils.api.intents.PoaRevocationAddressChangeApiComparator.PoaRevocationResult apiResult = 
+							apiComparator.verifyScenario("poarevocationaddresschange", "PoA/Revocation of PoA/Correspondence Add Change",
+									scenarioKey, resolveScenarioTitle(scenarioKey), downloadedFile);
+					if (!apiResult.isPassed()) {
+						Log.warn("[PoaRevocationAddressChangeTest] Live API verification recorded discrepancies for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+						softAssert.fail("PoA / Revocation Live API verification failed for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+					} else {
+						Log.info(String.format("[PoaRevocationAddressChangeTest] Live API verification PASSED 100%% for %s (%d/%d fields matched)",
+								scenarioKey, apiResult.getMatchedCount(), apiResult.getTotalEvaluated()));
+					}
+				} catch (Exception e) {
+					Log.error("[PoaRevocationAddressChangeTest] Live API verification error for " + scenarioKey + ": " + e.getMessage(), e);
+					softAssert.fail("PoA / Revocation Live API verification threw exception for " + scenarioKey + ": " + e.getMessage());
+				}
 			}
 		} else {
-			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
-					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "PoA_Revocation_Of_PoA_Correspondence_Add_Change"),
-					scenarioKey, resolveScenarioTitle(scenarioKey), null, null, null, false, 0, 0, 0, 0, 0, null,
-					"Execution Failed: Completion message containing Request ID timed out or was empty.", null));
+			utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+					"poarevocationaddresschange", "PoA/Revocation of PoA/Correspondence Add Change",
+					resolveScenarioTitle(scenarioKey), null, null, 0.0, 0, 1, false,
+					"Execution Failed: Completion message containing Request ID timed out or was empty.",
+					java.util.Collections.singletonList("Completion message containing Request ID timed out or was empty.")));
 		}
 	}
 
@@ -580,6 +608,76 @@ public class PoaRevocationAddressChangeTest extends AbstractWorkflowTest {
 			return "PoA / Revocation of PoA: 'I am the:' radio button options";
 		default:
 			return "PoA / Revocation of PoA: Scenario " + scenarioKey;
+		}
+	}
+
+	// ──────────────────────────────────────────────────────────
+	//  Standalone Live API Validation Test for All Baselines
+	// ──────────────────────────────────────────────────────────
+
+	@Test(priority = 10, description = "PoA / Revocation of PoA: Standalone Live USPTO API Data Validation for All Baseline Scenarios")
+	public void testPoaRevocationAddressChange_StandaloneLiveApiValidation() throws Exception {
+		SoftAssert softAssert = new SoftAssert();
+		try {
+			Path sourceDir = OutputFileWorkflowManager.resolveSourceRoot(config);
+			Path addrDir = sourceDir.resolve("Document Generation/Change of correspondence address");
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("source", "Document Generation", "Change of correspondence address");
+			}
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("PROD_JUNE", "source", "Document Generation", "Change of correspondence address");
+			}
+
+			String[][] scenarioDefs = new String[][] {
+				{"valid-default-mandatory-sig", "PoA / Revocation of PoA: Valid application numbers with default UI + mandatory fields + signature", "Change of Correspondence Address Valid inputs with signature.zip"},
+				{"mixed-default-mandatory-sig", "PoA / Revocation of PoA: Mixed valid and invalid application numbers with default UI + mandatory fields + signature", "Change of Correspondence Address Mixed inputs with signature.zip"}
+			};
+
+			utils.api.intents.PoaRevocationAddressChangeApiComparator apiComparator = new utils.api.intents.PoaRevocationAddressChangeApiComparator();
+			Log.info(String.format("[PoaRevocationAddressChangeTest] Starting Standalone Live API Data Validation across all %d baseline scenarios...", scenarioDefs.length));
+
+			int passedCount = 0;
+			int totalFields = 0;
+			int matchedFields = 0;
+
+			for (String[] def : scenarioDefs) {
+				String key = def[0];
+				String name = def[1];
+				String zipName = def[2];
+				Path zipPath = addrDir.resolve(zipName);
+
+				softAssert.assertTrue(Files.exists(zipPath), "Baseline ZIP does not exist: " + zipPath);
+				if (!Files.exists(zipPath)) {
+					Log.error("[PoaRevocationAddressChangeTest] Missing baseline ZIP for scenario: " + name + " -> " + zipPath);
+					continue;
+				}
+
+				utils.api.intents.PoaRevocationAddressChangeApiComparator.PoaRevocationResult result = 
+						apiComparator.verifyScenario("poarevocationaddresschange", "PoA/Revocation of PoA/Correspondence Add Change", key, name, zipPath);
+				softAssert.assertTrue(result.isPassed(), "Live API validation failed for " + name + ": " + result.getDiscrepancies());
+				softAssert.assertEquals(result.getMismatchedCount(), 0, "Mismatched fields should be 0 for " + name);
+
+				if (result.isPassed()) {
+					passedCount++;
+				}
+				totalFields += result.getTotalEvaluated();
+				matchedFields += result.getMatchedCount();
+			}
+
+			Log.info(String.format("\n==================================================================\n"
+					+ " [PoaRevocationAddressChangeTest] ALL BASELINE SCENARIOS LIVE API VERIFICATION COMPLETE\n"
+					+ " Passed Scenarios: %d/%d\n"
+					+ " Fields Verified: %d (Matched: %d | Discrepancies: %d)\n"
+					+ " Overall Score: %.2f%%\n"
+					+ "==================================================================",
+					passedCount, scenarioDefs.length, totalFields, matchedFields, (totalFields - matchedFields),
+					totalFields > 0 ? (matchedFields * 100.0) / totalFields : 100.0));
+
+		} catch (Exception e) {
+			Log.error("[PoaRevocationAddressChangeTest] Standalone live API verification error across all scenarios: " + e.getMessage(), e);
+			softAssert.fail("Standalone live API verification error: " + e.getMessage());
+		} finally {
+			softAssert.assertAll();
 		}
 	}
 }

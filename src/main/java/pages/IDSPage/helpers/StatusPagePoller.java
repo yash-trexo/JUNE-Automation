@@ -192,8 +192,9 @@ public class StatusPagePoller extends BasePage {
         verifyExpandedRow(row, requestId);
 
         String status = readRowStatus(row, requestId);
-        if (STATUS_PENDING.equalsIgnoreCase(status)) {
-            Log.info("Request ID {} is '{}' - refreshing once and re-checking", requestId, STATUS_PENDING);
+        Instant deadline = Instant.now().plus(ROW_COMPLETION_TIMEOUT);
+        while (STATUS_PENDING.equalsIgnoreCase(status) && Instant.now().isBefore(deadline)) {
+            Log.info("Request ID {} is '{}' - refreshing and re-checking...", requestId, STATUS_PENDING);
             safeClick(REFRESH_ICON);
             sleepQuietly(STATUS_POLL_INTERVAL_MILLIS);
             row = findRequestRow(requestId);
@@ -202,7 +203,7 @@ public class StatusPagePoller extends BasePage {
         }
         if (!STATUS_SUCCESS.equalsIgnoreCase(status)) {
             assertPending(status, requestId);
-            Log.info("Request ID {} is still '{}' after one refresh - logging the status and moving on without a download",
+            Log.info("Request ID {} is still '{}' after timeout - logging the status and moving on without a download",
                     requestId, status);
             safeClick(BACK_TO_CHAT_LINK);
             waitVisible(QUERY_INPUT);
@@ -444,13 +445,23 @@ public class StatusPagePoller extends BasePage {
 
     private WebElement findRequestRow(String requestId) {
         By rowLocator = rowLocator(requestId);
-        try {
-            new WebDriverWait(driver, UI_TIMEOUT).until(d -> !d.findElements(rowLocator).isEmpty());
-        } catch (TimeoutException e) {
-            throw new TimeoutException("No row found for Request ID " + requestId + " on the status page", e);
+        Instant deadline = Instant.now().plus(ROW_COMPLETION_TIMEOUT);
+        while (Instant.now().isBefore(deadline)) {
+            List<WebElement> rows = driver.findElements(rowLocator);
+            if (!rows.isEmpty()) {
+                return rows.get(rows.size() - 1);
+            }
+            List<WebElement> fallbackRows = driver.findElements(
+                    By.xpath("//*[normalize-space(text())='" + requestId + "']/ancestor::div[contains(., '" + STATUS_LABEL + "')]"));
+            if (!fallbackRows.isEmpty()) {
+                return fallbackRows.get(fallbackRows.size() - 1);
+            }
+            try {
+                safeClick(REFRESH_ICON);
+            } catch (Exception ignored) {}
+            sleepQuietly(STATUS_POLL_INTERVAL_MILLIS);
         }
-        List<WebElement> rows = driver.findElements(rowLocator);
-        return rows.get(rows.size() - 1);
+        throw new TimeoutException("No row found for Request ID " + requestId + " on the status page");
     }
 
     private void expandRow(WebElement row) {

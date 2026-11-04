@@ -12,6 +12,7 @@ public class ExecutionRunManager {
 	private static final Path RUN_ROOT;
 	private static final Path DOWNLOADS_DIR;
 	private static final Path COMPARISON_REPORTS_DIR;
+	private static final Path API_COMPARISON_DIR;
 	private static final Path RETRY_ARTIFACTS_DIR;
 	private static final Path LOGS_DIR;
 	private static final Path INDIVIDUAL_REPORTS_DIR;
@@ -31,6 +32,7 @@ public class ExecutionRunManager {
 		RUN_ROOT = Paths.get("ExecutionResults", RUN_ID).toAbsolutePath().normalize();
 		DOWNLOADS_DIR = RUN_ROOT.resolve("Downloads");
 		COMPARISON_REPORTS_DIR = RUN_ROOT.resolve("ComparisonReports");
+		API_COMPARISON_DIR = RUN_ROOT.resolve("API_Comparision");
 		RETRY_ARTIFACTS_DIR = RUN_ROOT.resolve("RetryArtifacts");
 		LOGS_DIR = RUN_ROOT.resolve("Logs");
 		INDIVIDUAL_REPORTS_DIR = RUN_ROOT.resolve("IndividualReports");
@@ -42,6 +44,7 @@ public class ExecutionRunManager {
 				Files.createDirectories(DOWNLOADS_DIR.resolve("incoming"));
 				Files.createDirectories(DOWNLOADS_DIR.resolve("generated"));
 				Files.createDirectories(COMPARISON_REPORTS_DIR);
+				Files.createDirectories(API_COMPARISON_DIR);
 				Files.createDirectories(RETRY_ARTIFACTS_DIR);
 				Files.createDirectories(LOGS_DIR);
 				Files.createDirectories(INDIVIDUAL_REPORTS_DIR);
@@ -72,6 +75,10 @@ public class ExecutionRunManager {
 
 	public static Path getComparisonReportsDir() {
 		return COMPARISON_REPORTS_DIR;
+	}
+
+	public static Path getApiComparisonDir() {
+		return API_COMPARISON_DIR;
 	}
 
 	public static Path getRetryArtifactsDir() {

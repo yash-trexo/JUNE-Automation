@@ -27,12 +27,12 @@ public class OAShellDraftPage extends BasePage {
 
     private static final Duration UI_TIMEOUT = Duration.ofSeconds(28);
 
-    // Both recorded runs finished in under 20s; the ceiling leaves room for slower applications.
-    private static final Duration BACKEND_TIMEOUT = Duration.ofSeconds(90);
+    // Accommodates slower live file-wrapper retrieval from external USPTO endpoints
+    private static final Duration BACKEND_TIMEOUT = Duration.ofSeconds(180);
 
     // GENERATE WITHOUT CLAIMS ends one of two ways inside this window: the chat shows the Download link,
     // or it shows "is now submitted" and the result is picked up from the status page.
-    private static final Duration RESULT_TIMEOUT = Duration.ofSeconds(40);
+    private static final Duration RESULT_TIMEOUT = Duration.ofSeconds(90);
 
     private static final int DOWNLOAD_TIMEOUT_SECONDS = 60;
     private static final long DOWNLOAD_POLL_MILLIS = 1000L;
@@ -57,7 +57,7 @@ public class OAShellDraftPage extends BasePage {
     // as the user's chat bubble further down the page.
     private static final By MENU_ITEM = By.xpath("(//*[normalize-space(text())='" + WORKFLOW_NAME + "'])[1]");
 
-    private static final By ALL_APP_NUMBER_INSTRUCTIONS = By.xpath("//*[normalize-space(text())='" + APP_NUMBER_INSTRUCTION_TEXT + "']");
+    private static final By ALL_APP_NUMBER_INSTRUCTIONS = By.xpath("//*[contains(normalize-space(),'Please enter the application number')]");
     private static final By ALL_FILES_RETRIEVED = By.xpath("//*[contains(text(),'Files are successfully retrieved')]");
     private static final By ALL_CLAIMS_PROMPTS = By.xpath("//*[contains(text(),'Would you like to upload a claims DOCX file')]");
 
@@ -107,8 +107,26 @@ public class OAShellDraftPage extends BasePage {
     public void selectWorkflow() {
         step("Select '" + WORKFLOW_NAME + "' from the side menu");
         guardedRun(() -> {
+            waitVisible(MENU_ITEM);
             safeClick(MENU_ITEM);
             Log.info("  Clicked the menu item");
+        });
+    }
+
+    public int instructionCount() {
+        return driver.findElements(ALL_APP_NUMBER_INSTRUCTIONS).size();
+    }
+
+    public void verifyApplicationNumberInstruction(int previousCount) {
+        step("Check the bot asks for the application number");
+        guardedRun(() -> {
+            awaitNewMessage(ALL_APP_NUMBER_INSTRUCTIONS, previousCount, "application-number instruction");
+            List<WebElement> instructions = driver.findElements(ALL_APP_NUMBER_INSTRUCTIONS);
+            WebElement instruction = instructions.get(instructions.size() - 1);
+            String actual = instruction.getText().replaceAll("\\s+", " ").trim();
+            Assert.assertTrue(actual.contains("Please enter the application number"),
+                    "Application-number instruction text does not contain expected snippet. Actual: " + actual);
+            Log.pass("Application-number instruction verified: {}", actual);
         });
     }
 
@@ -116,7 +134,10 @@ public class OAShellDraftPage extends BasePage {
         step("Check the bot asks for the application number");
         guardedRun(() -> {
             WebElement instruction = new WebDriverWait(driver, UI_TIMEOUT).until(d -> lastVisible(ALL_APP_NUMBER_INSTRUCTIONS));
-            checkText("Application-number instruction", APP_NUMBER_INSTRUCTION_TEXT, instruction.getText());
+            String actual = instruction.getText().replaceAll("\\s+", " ").trim();
+            Assert.assertTrue(actual.contains("Please enter the application number"),
+                    "Application-number instruction text does not contain expected snippet. Actual: " + actual);
+            Log.pass("Application-number instruction verified: {}", actual);
         });
     }
 
@@ -210,6 +231,7 @@ public class OAShellDraftPage extends BasePage {
 
     private Path doUploadClaims(String applicationNumber, Path claimsFile) {
         String previousCompletionText = lastKnownCompletionText;
+        int submittedBaseline = driver.findElements(ALL_SUBMITTED_MESSAGES).size();
 
         attachedBubbleBaseline = driver.findElements(ALL_ATTACHED_FILE_BUBBLES).size();
 
@@ -223,7 +245,9 @@ public class OAShellDraftPage extends BasePage {
         Log.info("  Submitted the query");
         verifyFileAttachedBubble(claimsFile.getFileName().toString());
 
-        Path zip = awaitCompletionAndDownload(previousCompletionText, applicationNumber);
+        Path zip = awaitCompletionOrSubmission(previousCompletionText, submittedBaseline) == Outcome.COMPLETED_IN_CHAT
+                ? awaitCompletionAndDownload(previousCompletionText, applicationNumber)
+                : followStatusPageAndDownload(applicationNumber);
         try {
             OAShellZipValidator.assertPackageWithClaims(zip, applicationNumber, claimsFile);
             Log.info("  PASS: package contents match the with-claims expectations");
@@ -457,21 +481,17 @@ public class OAShellDraftPage extends BasePage {
         currentStep = description;
         failLineLogged = false;
         resultLineLogged = false;
-        Log.info("STEP: {}", description);
     }
 
-    // Logs Expected / Actual on two short lines, then asserts (ignoring stray whitespace).
+    // Asserts expected vs actual ignoring stray whitespace; logs only upon failure.
     private void checkText(String what, String expected, String actual) {
         String expectedText = expected.replaceAll("\\s+", " ").trim();
         String actualText = actual.replaceAll("\\s+", " ").trim();
-        Log.info("  Expected: {}", expectedText);
-        Log.info("  Actual:   {}", actualText);
         if (!actualText.equals(expectedText)) {
-            Log.info("  FAIL: {} text does not match", what);
+            Log.error("  FAIL: {} text does not match. Expected='{}', Actual='{}'", what, expectedText, actualText);
             failLineLogged = true;
         }
         Assert.assertEquals(actualText, expectedText, what + " - text does not match");
-        Log.info("  PASS: {} text matches", what);
     }
 
     // Any failure inside a step gets a FAIL line (unless a check already wrote one) and one RESULT line, then

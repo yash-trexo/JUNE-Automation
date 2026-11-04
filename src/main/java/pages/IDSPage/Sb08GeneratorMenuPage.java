@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class sb08GeneratorMenuPage extends BasePage {
+public class Sb08GeneratorMenuPage extends BasePage {
 
     // ── Timeouts ──────────────────────────────────────────────────────────────
     private static final Duration UI_TIMEOUT = Duration.ofSeconds(30);
@@ -136,8 +136,11 @@ public class sb08GeneratorMenuPage extends BasePage {
     private static final By COMPLETED_DOWNLOAD_LINK = By.xpath(
             "(//p[contains(.,'Request ID') and contains(.,'has been completed')]//a[normalize-space()='Download'])[last()]");
 
+    private static final By ALL_NPL_BUTTONS = By.xpath(
+            "//button[contains(normalize-space(),'GENERATE WITHOUT NPL') or contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'WITHOUT NPL')]");
+
     // ── Continue dialog: scoped by WORKFLOW NAME ────────────────────────────────
-    private static final String CONTINUE_ANCHOR = "//*[contains(text(),'Would you like to continue with " + WORKFLOW_NAME + "')]";
+    private static final String CONTINUE_ANCHOR = "//*[contains(.,'Would you like to continue with " + WORKFLOW_NAME + "') or contains(text(),'Would you like to continue with " + WORKFLOW_NAME + "')]";
 
     private static final By CONTINUE_CONFIRMATION = By.xpath("(" + CONTINUE_ANCHOR + ")[last()]");
 
@@ -161,7 +164,7 @@ public class sb08GeneratorMenuPage extends BasePage {
     private final ContinueDialogHelper continueDialog;
     private final StepLog log = new StepLog();
 
-    public sb08GeneratorMenuPage(WebDriver driver) {
+    public Sb08GeneratorMenuPage(WebDriver driver) {
         super(driver);
         this.dropdown = new IdsDropdownHelper(driver);
         this.queryInput = new QueryInputHelper(driver);
@@ -259,15 +262,33 @@ public class sb08GeneratorMenuPage extends BasePage {
     }
 
     private void checkNewApplicationNumberQuestion(int previousCount) {
-        try {
-            new WebDriverWait(driver, UI_TIMEOUT).until(d -> d.findElements(ALL_APP_NUMBER_QUESTIONS).size() > previousCount);
-        } catch (TimeoutException e) {
-            throw new TimeoutException("No NEW application-number question appeared for " + WORKFLOW_NAME
-                    + " - still showing the " + previousCount + " from earlier turns", e);
+        Instant deadline = Instant.now().plusSeconds(60);
+        boolean reclicked = false;
+        while (Instant.now().isBefore(deadline)) {
+            if (driver.findElements(ALL_APP_NUMBER_QUESTIONS).size() > previousCount) {
+                List<WebElement> questions = driver.findElements(ALL_APP_NUMBER_QUESTIONS);
+                String text = questions.get(questions.size() - 1).getText();
+                log.checkText("Application-number question", APP_NUMBER_QUESTION_TEXT, text);
+                return;
+            }
+            if (!reclicked && Instant.now().isAfter(deadline.minusSeconds(45))) {
+                try {
+                    List<WebElement> yesBtns = driver.findElements(CONTINUE_YES);
+                    if (!yesBtns.isEmpty() && yesBtns.get(0).isDisplayed()) {
+                        continueDialog.clickYes(CONTINUE_YES, WORKFLOW_NAME);
+                        reclicked = true;
+                    }
+                } catch (Exception ignored) {}
+            }
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                break;
+            }
         }
-        List<WebElement> questions = driver.findElements(ALL_APP_NUMBER_QUESTIONS);
-        String text = questions.get(questions.size() - 1).getText();
-        log.checkText("Application-number question", APP_NUMBER_QUESTION_TEXT, text);
+        throw new TimeoutException("No NEW application-number question appeared for " + WORKFLOW_NAME
+                + " - still showing the " + previousCount + " from earlier turns");
     }
 
     public int applicationNumberInstructionCount() {
@@ -347,8 +368,27 @@ public class sb08GeneratorMenuPage extends BasePage {
         log.step("Submit " + commaSeparatedReferences.split(",").length + " reference(s): " + commaSeparatedReferences.replace(",", ", "));
         log.guardedRun(() -> {
             int before = formatQuestionCount();
+            int nplBefore = driver.findElements(ALL_NPL_BUTTONS).size();
             queryInput.enterQuery(commaSeparatedReferences);
             queryInput.clickSubmitButton();
+
+            // Check if intermediate NPL upload prompt appears, click GENERATE WITHOUT NPL if present
+            try {
+                WebElement nplBtn = new WebDriverWait(driver, Duration.ofSeconds(12))
+                        .until(d -> {
+                            List<WebElement> btns = d.findElements(ALL_NPL_BUTTONS);
+                            if (btns.size() > nplBefore) {
+                                WebElement last = btns.get(btns.size() - 1);
+                                return (last.isDisplayed() && last.isEnabled()) ? last : null;
+                            }
+                            return null;
+                        });
+                safeClick(nplBtn);
+                log.action("Clicked 'GENERATE WITHOUT NPL'");
+            } catch (Exception ignored) {
+                // If NPL prompt does not appear, continue directly to format question
+            }
+
             checkNewFormatQuestion(before);
         });
     }

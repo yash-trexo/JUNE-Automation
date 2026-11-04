@@ -15,12 +15,34 @@ public class LoginPage extends BasePage {
 	}
 
 	public void enterUsername(String username) {
-		safeType(emailField, username);
+		WebElement element = waitVisible(emailField);
+		scrollIntoView(element);
+		element.clear();
+		element.sendKeys(username);
+		String current = element.getAttribute("value");
+		if (current == null || current.isEmpty()) {
+			((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+					"arguments[0].value = arguments[1]; " +
+					"arguments[0].dispatchEvent(new Event('input', { bubbles: true })); " +
+					"arguments[0].dispatchEvent(new Event('change', { bubbles: true }));",
+					element, username);
+		}
 	}
 
 	public void enterPassword(String password) {
 		By locator = By.xpath("//input[@name='password']");
-		safeType(locator, password);
+		WebElement element = waitVisible(locator);
+		scrollIntoView(element);
+		element.clear();
+		element.sendKeys(password);
+		String current = element.getAttribute("value");
+		if (current == null || current.isEmpty()) {
+			((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+					"arguments[0].value = arguments[1]; " +
+					"arguments[0].dispatchEvent(new Event('input', { bubbles: true })); " +
+					"arguments[0].dispatchEvent(new Event('change', { bubbles: true }));",
+					element, password);
+		}
 	}
 
 	public void clickSignin() {

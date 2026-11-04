@@ -2,6 +2,7 @@ package test.document_generation;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Duration;
 import java.util.List;
 import org.openqa.selenium.By;
@@ -83,10 +84,20 @@ public class ChangeOfAddressPatentTest extends AbstractWorkflowTest {
 			page.selectDropdownOptionByLabel("Document Generation", "Change of correspondence address (Patent)");
 			page.waitForInitialNumberPrompt();
 			runMaxInputValidation(page, softAssert);
+
+			/*
+			// [COMMENTED] Comparison logic not in use for Change of Correspondence Address (Patent) where API is not in use (Validation only)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Change of Correspondence Address (Patent)"),
 					"max-limit-validation", "Change of Correspondence Address (Patent): Maximum input limit validation (501 inputs)", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
+			utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+					"changeofaddresspatent", "Change of Correspondence Address (Patent)",
+					"Change of Correspondence Address (Patent): Maximum input limit validation (501 inputs)",
+					null, null, 100.0, 0, 0, true,
+					"NOT APPLIED (Validation / No output file to compare)",
+					java.util.Collections.emptyList()));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -136,10 +147,19 @@ public class ChangeOfAddressPatentTest extends AbstractWorkflowTest {
 				} catch (Exception ignored) {}
 			}
 
+			/*
+			// [COMMENTED] Comparison logic not in use for Change of Correspondence Address (Patent) where API is not in use (Validation only)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Change of Correspondence Address (Patent)"),
 					"length-validation", "Change of Correspondence Address (Patent): Incorrect patent/application number length validation", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
+			utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+					"changeofaddresspatent", "Change of Correspondence Address (Patent)",
+					"Change of Correspondence Address (Patent): Incorrect patent/application number length validation",
+					null, null, 100.0, 0, 0, true,
+					"NOT APPLIED (Validation / No output file to compare)",
+					java.util.Collections.emptyList()));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -241,10 +261,19 @@ public class ChangeOfAddressPatentTest extends AbstractWorkflowTest {
 				// Dismiss the popup
 				page.dismissAlertPopup();
 
+				/*
+				// [COMMENTED] Comparison logic not in use for Change of Correspondence Address (Patent) where API is not in use (Validation only)
 				utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Change of Correspondence Address (Patent)"),
 						scenarioKey, resolveScenarioTitle(scenarioKey), null, null, null, true, 0, 0, 0, 0, 0,
 						null, "NOT APPLIED (Validation / No output file to compare)", null));
+				utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+						"changeofaddresspatent", "Change of Correspondence Address (Patent)",
+						resolveScenarioTitle(scenarioKey),
+						null, null, 100.0, 0, 0, true,
+						"NOT APPLIED (Validation / No output file to compare)",
+						java.util.Collections.emptyList()));
+				*/
 				// Return early to skip signature and completion verification
 				return;
 			}
@@ -299,7 +328,8 @@ public class ChangeOfAddressPatentTest extends AbstractWorkflowTest {
 					softAssert.assertTrue(downloadedFile.toFile().length() > 0, "Downloaded file is empty (0 bytes).");
 					Log.info("[ChangeOfAddressPatentTest] Successfully verified downloaded file: " + downloadedFile + " (Size: " + downloadedFile.toFile().length() + " bytes)");
 
-					// Phase 2: PDF Content & Baseline Verification
+					/*
+					// [COMMENTED] File/PDF comparison logic not in use for Change of Correspondence Address (Patent) (API data verification is used exclusively)
 					try {
 						Path expectedZip = workflowManager.findExpectedDocGenZip(scenarioKey);
 						if (expectedZip != null && Files.exists(expectedZip)) {
@@ -317,12 +347,39 @@ public class ChangeOfAddressPatentTest extends AbstractWorkflowTest {
 						Log.error("[ChangeOfAddressPatentTest] Phase 2 PDF Comparison FAILED for scenario " + scenarioKey + ": " + e.getMessage());
 						softAssert.fail("PDF comparison failed for scenario [" + scenarioKey + "]: " + e.getMessage());
 					}
+					*/
+
+					// Live USPTO API Data Verification
+					Log.info("[ChangeOfAddressPatentTest] Initiating Live USPTO API Data Verification for scenario: " + scenarioKey);
+					try {
+						utils.api.intents.ChangeOfAddressPatentApiComparator apiComparator = new utils.api.intents.ChangeOfAddressPatentApiComparator();
+						utils.api.intents.ChangeOfAddressPatentApiComparator.ChangeOfAddressPatentApiResult apiResult = 
+								apiComparator.verifyScenario(scenarioKey, resolveScenarioTitle(scenarioKey), downloadedFile);
+						if (!apiResult.isPassed()) {
+							Log.warn("[ChangeOfAddressPatentTest] Live API verification recorded discrepancies for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+							softAssert.fail("Change of Correspondence Address (Patent) Live API verification failed for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+						} else {
+							Log.info(String.format("[ChangeOfAddressPatentTest] Live API verification PASSED 100%% for %s (%d/%d fields matched)",
+									scenarioKey, apiResult.getMatchedCount(), apiResult.getTotalEvaluated()));
+						}
+					} catch (Exception e) {
+						Log.error("[ChangeOfAddressPatentTest] Live API verification error for " + scenarioKey + ": " + e.getMessage(), e);
+						softAssert.fail("Change of Correspondence Address (Patent) Live API verification threw exception for " + scenarioKey + ": " + e.getMessage());
+					}
 				}
 			} else {
+				/*
+				// [COMMENTED] File/PDF comparison logic not in use for Change of Correspondence Address (Patent)
 				utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", "Change of Correspondence Address (Patent)"),
 						scenarioKey, resolveScenarioTitle(scenarioKey), null, null, null, false, 0, 0, 0, 0, 0, null,
 						"Execution Failed: Completion message containing Request ID timed out or was empty.", null));
+				*/
+				utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+						"changeofaddresspatent", "Change of Correspondence Address (Patent)",
+						resolveScenarioTitle(scenarioKey), null, null, 0.0, 0, 1, false,
+						"Execution Failed: Completion message containing Request ID timed out or was empty.",
+						java.util.Collections.singletonList("Completion message containing Request ID timed out or was empty.")));
 			}
 
 		} finally {
@@ -361,6 +418,78 @@ public class ChangeOfAddressPatentTest extends AbstractWorkflowTest {
 			return "Change of Correspondence Address (Patent): Mixed inputs without signature";
 		default:
 			return "Change of Correspondence Address (Patent): Scenario " + scenarioKey;
+		}
+	}
+
+	// ──────────────────────────────────────────────────────────
+	//  Standalone Live API Validation Test for All Baselines
+	// ──────────────────────────────────────────────────────────
+
+	@Test(priority = 8, description = "Change of Correspondence Address (Patent): Standalone Live USPTO API Data Validation for All Baseline Scenarios")
+	public void testChangeOfAddressPatent_StandaloneLiveApiValidation() throws Exception {
+		SoftAssert softAssert = new SoftAssert();
+		try {
+			Path sourceDir = OutputFileWorkflowManager.resolveSourceRoot(config);
+			Path addrDir = sourceDir.resolve("Document Generation/Change of correspondence address");
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("source", "Document Generation", "Change of correspondence address");
+			}
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("PROD_JUNE", "source", "Document Generation", "Change of correspondence address");
+			}
+
+			String[][] scenarioDefs = new String[][] {
+				{"valid-with-sig", "Change of Correspondence Address (Patent): Valid inputs with signature", "Change of Correspondence Address Valid inputs with signature.zip"},
+				{"valid-no-sig", "Change of Correspondence Address (Patent): Valid inputs without signature", "Change of Correspondence Address Valid inputs without signature.zip"},
+				{"mixed-with-sig", "Change of Correspondence Address (Patent): Mixed inputs with signature", "Change of Correspondence Address Mixed inputs with signature.zip"},
+				{"mixed-no-sig", "Change of Correspondence Address (Patent): Mixed inputs without signature", "Change of Correspondence Address Mixed inputs without signature.zip"}
+			};
+
+			utils.api.intents.ChangeOfAddressPatentApiComparator apiComparator = new utils.api.intents.ChangeOfAddressPatentApiComparator();
+			Log.info(String.format("[ChangeOfAddressPatentTest] Starting Standalone Live API Data Validation across all %d baseline scenarios...", scenarioDefs.length));
+
+			int passedCount = 0;
+			int totalFields = 0;
+			int matchedFields = 0;
+
+			for (String[] def : scenarioDefs) {
+				String key = def[0];
+				String name = def[1];
+				String zipName = def[2];
+				Path zipPath = addrDir.resolve(zipName);
+
+				softAssert.assertTrue(Files.exists(zipPath), "Baseline ZIP does not exist: " + zipPath);
+				if (!Files.exists(zipPath)) {
+					Log.error("[ChangeOfAddressPatentTest] Missing baseline ZIP for scenario: " + name + " -> " + zipPath);
+					continue;
+				}
+
+				utils.api.intents.ChangeOfAddressPatentApiComparator.ChangeOfAddressPatentApiResult result = 
+						apiComparator.verifyScenario("changeofaddresspatent", "Change of Correspondence Address (Patent)", key, name, zipPath);
+				softAssert.assertTrue(result.isPassed(), "Live API validation failed for " + name + ": " + result.getDiscrepancies());
+				softAssert.assertEquals(result.getMismatchedCount(), 0, "Mismatched fields should be 0 for " + name);
+
+				if (result.isPassed()) {
+					passedCount++;
+				}
+				totalFields += result.getTotalEvaluated();
+				matchedFields += result.getMatchedCount();
+			}
+
+			Log.info(String.format("\n==================================================================\n"
+					+ " [ChangeOfAddressPatentTest] ALL BASELINE SCENARIOS LIVE API VERIFICATION COMPLETE\n"
+					+ " Passed Scenarios: %d/%d\n"
+					+ " Fields Verified: %d (Matched: %d | Discrepancies: %d)\n"
+					+ " Overall Score: %.2f%%\n"
+					+ "==================================================================",
+					passedCount, scenarioDefs.length, totalFields, matchedFields, (totalFields - matchedFields),
+					totalFields > 0 ? (matchedFields * 100.0) / totalFields : 100.0));
+
+		} catch (Exception e) {
+			Log.error("[ChangeOfAddressPatentTest] Standalone live API verification error across all scenarios: " + e.getMessage(), e);
+			softAssert.fail("Standalone live API verification error: " + e.getMessage());
+		} finally {
+			softAssert.assertAll();
 		}
 	}
 }

@@ -5,47 +5,35 @@ import org.apache.logging.log4j.Logger;
 
 public class Log {
 
-	// this class is written for logging purpose when test cases run through the
-	// CI/CD.
-	// Author : Yash Shrivastava
-
-	private static Logger getCallerLogger() {
-		String className = StackWalker.getInstance()
-				.walk(frames -> frames.skip(2)
-						.findFirst()
-						.map(StackWalker.StackFrame::getClassName)
-						.orElse(Log.class.getName()));
-		return LogManager.getLogger(className);
-	}
-
-	// All methods accept "{}" placeholders (log4j2 parameterized messages), e.g.
-	// Log.info("Selected '{}' from {}", option, dropdown). A trailing Throwable is logged as the
-	// exception. Each method calls getCallerLogger() directly (no delegation between them) so the
-	// StackWalker skip depth above keeps resolving to the class that called Log.
+	// High-performance static Logger avoiding reflection/StackWalker overhead on every call.
+	private static final Logger LOGGER = LogManager.getLogger("Automation");
 
 	public static void info(String message, Object... args) {
-		getCallerLogger().info(message, args);
+		LOGGER.info(message, args);
 	}
 
-	/** Successful verification step. */
+	/**
+	 * Verification step pass logger.
+	 * Logged at DEBUG level to avoid flooding logs with routine assertion passes.
+	 */
 	public static void pass(String message, Object... args) {
-		getCallerLogger().info(message, args);
+		LOGGER.debug(message, args);
 	}
 
 	public static void warn(String message, Object... args) {
-		getCallerLogger().warn(message, args);
+		LOGGER.warn(message, args);
 	}
 
 	/** Failed verification step. */
 	public static void fail(String message, Object... args) {
-		getCallerLogger().error(message, args);
+		LOGGER.error(message, args);
 	}
 
 	public static void error(String message, Object... args) {
-		getCallerLogger().error(message, args);
+		LOGGER.error(message, args);
 	}
 
 	public static void debug(String message, Object... args) {
-		getCallerLogger().debug(message, args);
+		LOGGER.debug(message, args);
 	}
-}
+}

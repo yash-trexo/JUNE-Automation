@@ -109,6 +109,7 @@ public class ExtentTestListener implements ITestListener, IConfigurationListener
 
 		addPlatformRetrySection();
 		addDataValidationSection();
+		utils.ApiComparisonReportStore.addApiValidationSection(extent);
 		utils.ImageComparisonReportStore.addImageValidationSection(extent);
 		utils.PdfComparisonReportStore.addPdfValidationSection(extent);
 
@@ -229,17 +230,20 @@ public class ExtentTestListener implements ITestListener, IConfigurationListener
 	}
 
 	private void addDataValidationSection() {
-		ExtentTest section = extent.createTest("Centralized Data Validation & Comparison Results");
+		ExtentTest section = extent.createTest("Centralized Document / Baseline Data Comparison Results");
 		java.util.List<utils.DataComparisonReportStore.ScenarioComparisonReport> reports = utils.DataComparisonReportStore.getResults();
 
 		if (reports.isEmpty()) {
-			section.info("No data validation or comparison occurred in this execution run.");
+			section.info("No document data validation or comparison occurred in this execution run.");
 			return;
 		}
 
-		// Group by intent/workflow
+		// Group by intent/workflow (skip API results here as they have their own dedicated section)
 		java.util.Map<String, java.util.List<utils.DataComparisonReportStore.ScenarioComparisonReport>> byWorkflow = new java.util.LinkedHashMap<>();
 		for (utils.DataComparisonReportStore.ScenarioComparisonReport r : reports) {
+			if (r.getWorkflowKey() != null && r.getWorkflowKey().toLowerCase().contains("api")) {
+				continue;
+			}
 			byWorkflow.computeIfAbsent(r.getWorkflowKey(), k -> new java.util.ArrayList<>()).add(r);
 		}
 

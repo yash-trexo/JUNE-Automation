@@ -275,21 +275,17 @@ public class OathDecAdsDownloaderPage extends BasePage {
         currentStep = description;
         failLineLogged = false;
         resultLineLogged = false;
-        Log.info("STEP: {}", description);
     }
 
-    // Logs Expected / Actual on two short lines, then asserts (ignoring stray whitespace).
+    // Asserts expected vs actual ignoring stray whitespace; logs only upon failure.
     private void checkText(String what, String expected, String actual) {
         String expectedText = expected.replaceAll("\\s+", " ").trim();
         String actualText = actual.replaceAll("\\s+", " ").trim();
-        Log.info("  Expected: {}", expectedText);
-        Log.info("  Actual:   {}", actualText);
         if (!actualText.equals(expectedText)) {
-            Log.info("  FAIL: {} text does not match", what);
+            Log.error("  FAIL: {} text does not match. Expected='{}', Actual='{}'", what, expectedText, actualText);
             failLineLogged = true;
         }
         Assert.assertEquals(actualText, expectedText, what + " - text does not match");
-        Log.info("  PASS: {} text matches", what);
     }
 
     // Any failure inside a step gets a FAIL line (unless a check already wrote one) and one RESULT line, then

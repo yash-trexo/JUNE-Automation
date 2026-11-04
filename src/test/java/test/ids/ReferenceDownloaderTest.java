@@ -3,7 +3,7 @@ package test.ids;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
-import pages.IDSPage.idsPage;
+import pages.IDSPage.IdsPage;
 import test.AbstractWorkflowTest;
 
 import java.util.HashSet;
@@ -16,7 +16,7 @@ public class ReferenceDownloaderTest extends AbstractWorkflowTest {
     private static final String REF_DL_BATCH_B = "DE102015013053A1";
     private static final String REF_DL_BATCH_C = "AU2010219336A1";
 
-    private idsPage idsDownloaderPage;
+    private IdsPage idsDownloaderPage;
 
     @Override
     protected String getWorkflowTag() { return "ReferenceDownloader"; }
@@ -27,7 +27,7 @@ public class ReferenceDownloaderTest extends AbstractWorkflowTest {
     @BeforeClass(alwaysRun = true)
     public void setUpIdsDownloaderPage() {
         performLogin();
-        idsDownloaderPage = new idsPage(getDriver());
+        idsDownloaderPage = new IdsPage(getDriver());
     }
 
     @Test(description = "Open June chat, open the IDS dropdown, select 'Reference Downloader', and verify it's selected", groups = "referenceDownloader")

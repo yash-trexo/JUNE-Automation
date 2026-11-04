@@ -110,6 +110,19 @@ public class EmailUtil {
 				}
 			}
 
+			// Attach generated API Comparison Reports (from API_Comparision folder)
+			for (java.nio.file.Path reportPathObj : utils.ApiComparisonReportStore.getApiComparisonReports()) {
+				File file = reportPathObj.toFile();
+				if (file.exists()) {
+					MimeBodyPart apiAttachment = new MimeBodyPart();
+					DataSource apiSource = new FileDataSource(file);
+					apiAttachment.setDataHandler(new DataHandler(apiSource));
+					apiAttachment.setFileName(file.getName());
+					multipart.addBodyPart(apiAttachment);
+					Log.info("[EmailUtil] Email attachment added successfully (API Comparison): " + file.getName());
+				}
+			}
+
 			// Attach Screenshots ZIP (only if exists)
 			if (isBuildFailed && zipPath != null && new File(zipPath).exists()) {
 				MimeBodyPart zipAttachment = new MimeBodyPart();

@@ -36,14 +36,14 @@ public abstract class JuneChatPage extends BasePage {
 	// ──────────────────────────────────────────────────────────
 	protected static final By DASHBOARD_TILE = By.xpath("//img[@alt='JUNE']");
 	protected static final By BIBLIO_DROPDOWN = By.xpath("//div//span[text()='Bibliographic Data Extraction']");
-	protected static final By QUERY_INPUT = By.xpath("//*[@placeholder='Enter your query or select a task to get started']");
+	protected static final By QUERY_INPUT = By.xpath("//*[@placeholder='Enter your query or select a task to get started'] | //textarea[contains(@placeholder,'query') or contains(@placeholder,'started')]");
 	protected static final By SUBMIT_BUTTON = By.xpath("//button[@type='submit'] | //*[local-name()='svg' and @data-testid='SendIcon']/ancestor::button | //*[local-name()='svg' and @data-testid='SendIcon'] | //*[name()='svg' and @type='submit']/ancestor::button | //*[name()='svg' and @type='submit'] | //button[contains(@class, 'send') or contains(@class, 'Submit')]");
-	protected static final By TRACK_TASK_LINK = By.xpath("//div//span[text()='Track Task']");
-	protected static final By SEARCH_FIELD = By.xpath("//input[@name='searchText']");
+	protected static final By TRACK_TASK_LINK = By.xpath("//div//span[text()='Track Task'] | //*[contains(normalize-space(),'Track Task') and (name()='span' or name()='button' or name()='a' or name()='p')]");
+	protected static final By SEARCH_FIELD = By.xpath("//input[@name='searchText'] | //input[contains(@placeholder,'Search') or @type='search']");
 	protected static final By DOWNLOAD_ICON = By.xpath("(//*[name()='svg' and contains(@data-testid,'FileDownloadOutlinedIcon')])[1]");
 	protected static final By BACK_TO_CHAT = By.xpath("//p[contains(text(),'Back to IP Assistant Chat')]");
 	protected static final By YES_BUTTON = By.xpath("//button[(normalize-space()='Yes' or normalize-space()='YES') and not(@disabled)]");
-	protected static final By PROFILE_ICON = By.xpath("//*[name()='svg' and @data-testid='PersonIcon']");
+	protected static final By PROFILE_ICON = By.xpath("//*[name()='svg' and @data-testid='PersonIcon']/ancestor::button | //*[name()='svg' and @data-testid='PersonIcon'] | //button[@data-testid='profile-button']");
 	protected static final By LOGOUT_BUTTON = By.xpath("//div//span[text()='Logout']");
 
 	private static final Pattern REQUEST_ID_PATTERN = Pattern.compile("Request ID\\s*(\\d+)");
@@ -120,6 +120,13 @@ public abstract class JuneChatPage extends BasePage {
 
 	public void enterInputValueByLabel(String fieldLabel, String value) {
 		utils.PlatformRetryUtil.waitForLoaderToDisappear(driver, 60);
+
+		try {
+			wait.until(ExpectedConditions.visibilityOfElementLocated(QUERY_INPUT));
+		} catch (Exception notVis) {
+			Log.warn("[JuneChatPage] QUERY_INPUT not visible in enterInputValueByLabel, attempting recovery...");
+			ensureInputReadyWithFallback();
+		}
 
 		WebElement input = wait.until(ExpectedConditions.visibilityOfElementLocated(QUERY_INPUT));
 		wait.until(d -> {
@@ -368,7 +375,18 @@ public abstract class JuneChatPage extends BasePage {
 	// ──────────────────────────────────────────────────────────
 
 	public void openTrackTask(String trackTaskText) {
+		try {
+			((JavascriptExecutor) driver).executeScript(
+					"document.querySelectorAll('.MuiBackdrop-root').forEach(b => b.remove());" +
+					"document.querySelectorAll('[role=\"dialog\"]').forEach(d => d.remove());"
+			);
+		} catch (Exception ignored) {}
 		safeClick(TRACK_TASK_LINK);
+		utils.PlatformRetryUtil.waitForLoaderToDisappear(driver, 15);
+		if (driver.findElements(SEARCH_FIELD).isEmpty()) {
+			safeClick(TRACK_TASK_LINK);
+			utils.PlatformRetryUtil.waitForLoaderToDisappear(driver, 10);
+		}
 	}
 
 	public void searchTrackTaskByRequestId(String requestId) {
@@ -376,7 +394,11 @@ public abstract class JuneChatPage extends BasePage {
 		int attempts = 0;
 		while (attempts < 4) {
 			try {
-				WebElement searchInput = waitVisible(SEARCH_FIELD);
+				if (driver.findElements(SEARCH_FIELD).isEmpty()) {
+					openTrackTask("Track Task");
+				}
+				WebElement searchInput = new WebDriverWait(driver, Duration.ofSeconds(12))
+						.until(ExpectedConditions.visibilityOfElementLocated(SEARCH_FIELD));
 				searchInput.click();
 				searchInput.sendKeys(Keys.chord(Keys.CONTROL, "a"));
 				searchInput.sendKeys(Keys.BACK_SPACE);
@@ -677,6 +699,23 @@ public abstract class JuneChatPage extends BasePage {
 		try {
 			driver.navigate().refresh();
 			try { Thread.sleep(3000); } catch (InterruptedException ignored2) {}
+			utils.WaitUtils.waitForPageToLoadCompletely(driver, 10);
+			if (!driver.findElements(DASHBOARD_TILE).isEmpty()) {
+				clickDashboardTile("JUNE");
+				try { Thread.sleep(1500); } catch (InterruptedException ignored2) {}
+			}
+			String wfName = getWorkflowName();
+			if (wfName != null && !wfName.isBlank() && !wfName.equalsIgnoreCase("Template")) {
+				try {
+					if (wfName.contains("Patent") || wfName.contains("Trademark") || wfName.contains("Image")) {
+						selectDropdownOptionByLabel("Bibliographic Data Extraction", wfName);
+					} else {
+						selectDropdownOptionByLabel("Document Generation", wfName);
+					}
+				} catch (Exception ex) {
+					Log.warn("[JuneChatPage] Re-selection during recovery warning: " + ex.getMessage());
+				}
+			}
 			wait.until(ExpectedConditions.visibilityOfElementLocated(QUERY_INPUT));
 		} catch (Exception e) {
 			Log.error("[JuneChatPage] Failed to recover input state after refresh: " + e.getMessage());
@@ -689,6 +728,12 @@ public abstract class JuneChatPage extends BasePage {
 	// ──────────────────────────────────────────────────────────
 
 	public void logoutFromProfileMenu(String logoutText) {
+		try {
+			((JavascriptExecutor) driver).executeScript(
+					"document.querySelectorAll('.MuiBackdrop-root').forEach(b => b.remove());" +
+					"document.querySelectorAll('[role=\"dialog\"]').forEach(d => d.remove());"
+			);
+		} catch (Exception ignored) {}
 		safeClick(PROFILE_ICON);
 		wait.until(ExpectedConditions.visibilityOfElementLocated(LOGOUT_BUTTON));
 		safeClick(LOGOUT_BUTTON);

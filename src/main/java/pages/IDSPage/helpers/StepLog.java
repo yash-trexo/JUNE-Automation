@@ -19,42 +19,35 @@ public final class StepLog {
         currentStep = description;
         failLineLogged = false;
         resultLineLogged = false;
-        Log.info("STEP: {}", description);
     }
 
-    // Logs Expected / Actual on two short lines, then asserts (ignoring stray whitespace).
+    // Asserts expected vs actual ignoring stray whitespace; only logs upon failure
     public void checkText(String what, String expected, String actual) {
         String expectedText = normalize(expected);
         String actualText = normalize(actual);
-        Log.info("  Expected: {}", expectedText);
-        Log.info("  Actual:   {}", actualText);
         if (!actualText.equals(expectedText)) {
-            Log.info("  FAIL: {} text does not match", what);
+            Log.error("  FAIL: {} text does not match. Expected='{}', Actual='{}'", what, expectedText, actualText);
             failLineLogged = true;
         }
         Assert.assertEquals(actualText, expectedText, what + " - text does not match");
-        Log.info("  PASS: {} text matches", what);
     }
 
     // For messages that are fixed except for one backend-generated value (a count, a date).
     public void checkTextPattern(String what, String expectedPattern, String actual) {
         String actualText = normalize(actual);
-        Log.info("  Expected: {}", expectedPattern);
-        Log.info("  Actual:   {}", actualText);
         if (!actualText.matches(expectedPattern)) {
-            Log.info("  FAIL: {} text does not match the expected format", what);
+            Log.error("  FAIL: {} text does not match expected format. Pattern='{}', Actual='{}'", what, expectedPattern, actualText);
             failLineLogged = true;
         }
         Assert.assertTrue(actualText.matches(expectedPattern), what + " - text does not match the expected format");
-        Log.info("  PASS: {} text matches", what);
     }
 
     public void pass(String message, Object... args) {
-        Log.info("  PASS: " + message, args);
+        // Routine step pass logging removed
     }
 
     public void action(String message, Object... args) {
-        Log.info("  " + message, args);
+        // Step action logging removed
     }
 
     public void result(String message, Object... args) {

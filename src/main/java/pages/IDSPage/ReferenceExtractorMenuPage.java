@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class referenceExtractorMenuPage extends BasePage {
+public class ReferenceExtractorMenuPage extends BasePage {
 
     // ── Timeouts ──────────────────────────────────────────────────────────────
     private static final Duration UI_TIMEOUT = Duration.ofSeconds(30);
@@ -93,7 +93,7 @@ public class referenceExtractorMenuPage extends BasePage {
     private final StatusPagePoller statusPagePoller;
     private final StepLog log = new StepLog();
 
-    public referenceExtractorMenuPage(WebDriver driver) {
+    public ReferenceExtractorMenuPage(WebDriver driver) {
         super(driver);
         this.dropdown = new IdsDropdownHelper(driver);
         this.continueDialog = new ContinueDialogHelper(driver);

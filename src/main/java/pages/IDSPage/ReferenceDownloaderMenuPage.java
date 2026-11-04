@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class referenceDownloaderMenuPage extends BasePage {
+public class ReferenceDownloaderMenuPage extends BasePage {
 
     // ── Timeouts ──────────────────────────────────────────────────────────────
     private static final Duration UI_TIMEOUT = Duration.ofSeconds(30);
@@ -143,7 +143,7 @@ public class referenceDownloaderMenuPage extends BasePage {
     private final ContinueDialogHelper continueDialog;
     private final StepLog log = new StepLog();
 
-    public referenceDownloaderMenuPage(WebDriver driver) {
+    public ReferenceDownloaderMenuPage(WebDriver driver) {
         super(driver);
         this.dropdown = new IdsDropdownHelper(driver);
         this.queryInput = new QueryInputHelper(driver);

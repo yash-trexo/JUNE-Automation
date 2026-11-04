@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class removeEmbeddedFontsMenuPage extends BasePage {
+public class RemoveEmbeddedFontsMenuPage extends BasePage {
 
     // Timeouts
     private static final Duration UI_TIMEOUT = Duration.ofSeconds(30);
@@ -102,7 +102,7 @@ public class removeEmbeddedFontsMenuPage extends BasePage {
     private final ContinueDialogHelper continueDialog;
     private final StepLog log = new StepLog();
 
-    public removeEmbeddedFontsMenuPage(WebDriver driver) {
+    public RemoveEmbeddedFontsMenuPage(WebDriver driver) {
         super(driver);
         this.dropdown = new IdsDropdownHelper(driver);
         this.continueDialog = new ContinueDialogHelper(driver);

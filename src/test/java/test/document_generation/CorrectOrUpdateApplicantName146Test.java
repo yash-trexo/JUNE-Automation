@@ -2,6 +2,7 @@ package test.document_generation;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Duration;
 import java.util.List;
 import org.openqa.selenium.By;
@@ -83,10 +84,13 @@ public class CorrectOrUpdateApplicantName146Test extends AbstractWorkflowTest {
 			page.selectDropdownOptionByLabel("Document Generation", "Correct or Update Applicant Name(1.46)");
 			page.waitForPrompt("application numbers");
 			runMaxInputValidation(page, softAssert);
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for Correct or Update Applicant Name (1.46)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", config.getProperty("updateapplicantname146.intentName", "Correct or Update Applicant Name (1.46)")),
 					"max-limit-validation", "Correct or Update Applicant Name (1.46): Maximum input limit validation (501 inputs)", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -111,10 +115,13 @@ public class CorrectOrUpdateApplicantName146Test extends AbstractWorkflowTest {
 			page.selectDropdownOptionByLabel("Document Generation", "Correct or Update Applicant Name(1.46)");
 			page.waitForPrompt("application numbers");
 			runLengthValidation(page, softAssert);
+			/*
+			// [COMMENTED] Non-API PDF comparison logic not in use for Correct or Update Applicant Name (1.46)
 			utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 					getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", config.getProperty("updateapplicantname146.intentName", "Correct or Update Applicant Name (1.46)")),
 					"length-validation", "Correct or Update Applicant Name (1.46): Incorrect application number length validation", null, null, null, true, 0, 0, 0, 0, 0,
 					null, "NOT APPLIED (Validation / No output file to compare)", null));
+			*/
 		} finally {
 			if (loggedIn && page != null) {
 				performLogout(page, softAssert);
@@ -217,10 +224,13 @@ public class CorrectOrUpdateApplicantName146Test extends AbstractWorkflowTest {
 				// Dismiss the popup
 				page.dismissAlertPopup();
 
+				/*
+				// [COMMENTED] Non-API PDF comparison logic not in use for Correct or Update Applicant Name (1.46)
 				utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", config.getProperty("updateapplicantname146.intentName", "Correct or Update Applicant Name (1.46)")),
 						scenarioKey, resolveScenarioTitle(scenarioKey), null, null, null, true, 0, 0, 0, 0, 0,
 						null, "NOT APPLIED (Validation / No output file to compare)", null));
+				*/
 				// Return early to skip signature and completion verification
 				return;
 			}
@@ -271,17 +281,38 @@ public class CorrectOrUpdateApplicantName146Test extends AbstractWorkflowTest {
 					softAssert.assertTrue(downloadedFile.toFile().length() > 0, "Downloaded file is empty (0 bytes).");
 					Log.info("[CorrectOrUpdateApplicantName146Test] Successfully verified downloaded file: " + downloadedFile + " (Size: " + downloadedFile.toFile().length() + " bytes)");
 
-					// Record successful download output
-					utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
-							getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", config.getProperty("updateapplicantname146.intentName", "Correct or Update Applicant Name (1.46)")),
-							scenarioKey, resolveScenarioTitle(scenarioKey), requestId, null, downloadedFile, true, 1, 1, 0, 0, 0, null,
-							"", null));
+					// Live USPTO API Data Verification
+					Log.info("[CorrectOrUpdateApplicantName146Test] Initiating Live USPTO API Data Verification for scenario: " + scenarioKey);
+					try {
+						utils.api.intents.CorrectApplicantNameApiComparator apiComparator = new utils.api.intents.CorrectApplicantNameApiComparator();
+						utils.api.intents.CorrectApplicantNameApiComparator.CorrectApplicantNameResult apiResult = 
+								apiComparator.verifyScenario("correctorupdateapplicantname146", "Correct or Update Applicant Name (1.46)",
+										scenarioKey, resolveScenarioTitle(scenarioKey), downloadedFile);
+						if (!apiResult.isPassed()) {
+							Log.warn("[CorrectOrUpdateApplicantName146Test] Live API verification recorded discrepancies for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+							softAssert.fail("Correct or Update Applicant Name (1.46) Live API verification failed for " + scenarioKey + ": " + apiResult.getDiscrepancies());
+						} else {
+							Log.info(String.format("[CorrectOrUpdateApplicantName146Test] Live API verification PASSED 100%% for %s (%d/%d fields matched)",
+									scenarioKey, apiResult.getMatchedCount(), apiResult.getTotalEvaluated()));
+						}
+					} catch (Exception e) {
+						Log.error("[CorrectOrUpdateApplicantName146Test] Live API verification error for " + scenarioKey + ": " + e.getMessage(), e);
+						softAssert.fail("Correct or Update Applicant Name (1.46) Live API verification threw exception for " + scenarioKey + ": " + e.getMessage());
+					}
 				}
 			} else {
+				/*
+				// [COMMENTED] File/PDF comparison logic not in use for Correct or Update Applicant Name (1.46)
 				utils.PdfComparisonReportStore.record(new utils.PdfComparisonReportStore.PdfScenarioResult(
 						getWorkflowConfigPrefix(), config.getProperty(getWorkflowConfigPrefix() + ".intentName", config.getProperty("updateapplicantname146.intentName", "Correct or Update Applicant Name (1.46)")),
 						scenarioKey, resolveScenarioTitle(scenarioKey), null, null, null, false, 0, 0, 0, 0, 0, null,
 						"Execution Failed: Completion message containing Request ID timed out or was empty.", null));
+				*/
+				utils.ApiComparisonReportStore.record(new utils.ApiComparisonReportStore.ApiScenarioReport(
+						"correctorupdateapplicantname146", "Correct or Update Applicant Name (1.46)",
+						resolveScenarioTitle(scenarioKey), null, null, 0.0, 0, 1, false,
+						"Execution Failed: Completion message containing Request ID timed out or was empty.",
+						java.util.Collections.singletonList("Completion message containing Request ID timed out or was empty.")));
 			}
 
 		} finally {
@@ -320,6 +351,78 @@ public class CorrectOrUpdateApplicantName146Test extends AbstractWorkflowTest {
 			return "Correct or Update Applicant Name (1.46): Mixed inputs without signature";
 		default:
 			return "Correct or Update Applicant Name (1.46): Scenario " + scenarioKey;
+		}
+	}
+
+	// ──────────────────────────────────────────────────────────
+	//  Standalone Live API Validation Test for All Baselines
+	// ──────────────────────────────────────────────────────────
+
+	@Test(priority = 8, description = "Correct or Update Applicant Name (1.46): Standalone Live USPTO API Data Validation for All Baseline Scenarios")
+	public void testCorrectOrUpdateApplicantName_StandaloneLiveApiValidation() throws Exception {
+		SoftAssert softAssert = new SoftAssert();
+		try {
+			Path sourceDir = OutputFileWorkflowManager.resolveSourceRoot(config);
+			Path addrDir = sourceDir.resolve("Document Generation/Change of correspondence address");
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("source", "Document Generation", "Change of correspondence address");
+			}
+			if (!Files.exists(addrDir)) {
+				addrDir = Paths.get("PROD_JUNE", "source", "Document Generation", "Change of correspondence address");
+			}
+
+			String[][] scenarioDefs = new String[][] {
+				{"valid-with-sig", "Correct or Update Applicant Name (1.46): Valid inputs with signature", "Change of Correspondence Address Valid inputs with signature.zip"},
+				{"valid-no-sig", "Correct or Update Applicant Name (1.46): Valid inputs without signature", "Change of Correspondence Address Valid inputs without signature.zip"},
+				{"mixed-with-sig", "Correct or Update Applicant Name (1.46): Mixed inputs with signature", "Change of Correspondence Address Mixed inputs with signature.zip"},
+				{"mixed-no-sig", "Correct or Update Applicant Name (1.46): Mixed inputs without signature", "Change of Correspondence Address Mixed inputs without signature.zip"}
+			};
+
+			utils.api.intents.CorrectApplicantNameApiComparator apiComparator = new utils.api.intents.CorrectApplicantNameApiComparator();
+			Log.info(String.format("[CorrectOrUpdateApplicantName146Test] Starting Standalone Live API Data Validation across all %d baseline scenarios...", scenarioDefs.length));
+
+			int passedCount = 0;
+			int totalFields = 0;
+			int matchedFields = 0;
+
+			for (String[] def : scenarioDefs) {
+				String key = def[0];
+				String name = def[1];
+				String zipName = def[2];
+				Path zipPath = addrDir.resolve(zipName);
+
+				softAssert.assertTrue(Files.exists(zipPath), "Baseline ZIP does not exist: " + zipPath);
+				if (!Files.exists(zipPath)) {
+					Log.error("[CorrectOrUpdateApplicantName146Test] Missing baseline ZIP for scenario: " + name + " -> " + zipPath);
+					continue;
+				}
+
+				utils.api.intents.CorrectApplicantNameApiComparator.CorrectApplicantNameResult result = 
+						apiComparator.verifyScenario("correctorupdateapplicantname146", "Correct or Update Applicant Name (1.46)", key, name, zipPath);
+				softAssert.assertTrue(result.isPassed(), "Live API validation failed for " + name + ": " + result.getDiscrepancies());
+				softAssert.assertEquals(result.getMismatchedCount(), 0, "Mismatched fields should be 0 for " + name);
+
+				if (result.isPassed()) {
+					passedCount++;
+				}
+				totalFields += result.getTotalEvaluated();
+				matchedFields += result.getMatchedCount();
+			}
+
+			Log.info(String.format("\n==================================================================\n"
+					+ " [CorrectOrUpdateApplicantName146Test] ALL BASELINE SCENARIOS LIVE API VERIFICATION COMPLETE\n"
+					+ " Passed Scenarios: %d/%d\n"
+					+ " Fields Verified: %d (Matched: %d | Discrepancies: %d)\n"
+					+ " Overall Score: %.2f%%\n"
+					+ "==================================================================",
+					passedCount, scenarioDefs.length, totalFields, matchedFields, (totalFields - matchedFields),
+					totalFields > 0 ? (matchedFields * 100.0) / totalFields : 100.0));
+
+		} catch (Exception e) {
+			Log.error("[CorrectOrUpdateApplicantName146Test] Standalone live API verification error across all scenarios: " + e.getMessage(), e);
+			softAssert.fail("Standalone live API verification error: " + e.getMessage());
+		} finally {
+			softAssert.assertAll();
 		}
 	}
 }
