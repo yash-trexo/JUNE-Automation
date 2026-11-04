@@ -36,7 +36,32 @@
 			<class name="test.document_generation.PoaGpoaTest" />
 			<class name="test.document_generation.PoaRevocationAddressChangeTest" /> -->
 
-			<!-- 4. Session Teardown -->
+			<!-- 4. Merged Suites from JUNE Smoke (enable as needed) -->
+			<!-- Help Page -->
+			<!-- <class name="test.helpPageTest" /> -->
+
+			<!-- IDS -->
+			<!-- <class name="test.ids.Downloader1449And892Test" />
+			<class name="test.ids.CorrespondingRefCheckTest" />
+			<class name="test.ids.ReferenceCountTest" />
+			<class name="test.ids.ReferenceDownloaderTest" />
+			<class name="test.ids.ReferenceExtractorTest" />
+			<class name="test.ids.RemoveEmbeddedFontsTest" />
+			<class name="test.ids.Sb08GeneratorTest" /> -->
+
+			<!-- Oath / Declaration / ADS -->
+			<!-- <class name="test.oathdecads.OathDecAdsDownloaderTest" /> -->
+
+			<!-- OA Shell Draft -->
+			<!-- <class name="test.oashelldraft.OAShellDraftTest" /> -->
+
+			<!-- Claims Formatter -->
+			<!-- <class name="test.claimsformatter.ClaimsFormatterTest" /> -->
+
+			<!-- Patent File Wrapper -->
+			<!-- <class name="test.patentfilewrapper.PatentFileWrapperDownloaderTest" /> -->
+
+			<!-- 5. Session Teardown -->
 			<class name="test.LogoutTest" />
 		</classes>
 	</test>

@@ -18,19 +18,34 @@ public class Log {
 		return LogManager.getLogger(className);
 	}
 
-	public static void info(String message) {
-		getCallerLogger().info(message);
+	// All methods accept "{}" placeholders (log4j2 parameterized messages), e.g.
+	// Log.info("Selected '{}' from {}", option, dropdown). A trailing Throwable is logged as the
+	// exception. Each method calls getCallerLogger() directly (no delegation between them) so the
+	// StackWalker skip depth above keeps resolving to the class that called Log.
+
+	public static void info(String message, Object... args) {
+		getCallerLogger().info(message, args);
 	}
 
-	public static void warn(String message) {
-		getCallerLogger().warn(message);
+	/** Successful verification step. */
+	public static void pass(String message, Object... args) {
+		getCallerLogger().info(message, args);
 	}
 
-	public static void error(String message) {
-		getCallerLogger().error(message);
+	public static void warn(String message, Object... args) {
+		getCallerLogger().warn(message, args);
 	}
 
-	public static void debug(String message) {
-		getCallerLogger().debug(message);
+	/** Failed verification step. */
+	public static void fail(String message, Object... args) {
+		getCallerLogger().error(message, args);
+	}
+
+	public static void error(String message, Object... args) {
+		getCallerLogger().error(message, args);
+	}
+
+	public static void debug(String message, Object... args) {
+		getCallerLogger().debug(message, args);
 	}
 }

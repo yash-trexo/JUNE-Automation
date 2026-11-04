@@ -72,7 +72,8 @@ public class ReportGenerator {
             // we account for the structural failures (e.g. login failed, script exceptions).
             int structuralFailures = 0;
             for (ITestResult failedTest : context.getFailedTests().getAllResults()) {
-                String key = mapClassNameToWorkflowKey(failedTest.getTestClass().getName());
+                String uiKey = uiCheckKey(failedTest.getTestClass().getName());
+                String key = uiKey != null ? uiKey : mapClassNameToWorkflowKey(failedTest.getTestClass().getName());
                 boolean foundInStore = false;
                 for (IntentData intent : intents) {
                     if (intent.workflowKey.equalsIgnoreCase(key)) {
@@ -283,6 +284,9 @@ public class ReportGenerator {
             intent.scenarios.add(sd);
         }
 
+        // Plain UI test classes (no comparison stores) get their own row built from TestNG results
+        addUiTestResults(context, mappedIntents);
+
         // Fill test execution durations and check for structural errors from TestNG listener
         mapTestNGResultDurations(context, mappedIntents);
 
@@ -297,6 +301,109 @@ public class ReportGenerator {
         return intent;
     }
 
+    /**
+     * Key for a plain UI test class (one that isn't a registered comparison workflow and isn't the
+     * Login/Logout session bookends), or null if the class is handled by the workflow/utility paths.
+     */
+    private static String uiCheckKey(String className) {
+        if (className == null || !"utility".equals(mapClassNameToWorkflowKey(className))) {
+            return null;
+        }
+        String simple = className.substring(className.lastIndexOf('.') + 1);
+        if (simple.equalsIgnoreCase("LoginTest") || simple.equalsIgnoreCase("LogoutTest")) {
+            return null;
+        }
+        return "ui_" + simple.toLowerCase().replaceAll("[^a-z0-9]", "");
+    }
+
+    /** "helpPageTest" -> "Help Page - UI Checks". */
+    private static String uiIntentName(String className) {
+        String simple = className.substring(className.lastIndexOf('.') + 1).replaceAll("Test$", "");
+        String[] words = simple.replaceAll("([a-z0-9])([A-Z])", "$1 $2").split("[\\s_]+");
+        StringBuilder sb = new StringBuilder();
+        for (String w : words) {
+            if (w.isEmpty()) continue;
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+        }
+        return escapeHtml(sb.toString()) + " - UI Checks";
+    }
+
+    /** Newest screenshot the listener saved for this method during this test's run, as a report-relative path. */
+    private static String findFailureScreenshot(String filePrefix, long notBeforeMillis) {
+        try (java.util.stream.Stream<Path> files = Files.list(Paths.get("test-output", "screenshots"))) {
+            return files
+                    .filter(p -> p.getFileName().toString().startsWith(filePrefix + "_")
+                            && p.getFileName().toString().endsWith(".png"))
+                    .filter(p -> p.toFile().lastModified() >= notBeforeMillis - 1000)
+                    .max(Comparator.comparing(p -> p.getFileName().toString()))
+                    .map(ReportGenerator::getRelativePathForHtml)
+                    .orElse(null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static void addUiTestResults(ITestContext context, Map<String, IntentData> mappedIntents) {
+        List<ITestResult> results = new ArrayList<>();
+        results.addAll(context.getPassedTests().getAllResults());
+        results.addAll(context.getFailedTests().getAllResults());
+        results.addAll(context.getSkippedTests().getAllResults());
+        // A failed @BeforeClass/@BeforeMethod makes every test in the class skip; without this the
+        // root cause (e.g. login failed) would not appear in the report at all.
+        results.addAll(context.getFailedConfigurations().getAllResults());
+        results.sort(Comparator.comparingLong(ITestResult::getStartMillis));
+
+        for (ITestResult res : results) {
+            String className = res.getTestClass().getName();
+            String key = uiCheckKey(className);
+            if (key == null) continue;
+
+            IntentData intent = mappedIntents.computeIfAbsent(key, k -> createIntentData(k, uiIntentName(className)));
+            String methodName = res.getMethod().getMethodName();
+            boolean isSetup = !res.getMethod().isTest();
+            String description = res.getMethod().getDescription();
+
+            ScenarioData sd = new ScenarioData();
+            sd.scenarioName = escapeHtml(isSetup ? "Setup failed: " + methodName
+                    : (description != null && !description.isBlank() ? description : methodName));
+            sd.requestId = methodName;
+            sd.type = "UI";
+            intent.scenariosRun++;
+            intent.durationMs += Math.max(0, res.getEndMillis() - res.getStartMillis());
+
+            switch (res.getStatus()) {
+                case ITestResult.SUCCESS:
+                    sd.status = "Passed";
+                    sd.matchPct = 100.0;
+                    intent.passedCount++;
+                    break;
+                case ITestResult.SKIP:
+                    sd.status = "Skipped";
+                    intent.skippedCount++;
+                    if (res.getThrowable() != null && res.getThrowable().getMessage() != null) {
+                        sd.discrepancies.add(escapeHtml(res.getThrowable().getMessage()));
+                    }
+                    break;
+                default:
+                    sd.status = "Failed";
+                    intent.failedCount++;
+                    intent.status = "Failed";
+                    if (res.getThrowable() != null) {
+                        String msg = res.getThrowable().getMessage();
+                        String firstLine = msg == null ? res.getThrowable().getClass().getName() : msg.split("\\R", 2)[0];
+                        sd.discrepancies.add(escapeHtml(firstLine));
+                        sd.stackTrace = getStackTrace(res.getThrowable());
+                    }
+                    String shot = findFailureScreenshot(isSetup ? "setup_" + methodName : methodName, res.getStartMillis());
+                    if (shot != null) {
+                        sd.failureScreenshot = shot;
+                    }
+            }
+            intent.scenarios.add(sd);
+        }
+    }
+
     private static void mapTestNGResultDurations(ITestContext context, Map<String, IntentData> mappedIntents) {
         // Collect pass / fail methods and map their execution times to intents
         List<ITestResult> allResults = new ArrayList<>();
@@ -306,6 +413,7 @@ public class ReportGenerator {
 
         for (ITestResult res : allResults) {
             String className = res.getTestClass().getName();
+            if (uiCheckKey(className) != null) continue; // already reported by addUiTestResults
             String wfKey = mapClassNameToWorkflowKey(className);
             long duration = res.getEndMillis() - res.getStartMillis();
             
@@ -369,8 +477,10 @@ public class ReportGenerator {
               .append("    <div class=\"intent-tree-children\">\n");
 
             for (ScenarioData sc : intent.scenarios) {
-                String scIcon = sc.status.equals("Passed") ? "fa-circle-check text-success" : "fa-circle-xmark text-danger";
-                String scBadgeClass = sc.status.equals("Passed") ? "pass" : "fail";
+                boolean scSkipped = sc.status.equals("Skipped");
+                String scIcon = sc.status.equals("Passed") ? "fa-circle-check text-success"
+                        : scSkipped ? "fa-forward" : "fa-circle-xmark text-danger";
+                String scBadgeClass = sc.status.equals("Passed") ? "pass" : scSkipped ? "warning" : "fail";
                 sb.append("      <div class=\"scenario-tree-item\">\n")
                   .append("        <div class=\"scenario-tree-item-left\">\n")
                   .append("          <i class=\"fa-solid ").append(scIcon).append("\"></i>\n")
@@ -522,6 +632,11 @@ public class ReportGenerator {
                 scSummaryText.append("Placeholders Checked: ").append(totalPlaceholders);
             } else if (intent.workflowKey.equals("ustmimagedownload")) {
                 scSummaryText.append("Visual verification SSIM matching");
+            } else if (intent.workflowKey.startsWith("ui_")) {
+                scSummaryText.append("Tests Run: ").append(intent.scenariosRun)
+                        .append(" | ").append(intent.passedCount).append(" passed, ")
+                        .append(intent.failedCount).append(" failed, ")
+                        .append(intent.skippedCount).append(" skipped");
             } else {
                 int totalMismatches = intent.scenarios.stream().mapToInt(s -> s.discrepancies.size()).sum();
                 scSummaryText.append("Scenarios Run: ").append(intent.scenariosRun);
@@ -626,7 +741,45 @@ public class ReportGenerator {
         return html;
     }
 
+    private static String renderUiBusinessView(IntentData intent) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("                  <div class=\"discrepancy-card\" style=\"margin-bottom: 20px; border-color: var(--border-color);\">\n")
+                .append("                    <div class=\"discrepancy-header\" style=\"color: var(--color-primary);\">\n")
+                .append("                      <i class=\"fa-solid fa-list-check\"></i>\n")
+                .append("                      <span>Test Results</span>\n")
+                .append("                    </div>\n")
+                .append("                    <table class=\"val-table\">\n")
+                .append("                      <thead>\n")
+                .append("                        <tr>\n")
+                .append("                          <th>Test</th>\n")
+                .append("                          <th>Method</th>\n")
+                .append("                          <th>Status</th>\n")
+                .append("                          <th>Details</th>\n")
+                .append("                        </tr>\n")
+                .append("                      </thead>\n")
+                .append("                      <tbody>\n");
+        for (ScenarioData sc : intent.scenarios) {
+            String badgeClass = sc.status.equals("Passed") ? "pass" : sc.status.equals("Skipped") ? "warning" : "fail";
+            String details = !sc.discrepancies.isEmpty() ? sc.discrepancies.get(0)
+                    : sc.status.equals("Passed") ? "All checks passed." : "-";
+            sb.append("                        <tr data-scenario-status=\"").append(sc.status.toLowerCase()).append("\">\n")
+                    .append("                          <td><strong>").append(sc.scenarioName).append("</strong></td>\n")
+                    .append("                          <td><code>").append(sc.requestId).append("</code></td>\n")
+                    .append("                          <td><span class=\"status-badge ").append(badgeClass).append("\">")
+                    .append(sc.status).append("</span></td>\n")
+                    .append("                          <td>").append(details).append("</td>\n")
+                    .append("                        </tr>\n");
+        }
+        sb.append("                      </tbody>\n")
+                .append("                    </table>\n")
+                .append("                  </div>\n");
+        return sb.toString();
+    }
+
     private static String renderBusinessView(IntentData intent) {
+        if (intent.workflowKey.startsWith("ui_")) {
+            return renderUiBusinessView(intent);
+        }
         StringBuilder sb = new StringBuilder();
 
         if (isPdfWorkflowKey(intent.workflowKey)) {
@@ -1128,7 +1281,7 @@ public class ReportGenerator {
                     .append("                  </p>\n");
         } else {
             for (ScenarioData sc : intent.scenarios) {
-                if (sc.status.equals("Passed")) continue;
+                if (sc.status.equals("Passed") || sc.status.equals("Skipped")) continue;
                 String errorTrace = sc.stackTrace != null ? sc.stackTrace : "No system exceptions captured.";
                 String screenshotRel = sc.failureScreenshot != null ? sc.failureScreenshot : "";
 
